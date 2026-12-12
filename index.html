@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#172554">
-  <title>タカヒサのチャットルーム（Google AI版）</title>
+  <title>タカヒサのチャットルーム（Google AI版 v2）</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -151,7 +151,7 @@
 <body>
   <main>
     <div class="hero">
-      <div class="ver-tag">Google AI版</div>
+      <div class="ver-tag">Google AI版 v2（重複修正済み）</div>
       <h1>タカヒサのチャットルーム</h1>
       <p>サーバー保存なし・オーナー経由で友達とつながるチャット</p>
     </div>
@@ -172,16 +172,16 @@
       <input type="text" id="passwordInput" placeholder="好きなパスワードを設定・入力" maxlength="20">
 
       <div id="joinAction">
-        <button style="width:100%" onclick="joinRoom()">この部屋に参加する</button>
+        <button id="joinBtn" style="width:100%" onclick="joinRoom()">この部屋に参加する</button>
         <p class="small" style="margin-top:10px;">※オーナーのQRコードをiPad/iPhoneのカメラで読み取ると、部屋名とパスワードが自動で入ります。</p>
       </div>
 
       <div id="hostAction" class="hidden">
-        <button style="width:100%" onclick="createRoom()">部屋を作成して待機する</button>
+        <button id="createBtn" style="width:100%" onclick="createRoom()">部屋を作成して待機する</button>
         <p class="small" style="margin-top:10px;">※あなたが親機になります。チャット中は画面を閉じないでください。</p>
       </div>
 
-      <div id="setupStatus" class="status">【Google AI版】ニックネーム・部屋名・パスワードを入力してください。</div>
+      <div id="setupStatus" class="status">【Google AI版 v2】ニックネーム・部屋名・パスワードを入力してください。</div>
     </section>
 
     <section id="chatScreen" class="hidden">
@@ -236,12 +236,14 @@
   <script>
     let peer = null;
     let isHost = false;
+    let isConnecting = false;
     let myName = "";
     let roomName = "";
     let roomPassword = "";
     let hostConn = null;
     let guestConns = {};
     let memberList = [];
+    const seenMsgIds = new Set();
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
@@ -260,6 +262,7 @@
     });
 
     function switchMode(mode) {
+      if (isConnecting) return;
       const tabJoin = document.getElementById("tabJoin");
       const tabHost = document.getElementById("tabHost");
       const joinAction = document.getElementById("joinAction");
@@ -282,6 +285,11 @@
       return "takahisa-room-" + encoded;
     }
 
+    function generateMsgId() {
+      const myId = peer ? peer.id : "local";
+      return myId + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
     function validateInputs() {
       myName = document.getElementById("nicknameInput").value.trim();
       roomName = document.getElementById("roomNameInput").value.trim();
@@ -296,26 +304,42 @@
       document.getElementById("setupStatus").textContent = text;
     }
 
+    function setButtonsDisabled(disabled) {
+      isConnecting = disabled;
+      const joinBtn = document.getElementById("joinBtn");
+      const createBtn = document.getElementById("createBtn");
+      if (joinBtn) joinBtn.disabled = disabled;
+      if (createBtn) createBtn.disabled = disabled;
+    }
+
     function createRoom() {
-      if (!validateInputs()) return;
+      if (isConnecting || !validateInputs()) return;
       if (typeof Peer === "undefined") {
         setStatus("通信機能の読み込みに失敗しました。ネット接続を確認してください。");
         return;
       }
       isHost = true;
+      setButtonsDisabled(true);
       setStatus("外部案内サーバーに部屋を登録しています...");
       const roomId = makeRoomId(roomName);
 
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+      }
       peer = new Peer(roomId);
 
       peer.on("open", (id) => {
+        setButtonsDisabled(false);
         memberList = [{ id: id, name: myName + " (オーナー)" }];
         enterChatUI();
         generateInviteQR();
-        addSystemMsg("【Google AI版】部屋「" + roomName + "」を作成しました！友達の参加を待っています。");
+        addSystemMsg("【Google AI版 v2】部屋「" + roomName + "」を作成しました！友達の参加を待っています。");
       });
 
       peer.on("connection", (conn) => {
+        if (conn._bound) return;
+        conn._bound = true;
+
         conn.on("data", (data) => handleHostReceive(conn, data));
         conn.on("close", () => {
           if (guestConns[conn.peer]) {
@@ -328,6 +352,7 @@
       });
 
       peer.on("error", (err) => {
+        setButtonsDisabled(false);
         if (err.type === "unavailable-id") {
           setStatus("エラー：その部屋名はすでに使われています。別の部屋名にしてください。");
         } else {
@@ -337,22 +362,30 @@
     }
 
     function joinRoom() {
-      if (!validateInputs()) return;
+      if (isConnecting || !validateInputs()) return;
       if (typeof Peer === "undefined") {
         setStatus("通信機能の読み込みに失敗しました。ネット接続を確認してください。");
         return;
       }
       isHost = false;
+      setButtonsDisabled(true);
       setStatus("オーナーの部屋を探しています...");
       const roomId = makeRoomId(roomName);
 
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+      }
       peer = new Peer();
 
       peer.on("open", () => {
+        if (hostConn) return;
         const conn = peer.connect(roomId, { reliable: true });
         hostConn = conn;
+        let authSent = false;
 
         conn.on("open", () => {
+          if (authSent) return;
+          authSent = true;
           setStatus("パスワードを確認中...");
           conn.send({ type: "AUTH", name: myName, password: roomPassword });
         });
@@ -365,11 +398,15 @@
         });
 
         conn.on("error", () => {
+          setButtonsDisabled(false);
+          hostConn = null;
           setStatus("部屋に接続できませんでした。部屋名を確認してください。");
         });
       });
 
       peer.on("error", (err) => {
+        setButtonsDisabled(false);
+        hostConn = null;
         if (err.type === "peer-unavailable") {
           setStatus("エラー：その部屋が見つかりません。オーナーが先に部屋を作る必要があります。");
         } else {
@@ -385,6 +422,7 @@
           setTimeout(() => conn.close(), 500);
           return;
         }
+        if (guestConns[conn.peer]) return;
         guestConns[conn.peer] = { conn: conn, name: data.name };
         conn.send({ type: "AUTH_OK" });
         updateHostMembers();
@@ -395,6 +433,8 @@
       if (!guestConns[conn.peer]) return;
 
       if (data.type === "CHAT" || data.type === "IMAGE") {
+        if (data.msgId && seenMsgIds.has(data.msgId)) return;
+
         if (data.target === "ALL") {
           renderMessage(data, false);
           Object.values(guestConns).forEach(g => {
@@ -403,6 +443,7 @@
         } else if (data.target === peer.id) {
           renderMessage(data, false);
         } else if (guestConns[data.target]) {
+          if (data.msgId) seenMsgIds.add(data.msgId);
           guestConns[data.target].conn.send(data);
         }
       }
@@ -410,13 +451,16 @@
 
     function handleGuestReceive(data) {
       if (data.type === "AUTH_FAIL") {
+        setButtonsDisabled(false);
+        hostConn = null;
         setStatus(data.reason);
         peer.destroy();
         return;
       }
       if (data.type === "AUTH_OK") {
+        setButtonsDisabled(false);
         enterChatUI();
-        addSystemMsg("【Google AI版】部屋「" + roomName + "」に参加しました！");
+        addSystemMsg("【Google AI版 v2】部屋「" + roomName + "」に参加しました！");
         return;
       }
       if (data.type === "MEMBERS") {
@@ -425,10 +469,13 @@
         return;
       }
       if (data.type === "SYS") {
+        if (data.sysId && seenMsgIds.has(data.sysId)) return;
+        if (data.sysId) seenMsgIds.add(data.sysId);
         addSystemMsg(data.text);
         return;
       }
       if (data.type === "CHAT" || data.type === "IMAGE") {
+        if (data.senderId === peer.id) return;
         renderMessage(data, false);
       }
     }
@@ -462,9 +509,11 @@
     }
 
     function broadcastSystem(text) {
+      const sysId = generateMsgId();
+      seenMsgIds.add(sysId);
       addSystemMsg(text);
       Object.values(guestConns).forEach(g => {
-        g.conn.send({ type: "SYS", text: text });
+        g.conn.send({ type: "SYS", sysId: sysId, text: text });
       });
     }
 
@@ -517,6 +566,7 @@
       const targetObj = memberList.find(m => m.id === target);
       const payload = {
         type: "CHAT",
+        msgId: generateMsgId(),
         senderId: peer.id,
         senderName: myName,
         target: target,
@@ -554,6 +604,7 @@
           const targetObj = memberList.find(m => m.id === target);
           const payload = {
             type: "IMAGE",
+            msgId: generateMsgId(),
             senderId: peer.id,
             senderName: myName,
             target: target,
@@ -576,12 +627,17 @@
         } else if (guestConns[payload.target]) {
           guestConns[payload.target].conn.send(payload);
         }
-      } else {
+      } else if (hostConn) {
         hostConn.send(payload);
       }
     }
 
     function renderMessage(data, isMine) {
+      if (data.msgId) {
+        if (seenMsgIds.has(data.msgId)) return;
+        seenMsgIds.add(data.msgId);
+      }
+
       const box = document.getElementById("messages");
       const div = document.createElement("div");
       const isDm = data.target !== "ALL";
