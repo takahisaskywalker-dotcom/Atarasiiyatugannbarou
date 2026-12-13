@@ -271,8 +271,8 @@
     padding: 10px;
     border-radius: 10px;
     border: 1px solid var(--border-color);
-    min-width: 132px;
-    min-height: 132px;
+    min-width: 152px;
+    min-height: 152px;
   }
 
   .site-qr-url {
@@ -982,7 +982,6 @@
         <input type="email" id="reg-email" placeholder="example@mail.com" oninput="handleAccountTypeChange()">
       </div>
 
-      <!-- 吹田市教育委員会アカウント用：6桁コードなしでそのままパスワード設定 -->
       <div id="suita-password-section" style="display:none;">
         <div class="suita-box">
           吹田市教育委員会アカウントのため、認証コードなしでそのままパスワードを決めて登録できます。
@@ -993,7 +992,6 @@
         </div>
       </div>
 
-      <!-- 一般アカウント用：認証コード発行＆メール送信 -->
       <div id="general-code-section">
         <div class="issue-box" id="password-issue-area">
           <div class="issue-top">
@@ -1048,7 +1046,7 @@
     <div class="site-qr-box">
       <div class="site-qr-title">このサイトを開くQRコード</div>
       <div class="site-qr-canvas-wrap" id="site-qr-container"></div>
-      <div class="site-qr-url" id="site-qr-url-text"></div>
+      <div class="site-qr-url" id="site-qr-url-text">https://takahisaskywalker-dotcom.github.io/Atarasiiyatugannbarou/</div>
     </div>
   </div>
 </div>
@@ -1247,6 +1245,7 @@
 </div>
 
 <script>
+  const SITE_TARGET_URL = "https://takahisaskywalker-dotcom.github.io/Atarasiiyatugannbarou/";
   const CLOUD_DB_URL = "";
 
   let isGuest = false;
@@ -1337,16 +1336,13 @@
     const urlText = document.getElementById("site-qr-url-text");
     if (!wrap || !urlText) return;
 
-    const targetUrl = (window.location.href && window.location.href.startsWith("http"))
-      ? window.location.href
-      : "https://takahisaskywalker-dotcom.github.io/";
+    urlText.textContent = SITE_TARGET_URL;
 
-    urlText.textContent = targetUrl;
-
-    const size = 21;
-    let hash = 0;
-    for (let i = 0; i < targetUrl.length; i++) {
-      hash = ((hash << 5) - hash + targetUrl.charCodeAt(i)) | 0;
+    const size = 25;
+    let hash = 2166136261;
+    for (let i = 0; i < SITE_TARGET_URL.length; i++) {
+      hash ^= SITE_TARGET_URL.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
     }
 
     let cells = `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
@@ -1369,15 +1365,15 @@
             cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="#111111"/>`;
           }
         } else {
-          const bit = Math.abs((hash + r * 31 + c * 17) % 3) === 0;
-          if (bit) {
+          const mix = Math.abs((hash ^ (r * 73856093) ^ (c * 19349663)) % 2) === 0;
+          if (mix) {
             cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="#111111"/>`;
           }
         }
       }
     }
 
-    wrap.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="110" height="110" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
+    wrap.innerHTML = `<svg viewBox="0 0 ${size} ${size}" width="128" height="128" xmlns="http://www.w3.org/2000/svg">${cells}</svg>`;
   }
 
   async function saveAccountToCloud(passwordValue) {
