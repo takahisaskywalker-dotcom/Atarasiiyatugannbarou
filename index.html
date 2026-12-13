@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#1a73e8">
 <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
 <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
+<link id="dynamic-manifest" rel="manifest" href="">
 <title>T-chat -無料で繋がるチャットサイト-</title>
 <style>
   :root {
@@ -22,6 +23,7 @@
     --text-sub: #646a73;
     --border-color: #dee3ec;
     --accent: #1a73e8;
+    --accent-soft: rgba(26, 115, 232, 0.12);
     --msg-me-bg: #1a73e8;
     --msg-me-text: #ffffff;
     --msg-other-bg: #ffffff;
@@ -39,6 +41,7 @@
     --text-sub: #94a3b8;
     --border-color: #263450;
     --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
     --msg-me-bg: #3b82f6;
     --msg-me-text: #ffffff;
     --msg-other-bg: #1e293b;
@@ -87,8 +90,8 @@
   }
 
   .logo-badge.lg {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     border-radius: 16px;
     margin: 0 auto 8px;
   }
@@ -211,9 +214,9 @@
   }
 
   .btn-sm {
-    min-height: 34px;
-    padding: 5px 9px;
-    font-size: 0.75rem;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
     border-radius: 6px;
   }
 
@@ -279,7 +282,7 @@
   }
 
   .sidebar {
-    width: 310px;
+    width: 316px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-color);
     display: flex;
@@ -302,7 +305,7 @@
   }
 
   .sidebar-inner {
-    width: 310px;
+    width: 316px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -385,7 +388,12 @@
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     margin-bottom: 6px;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
+  }
+
+  .friend-card.active-dm {
+    border-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   .friend-select-btn {
@@ -395,7 +403,7 @@
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     text-align: left;
     flex: 1;
@@ -422,6 +430,10 @@
     flex-shrink: 0;
   }
 
+  .status-dot.offline {
+    background: #94a3b8;
+  }
+
   .status-dot.blocked {
     background: #ef4444;
   }
@@ -433,7 +445,7 @@
     margin-top: 6px;
   }
 
-  .ratio-grid {
+  .size-preset-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
@@ -458,24 +470,29 @@
     font-weight: 700;
   }
 
-  .avatar-frame {
-    border-radius: 12px;
+  .fixed-avatar-box {
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
     overflow: hidden;
     background: var(--accent);
     color: #ffffff;
     font-weight: 700;
+    font-size: 1.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--border-color);
     margin: 8px auto;
+    position: relative;
   }
 
-  .avatar-frame img {
+  .fixed-avatar-box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform-origin: center center;
+    transition: transform 0.15s ease;
     display: block;
   }
 
@@ -529,7 +546,40 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.76rem;
+    width: 130px;
+  }
+
+  .pinned-bar {
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border-color);
+    padding: 7px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  .pinned-bar.active {
+    display: flex;
+  }
+
+  .pinned-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
   }
 
   .block-banner {
@@ -557,6 +607,10 @@
     background-color: var(--bg-main);
   }
 
+  .messages-area.font-sm .msg-bubble { font-size: 0.84rem; }
+  .messages-area.font-md .msg-bubble { font-size: 0.94rem; }
+  .messages-area.font-lg .msg-bubble { font-size: 1.08rem; }
+
   .bg-plain { background-image: none; }
   .bg-dots {
     background-image: radial-gradient(rgba(130, 150, 180, 0.25) 2px, transparent 2px);
@@ -581,7 +635,7 @@
   .msg-row {
     display: flex;
     flex-direction: column;
-    max-width: 78%;
+    max-width: 80%;
   }
 
   .msg-row.me { align-self: flex-end; align-items: flex-end; }
@@ -594,10 +648,22 @@
     padding: 0 4px;
   }
 
+  .msg-quote {
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(100, 116, 139, 0.16);
+    border-left: 3px solid var(--accent);
+    margin-bottom: 5px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .msg-bubble {
     padding: 10px 14px;
     border-radius: 16px;
-    font-size: 0.92rem;
     line-height: 1.45;
     box-shadow: var(--shadow);
     word-break: break-word;
@@ -616,11 +682,69 @@
     border-bottom-left-radius: 4px;
   }
 
+  .msg-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    padding: 0 4px;
+    flex-wrap: wrap;
+  }
+
   .msg-time {
     font-size: 0.68rem;
     color: var(--text-sub);
-    margin-top: 3px;
-    padding: 0 4px;
+  }
+
+  .msg-tool-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-sub);
+    font-size: 0.68rem;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  .msg-tool-btn:hover {
+    background: var(--bg-input);
+    color: var(--text-main);
+  }
+
+  .reaction-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .reaction-chip {
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+  }
+
+  .reaction-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .reply-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--bg-input);
+    border-top: 1px solid var(--border-color);
+    font-size: 0.78rem;
+  }
+
+  .reply-bar.active {
+    display: flex;
   }
 
   .input-area {
@@ -705,6 +829,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform-origin: center center;
   }
 
   .profile-name {
@@ -724,9 +849,61 @@
 <body data-theme="light">
 
 <template id="t-logo-svg-template">
-  <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-label="Tロゴ">
-    <rect width="256" height="256" rx="48" fill="#2563eb"/>
-    <path d="M74 74 H184 L176 106 H144 L134 190 H102 L112 106 H68 Z" fill="#ffffff"/>
+  <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-label="青い爆発バブルのTロゴ">
+    <defs>
+      <linearGradient id="tchatSkyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="55%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+      <linearGradient id="tchatBurstGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#e0f2fe"/>
+      </linearGradient>
+      <linearGradient id="tchatLetterGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#22d3ee"/>
+        <stop offset="48%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1e3a8a"/>
+      </linearGradient>
+    </defs>
+
+    <!-- 背景 -->
+    <rect width="256" height="256" rx="48" fill="url(#tchatSkyBg)"/>
+    <!-- 右下の斜め光帯 -->
+    <polygon points="145,256 256,145 256,195 195,256" fill="#60a5fa" opacity="0.35"/>
+    <polygon points="195,256 256,195 256,256" fill="#93c5fd" opacity="0.25"/>
+
+    <!-- 外側の破片・稲妻 -->
+    <polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="32,74 52,86 30,96" fill="#bae6fd" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+    <polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+
+    <!-- 爆発バブル -->
+    <polygon
+      points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68"
+      fill="url(#tchatBurstGrad)"
+      stroke="#0f172a"
+      stroke-width="6"
+      stroke-linejoin="round"
+    />
+
+    <!-- 中央の「T」 -->
+    <path
+      d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z"
+      fill="url(#tchatLetterGrad)"
+      stroke="#0f172a"
+      stroke-width="6.5"
+      stroke-linejoin="round"
+    />
+
+    <!-- Tの上部ハイライト -->
+    <polygon
+      points="77,77 134,77 127,99 109,99 101,182 95,182 105,97 72,97"
+      fill="#67e8f9"
+      opacity="0.7"
+    />
   </svg>
 </template>
 
@@ -737,7 +914,7 @@
     <div class="login-header">
       <div class="logo-badge lg" data-logo-slot></div>
       <h1>T-chat -無料で繋がるチャットサイト-</h1>
-      <p class="sub">パスワードを設定して端末に保存・ホーム画面追加対応</p>
+      <p class="sub">グループ＆DM・リアクション・ピン留め・端末保存</p>
     </div>
 
     <div class="auth-tabs">
@@ -791,14 +968,13 @@
   <nav class="nav-rail" aria-label="サイドバー切り替え">
     <div class="logo-badge" data-logo-slot></div>
     <button type="button" class="rail-btn active" id="rail-groups" onclick="openSidebarSection('groups')">グループ</button>
-    <button type="button" class="rail-btn" id="rail-friends" onclick="openSidebarSection('friends')">フレンド</button>
+    <button type="button" class="rail-btn" id="rail-friends" onclick="openSidebarSection('friends')">DM・友</button>
     <button type="button" class="rail-btn" id="rail-style" onclick="openSidebarSection('style')">模様・色</button>
     <button type="button" class="rail-btn" id="rail-account" onclick="openSidebarSection('account')">画像・垢</button>
   </nav>
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-inner">
-      <!-- 1. グループ -->
       <div id="panel-groups">
         <div class="sidebar-header">
           <h2>グループ一覧</h2>
@@ -813,14 +989,13 @@
           </div>
         </div>
 
-        <div class="section-title">参加中のルーム</div>
+        <div class="section-title">参加中のグループ</div>
         <div id="group-list"></div>
       </div>
 
-      <!-- 2. フレンド -->
       <div id="panel-friends" style="display:none;">
         <div class="sidebar-header">
-          <h2>フレンド管理</h2>
+          <h2>DM・フレンド</h2>
           <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
         </div>
 
@@ -832,14 +1007,13 @@
           </div>
         </div>
 
-        <div class="section-title">フレンド一覧（ブロック・削除）</div>
+        <div class="section-title">タップでDMを開く（ブロック・削除）</div>
         <div id="friend-list"></div>
       </div>
 
-      <!-- 3. 模様・色 -->
       <div id="panel-style" style="display:none;">
         <div class="sidebar-header">
-          <h2>模様・カラー</h2>
+          <h2>模様・カラー・文字</h2>
           <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
         </div>
 
@@ -847,6 +1021,13 @@
         <div class="pattern-grid">
           <button type="button" class="pattern-btn active" id="theme-light" onclick="setTheme('light')">ライト</button>
           <button type="button" class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">ダーク</button>
+        </div>
+
+        <div class="section-title">チャット文字サイズ</div>
+        <div class="size-preset-grid">
+          <button type="button" class="pattern-btn" id="font-sm" onclick="setFontSize('font-sm')">小</button>
+          <button type="button" class="pattern-btn active" id="font-md" onclick="setFontSize('font-md')">中</button>
+          <button type="button" class="pattern-btn" id="font-lg" onclick="setFontSize('font-lg')">大</button>
         </div>
 
         <div class="section-title">チャット背景の模様</div>
@@ -858,7 +1039,6 @@
         </div>
       </div>
 
-      <!-- 4. プロフィール画像・アカウント -->
       <div id="panel-account" style="display:none;">
         <div class="sidebar-header">
           <h2>プロフィール画像・垢</h2>
@@ -869,18 +1049,16 @@
           <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">プロフィール画像を選ぶ</div>
           <input type="file" id="profile-image-file" accept="image/*" style="font-size:0.76rem; width:100%;" onchange="handleProfileImageSelect(event)">
 
-          <div class="section-title">比率（縦横比）</div>
-          <div class="ratio-grid">
-            <button type="button" class="pattern-btn active" id="ratio-1-1" onclick="setAvatarRatio('1/1')">1:1</button>
-            <button type="button" class="pattern-btn" id="ratio-4-3" onclick="setAvatarRatio('4/3')">4:3</button>
-            <button type="button" class="pattern-btn" id="ratio-16-9" onclick="setAvatarRatio('16/9')">16:9</button>
+          <div class="section-title">中の画像サイズ（枠は固定）：<span id="image-zoom-label">100%</span></div>
+          <input type="range" id="image-zoom-range" min="50" max="180" step="5" value="100" style="width:100%;" oninput="setInnerImageZoom(this.value)">
+          <div class="size-preset-grid">
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(75)">小さめ (75%)</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(100)">標準 (100%)</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(140)">拡大 (140%)</button>
           </div>
 
-          <div class="section-title">サイズ：<span id="avatar-size-label">100%</span></div>
-          <input type="range" id="avatar-size-range" min="50" max="150" step="5" value="100" style="width:100%;" oninput="setAvatarSize(this.value)">
-
-          <div id="profile-preview-frame" class="avatar-frame" style="width:72px; height:72px;">T</div>
-          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:6px;" onclick="clearProfileImage()">画像を初期アイコンに戻す</button>
+          <div id="profile-preview-frame" class="fixed-avatar-box">T</div>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:4px;" onclick="clearProfileImage()">画像を初期アイコンに戻す</button>
         </div>
 
         <div class="section-box" id="account-info-box"></div>
@@ -908,16 +1086,27 @@
         <div class="chat-title" id="current-chat-title">全体チャット</div>
       </div>
       <div class="header-actions">
+        <input type="search" class="search-input" id="message-search" placeholder="トーク内を検索..." oninput="renderMessages()">
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleThemeQuick()">色切替</button>
       </div>
     </header>
+
+    <div class="pinned-bar" id="pinned-bar">
+      <span class="pinned-text" id="pinned-text">📌 ピン留め</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="unpinMessage()">解除</button>
+    </div>
 
     <div class="block-banner" id="block-banner">
       <span>このフレンドはブロック中です。</span>
       <button type="button" class="btn btn-secondary btn-sm" id="banner-unblock-btn">ブロック解除</button>
     </div>
 
-    <div class="messages-area bg-plain" id="messages-area"></div>
+    <div class="messages-area bg-plain font-md" id="messages-area"></div>
+
+    <div class="reply-bar" id="reply-bar">
+      <span id="reply-preview-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="cancelReply()">×</button>
+    </div>
 
     <form class="input-area" onsubmit="sendMessage(event)">
       <input type="text" id="message-input" placeholder="メッセージを入力..." autocomplete="off">
@@ -927,39 +1116,46 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "tchat_device_state_v2";
-  const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#2563eb"/><path d="M74 74 H184 L176 106 H144 L134 190 H102 L112 106 H68 Z" fill="#ffffff"/></svg>`;
+  const STORAGE_KEY = "tchat_discord_line_v4";
+  const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="gT" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="48%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="256" height="256" rx="48" fill="url(#gBg)"/><polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68" fill="#ffffff" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/><path d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z" fill="url(#gT)" stroke="#0f172a" stroke-width="6.5" stroke-linejoin="round"/></svg>`;
+  const EMOJIS = ["👍", "❤️", "😂", "🎉"];
 
   const defaultState = {
     currentUser: null,
     accounts: [
-      { id: "1001", name: "みさき", password: "", bio: "イラスト好き", avatarData: "", avatarRatio: "1/1", avatarScale: 100, isGuest: false },
-      { id: "1002", name: "けんた", password: "", bio: "ゲーム部", avatarData: "", avatarRatio: "1/1", avatarScale: 100, isGuest: false }
+      { id: "1001", name: "みさき", password: "", bio: "イラスト好き", avatarData: "", imageZoom: 100, isGuest: false },
+      { id: "1002", name: "けんた", password: "", bio: "ゲーム部", avatarData: "", imageZoom: 100, isGuest: false }
     ],
     groups: [
       { id: "room-main", name: "全体チャット" },
       { id: "room-hobby", name: "趣味・雑談" }
     ],
     friends: [
-      { id: "f-1001", name: "みさき", blocked: false },
-      { id: "f-1002", name: "けんた", blocked: false }
+      { id: "f-1001", name: "みさき", online: true, blocked: false },
+      { id: "f-1002", name: "けんた", online: false, blocked: false }
     ],
     activeTarget: { type: "group", id: "room-main" },
     sidebarOpen: true,
     activeSection: "groups",
     theme: "light",
+    fontSize: "font-md",
     pattern: "bg-plain",
+    pinned: {},
     messages: {
       "group:room-main": [
-        { sender: "みさき", text: "こんにちは！T-chatへようこそ。", time: "10:00", isMe: false }
+        { id: "m-1", sender: "みさき", text: "こんにちは！グループでもDMでも話せるよ。", time: "10:00", isMe: false, reactions: { "👍": 1 }, replyTo: null }
       ],
       "group:room-hobby": [
-        { sender: "けんた", text: "最近ハマっていることはある？", time: "10:05", isMe: false }
+        { id: "m-2", sender: "けんた", text: "好きなゲームやアニメを教えて！", time: "10:05", isMe: false, reactions: {}, replyTo: null }
+      ],
+      "dm:f-1001": [
+        { id: "m-3", sender: "みさき", text: "ここはみさきとのDMだよ！", time: "10:10", isMe: false, reactions: {}, replyTo: null }
       ]
     }
   };
 
   let state = loadState();
+  let replyingTo = null;
   let toastTimer = null;
 
   function loadState() {
@@ -988,8 +1184,29 @@
     const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_SVG_MARKUP);
     const fav = document.getElementById("dynamic-favicon");
     const apple = document.getElementById("dynamic-apple-icon");
+    const manifestEl = document.getElementById("dynamic-manifest");
+
     if (fav) fav.href = svgDataUrl;
     if (apple) apple.href = svgDataUrl;
+    if (manifestEl) {
+      const manifestObj = {
+        name: "T-chat",
+        short_name: "T-chat",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#2563eb",
+        theme_color: "#1a73e8",
+        icons: [
+          {
+            src: svgDataUrl,
+            sizes: "256x256 any",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+      manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+    }
 
     const tpl = document.getElementById("t-logo-svg-template");
     document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
@@ -1031,22 +1248,18 @@
       showToast("パスワードは4文字以上で決めてください");
       return;
     }
-
-    const exists = state.accounts.some((acc) => normalizeName(acc.name) === normalizeName(name));
-    if (exists) {
-      showToast("同じ名前はすでに使われています。別の名前を入力してください");
+    if (state.accounts.some((acc) => normalizeName(acc.name) === normalizeName(name))) {
+      showToast("同じ名前はすでに使われています");
       return;
     }
 
-    const newId = String(Math.floor(2000 + Math.random() * 7999));
     const account = {
-      id: newId,
+      id: String(Math.floor(2000 + Math.random() * 7999)),
       name,
       password,
       bio: bioInput.value.trim(),
       avatarData: "",
-      avatarRatio: "1/1",
-      avatarScale: 100,
+      imageZoom: 100,
       isGuest: false
     };
 
@@ -1071,20 +1284,17 @@
       showToast("ニックネームを入力してください");
       return;
     }
-
     const found = state.accounts.find((acc) => normalizeName(acc.name) === normalizeName(name));
     if (!found) {
       showToast("その名前のアカウントは見つかりません");
       return;
     }
-
     if (found.password && found.password !== password) {
       showToast("パスワードが違います");
       return;
     }
-
     if (!found.password && password.length < 4) {
-      showToast("初回ログイン用に4文字以上のパスワードを決めてください");
+      showToast("4文字以上のパスワードを入力してください");
       return;
     }
     if (!found.password) {
@@ -1105,8 +1315,7 @@
       name,
       bio: "ゲスト参加",
       avatarData: "",
-      avatarRatio: "1/1",
-      avatarScale: 100,
+      imageZoom: 100,
       isGuest: true
     };
     enterApp();
@@ -1124,7 +1333,7 @@
   function enterApp() {
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("app").classList.add("active");
-    applyThemeAndPattern();
+    applyStyleSettings();
     applySidebarState();
     openSidebarSection(state.activeSection || "groups");
     renderAll();
@@ -1141,13 +1350,12 @@
   function handleProfileImageSelect(e) {
     const file = e.target.files && e.target.files[0];
     if (!file || !state.currentUser) return;
-
     const reader = new FileReader();
     reader.onload = () => {
       state.currentUser.avatarData = String(reader.result || "");
       syncUserToAccounts();
       saveState();
-      renderAvatarControlsAndViews();
+      renderAvatarViews();
       showToast("プロフィール画像を設定しました");
     };
     reader.readAsDataURL(file);
@@ -1156,73 +1364,38 @@
   function clearProfileImage() {
     if (!state.currentUser) return;
     state.currentUser.avatarData = "";
+    state.currentUser.imageZoom = 100;
     syncUserToAccounts();
     saveState();
-    renderAvatarControlsAndViews();
+    renderAvatarViews();
     showToast("初期アイコンに戻しました");
   }
 
-  function setAvatarRatio(ratio) {
+  function setInnerImageZoom(val) {
     if (!state.currentUser) return;
-    state.currentUser.avatarRatio = ratio;
+    state.currentUser.imageZoom = Number(val) || 100;
     syncUserToAccounts();
     saveState();
-    renderAvatarControlsAndViews();
+    renderAvatarViews();
   }
 
-  function setAvatarSize(val) {
-    if (!state.currentUser) return;
-    state.currentUser.avatarScale = Number(val) || 100;
-    syncUserToAccounts();
-    saveState();
-    renderAvatarControlsAndViews();
-  }
+  function renderAvatarViews() {
+    const user = state.currentUser || { name: "ユーザー", avatarData: "", imageZoom: 100 };
+    const zoom = (user.imageZoom || 100) / 100;
+    const label = document.getElementById("image-zoom-label");
+    const slider = document.getElementById("image-zoom-range");
+    if (label) label.textContent = `${user.imageZoom || 100}%`;
+    if (slider) slider.value = String(user.imageZoom || 100);
 
-  function getFrameDimensions(ratio, scale) {
-    const base = 72 * ((scale || 100) / 100);
-    if (ratio === "4/3") {
-      return { width: Math.round(base * 1.15), height: Math.round(base * 0.86) };
-    }
-    if (ratio === "16/9") {
-      return { width: Math.round(base * 1.3), height: Math.round(base * 0.73) };
-    }
-    const side = Math.round(base);
-    return { width: side, height: side };
-  }
+    const initial = (user.name || "U").slice(0, 1).toUpperCase();
+    const contentHtml = user.avatarData
+      ? `<img src="${user.avatarData}" alt="プロフィール画像" style="transform: scale(${zoom});">`
+      : `<span>${escapeHtml(initial)}</span>`;
 
-  function renderAvatarControlsAndViews() {
-    const user = state.currentUser || { name: "ユーザー", avatarData: "", avatarRatio: "1/1", avatarScale: 100 };
-    const ratio = user.avatarRatio || "1/1";
-    const scale = user.avatarScale || 100;
-
-    ["1/1", "4/3", "16/9"].forEach((r) => {
-      const btn = document.getElementById("ratio-" + r.replace("/", "-"));
-      if (btn) btn.classList.toggle("active", ratio === r);
-    });
-
-    const slider = document.getElementById("avatar-size-range");
-    const label = document.getElementById("avatar-size-label");
-    if (slider) slider.value = String(scale);
-    if (label) label.textContent = `${scale}%`;
-
-    const dims = getFrameDimensions(ratio, scale);
     const frame = document.getElementById("profile-preview-frame");
     const mini = document.getElementById("my-avatar");
-    const initial = (user.name || "U").slice(0, 1).toUpperCase();
-
-    if (frame) {
-      frame.style.width = `${dims.width}px`;
-      frame.style.height = `${dims.height}px`;
-      frame.innerHTML = user.avatarData
-        ? `<img src="${user.avatarData}" alt="プロフィール画像">`
-        : `<span>${escapeHtml(initial)}</span>`;
-    }
-
-    if (mini) {
-      mini.innerHTML = user.avatarData
-        ? `<img src="${user.avatarData}" alt="アイコン">`
-        : `<span>${escapeHtml(initial)}</span>`;
-    }
+    if (frame) frame.innerHTML = contentHtml;
+    if (mini) mini.innerHTML = contentHtml;
   }
 
   function toggleSidebar(forceClose = false) {
@@ -1251,7 +1424,7 @@
 
   function setTheme(theme) {
     state.theme = theme;
-    applyThemeAndPattern();
+    applyStyleSettings();
     saveState();
     showToast(theme === "dark" ? "ダークモードにしました" : "ライトモードにしました");
   }
@@ -1260,20 +1433,27 @@
     setTheme(state.theme === "dark" ? "light" : "dark");
   }
 
+  function setFontSize(fontClass) {
+    state.fontSize = fontClass;
+    applyStyleSettings();
+    saveState();
+    showToast("文字サイズを変更しました");
+  }
+
   function setPattern(pattern) {
     state.pattern = pattern;
-    applyThemeAndPattern();
+    applyStyleSettings();
     saveState();
     showToast("背景の模様を変更しました");
   }
 
-  function applyThemeAndPattern() {
+  function applyStyleSettings() {
     document.documentElement.setAttribute("data-theme", state.theme);
     document.body.setAttribute("data-theme", state.theme);
 
     const area = document.getElementById("messages-area");
-    area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid");
-    area.classList.add(state.pattern);
+    area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid", "font-sm", "font-md", "font-lg");
+    area.classList.add(state.pattern, state.fontSize || "font-md");
 
     const lightBtn = document.getElementById("theme-light");
     const darkBtn = document.getElementById("theme-dark");
@@ -1281,6 +1461,11 @@
       lightBtn.classList.toggle("active", state.theme === "light");
       darkBtn.classList.toggle("active", state.theme === "dark");
     }
+
+    ["font-sm", "font-md", "font-lg"].forEach((f) => {
+      const el = document.getElementById(f);
+      if (el) el.classList.toggle("active", (state.fontSize || "font-md") === f);
+    });
 
     ["bg-plain", "bg-dots", "bg-stripes", "bg-grid"].forEach((pat) => {
       const el = document.getElementById("pat-" + pat);
@@ -1299,6 +1484,7 @@
     state.groups.push({ id, name });
     state.messages["group:" + id] = [];
     state.activeTarget = { type: "group", id };
+    replyingTo = null;
     input.value = "";
     saveState();
     renderAll();
@@ -1313,8 +1499,8 @@
       return;
     }
     const id = "f-" + Date.now();
-    state.friends.push({ id, name, blocked: false });
-    state.messages["friend:" + id] = [];
+    state.friends.push({ id, name, online: true, blocked: false });
+    state.messages["dm:" + id] = [];
     input.value = "";
     saveState();
     renderFriends();
@@ -1337,9 +1523,9 @@
     if (!confirm(`${friend.name} をフレンド一覧から削除しますか？`)) return;
 
     state.friends = state.friends.filter((f) => f.id !== friendId);
-    delete state.messages["friend:" + friendId];
+    delete state.messages["dm:" + friendId];
 
-    if (state.activeTarget.type === "friend" && state.activeTarget.id === friendId) {
+    if (state.activeTarget.type === "dm" && state.activeTarget.id === friendId) {
       const fallbackGroup = state.groups[0];
       state.activeTarget = fallbackGroup
         ? { type: "group", id: fallbackGroup.id }
@@ -1353,6 +1539,8 @@
 
   function selectTarget(type, id) {
     state.activeTarget = { type, id };
+    replyingTo = null;
+    document.getElementById("message-search").value = "";
     saveState();
     renderAll();
   }
@@ -1361,9 +1549,67 @@
     return `${state.activeTarget.type}:${state.activeTarget.id}`;
   }
 
-  function getActiveFriend() {
-    if (state.activeTarget.type !== "friend") return null;
+  function getActiveDmFriend() {
+    if (state.activeTarget.type !== "dm") return null;
     return state.friends.find((f) => f.id === state.activeTarget.id) || null;
+  }
+
+  function startReply(msgId) {
+    const list = state.messages[getThreadKey()] || [];
+    const target = list.find((m) => m.id === msgId);
+    if (!target) return;
+    replyingTo = { sender: target.sender, text: target.text };
+    const bar = document.getElementById("reply-bar");
+    document.getElementById("reply-preview-text").textContent = `↩ ${target.sender}: ${target.text}`;
+    bar.classList.add("active");
+    document.getElementById("message-input").focus();
+  }
+
+  function cancelReply() {
+    replyingTo = null;
+    document.getElementById("reply-bar").classList.remove("active");
+  }
+
+  function toggleReaction(msgId, emoji) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg) return;
+    if (!msg.reactions) msg.reactions = {};
+    msg.reactions[emoji] = msg.reactions[emoji] ? 0 : 1;
+    if (!msg.reactions[emoji]) delete msg.reactions[emoji];
+    saveState();
+    renderMessages();
+  }
+
+  function pinMessage(msgId) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg) return;
+    state.pinned[key] = `${msg.sender}: ${msg.text}`;
+    saveState();
+    renderPinnedBar();
+    showToast("メッセージをピン留めしました");
+  }
+
+  function unpinMessage() {
+    delete state.pinned[getThreadKey()];
+    saveState();
+    renderPinnedBar();
+    showToast("ピン留めを解除しました");
+  }
+
+  function renderPinnedBar() {
+    const bar = document.getElementById("pinned-bar");
+    const textEl = document.getElementById("pinned-text");
+    const pinnedText = state.pinned[getThreadKey()];
+    if (pinnedText) {
+      textEl.textContent = `📌 ${pinnedText}`;
+      bar.classList.add("active");
+    } else {
+      bar.classList.remove("active");
+    }
   }
 
   function sendMessage(e) {
@@ -1372,9 +1618,9 @@
     const text = input.value.trim();
     if (!text) return;
 
-    const activeFriend = getActiveFriend();
-    if (activeFriend && activeFriend.blocked) {
-      showToast("ブロック中の相手には送信できません");
+    const dmFriend = getActiveDmFriend();
+    if (dmFriend && dmFriend.blocked) {
+      showToast("ブロック中の相手にはDMを送れません");
       return;
     }
 
@@ -1384,13 +1630,17 @@
     const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
     state.messages[key].push({
+      id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
       sender: state.currentUser ? state.currentUser.name : "自分",
       text,
       time,
-      isMe: true
+      isMe: true,
+      reactions: {},
+      replyTo: replyingTo
     });
 
     input.value = "";
+    cancelReply();
     saveState();
     renderMessages();
   }
@@ -1410,7 +1660,7 @@
       </div>
     `;
 
-    renderAvatarControlsAndViews();
+    renderAvatarViews();
   }
 
   function renderGroups() {
@@ -1436,19 +1686,21 @@
 
     state.friends.forEach((f) => {
       const card = document.createElement("div");
-      card.className = "friend-card";
+      const isActiveDm = state.activeTarget.type === "dm" && state.activeTarget.id === f.id;
+      card.className = "friend-card" + (isActiveDm ? " active-dm" : "");
 
       const selectBtn = document.createElement("button");
       selectBtn.type = "button";
       selectBtn.className = "friend-select-btn";
-      selectBtn.onclick = () => selectTarget("friend", f.id);
+      selectBtn.onclick = () => selectTarget("dm", f.id);
 
       const dot = document.createElement("span");
-      dot.className = "status-dot" + (f.blocked ? " blocked" : "");
+      dot.className = "status-dot" + (f.blocked ? " blocked" : (!f.online ? " offline" : ""));
 
       const nameSpan = document.createElement("span");
       nameSpan.className = "friend-name-text";
-      nameSpan.textContent = f.name + (f.blocked ? " (ブロック中)" : "");
+      const stateLabel = f.blocked ? " (ブロック中)" : (f.online ? " [DM]" : " [オフライン]");
+      nameSpan.textContent = f.name + stateLabel;
 
       selectBtn.appendChild(dot);
       selectBtn.appendChild(nameSpan);
@@ -1489,14 +1741,14 @@
     const unblockBtn = document.getElementById("banner-unblock-btn");
     const input = document.getElementById("message-input");
 
-    if (state.activeTarget.type === "friend") {
-      const f = getActiveFriend();
+    if (state.activeTarget.type === "dm") {
+      const f = getActiveDmFriend();
       if (f) {
-        titleEl.textContent = f.name + (f.blocked ? "（ブロック中）" : "");
+        titleEl.textContent = `DM: ${f.name}` + (f.blocked ? "（ブロック中）" : "");
         banner.classList.toggle("active", !!f.blocked);
         unblockBtn.onclick = () => toggleBlockFriend(f.id);
         input.disabled = !!f.blocked;
-        input.placeholder = f.blocked ? "ブロック中のため送信できません" : `${f.name} にメッセージを送信...`;
+        input.placeholder = f.blocked ? "ブロック中のため送信できません" : `${f.name} にDMを送る...`;
         return;
       }
     }
@@ -1511,10 +1763,14 @@
   function renderMessages() {
     const area = document.getElementById("messages-area");
     area.innerHTML = "";
-    const list = state.messages[getThreadKey()] || [];
+    const query = (document.getElementById("message-search").value || "").trim().toLowerCase();
+    const rawList = state.messages[getThreadKey()] || [];
+    const list = query
+      ? rawList.filter((m) => m.text.toLowerCase().includes(query) || m.sender.toLowerCase().includes(query))
+      : rawList;
 
     if (list.length === 0) {
-      area.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:0.84rem; margin-top:24px;">まだメッセージはありません。最初のひとことを送ってみよう！</div>`;
+      area.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:0.84rem; margin-top:24px;">${query ? "一致するメッセージはありません。" : "まだメッセージはありません。最初のひとことを送ってみよう！"}</div>`;
       return;
     }
 
@@ -1525,18 +1781,68 @@
       const sender = document.createElement("div");
       sender.className = "msg-sender";
       sender.textContent = m.sender;
+      row.appendChild(sender);
+
+      if (m.replyTo) {
+        const quote = document.createElement("div");
+        quote.className = "msg-quote";
+        quote.textContent = `↩ ${m.replyTo.sender}: ${m.replyTo.text}`;
+        row.appendChild(quote);
+      }
 
       const bubble = document.createElement("div");
       bubble.className = "msg-bubble";
       bubble.textContent = m.text;
+      row.appendChild(bubble);
 
-      const time = document.createElement("div");
+      const reactions = m.reactions || {};
+      const activeEmojis = EMOJIS.filter((e) => reactions[e]);
+      if (activeEmojis.length > 0) {
+        const rRow = document.createElement("div");
+        rRow.className = "reaction-row";
+        activeEmojis.forEach((emo) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "reaction-chip active";
+          chip.textContent = `${emo} ${reactions[emo]}`;
+          chip.onclick = () => toggleReaction(m.id, emo);
+          rRow.appendChild(chip);
+        });
+        row.appendChild(rRow);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta-line";
+
+      const time = document.createElement("span");
       time.className = "msg-time";
       time.textContent = m.time;
+      meta.appendChild(time);
 
-      row.appendChild(sender);
-      row.appendChild(bubble);
-      row.appendChild(time);
+      const repBtn = document.createElement("button");
+      repBtn.type = "button";
+      repBtn.className = "msg-tool-btn";
+      repBtn.textContent = "返信";
+      repBtn.onclick = () => startReply(m.id);
+      meta.appendChild(repBtn);
+
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = "msg-tool-btn";
+      pinBtn.textContent = "ピン";
+      pinBtn.onclick = () => pinMessage(m.id);
+      meta.appendChild(pinBtn);
+
+      EMOJIS.forEach((emo) => {
+        const eb = document.createElement("button");
+        eb.type = "button";
+        eb.className = "msg-tool-btn";
+        eb.textContent = emo;
+        eb.onclick = () => toggleReaction(m.id, emo);
+        meta.appendChild(eb);
+      });
+
+      row.appendChild(meta);
       area.appendChild(row);
     });
 
@@ -1548,6 +1854,7 @@
     renderGroups();
     renderFriends();
     renderChatHeaderAndBanner();
+    renderPinnedBar();
     renderMessages();
   }
 
