@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="T-chat">
 <meta name="theme-color" content="#1a73e8">
+<link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
+<link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
 <title>T-chat -無料で繋がるチャットサイト-</title>
 <style>
   :root {
@@ -273,7 +279,7 @@
   }
 
   .sidebar {
-    width: 300px;
+    width: 310px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-color);
     display: flex;
@@ -296,7 +302,7 @@
   }
 
   .sidebar-inner {
-    width: 300px;
+    width: 310px;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -423,18 +429,25 @@
   .pattern-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
     margin-top: 6px;
   }
 
   .pattern-btn {
-    min-height: 38px;
+    min-height: 36px;
     padding: 6px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
-    background: var(--bg-input);
+    background: var(--bg-card);
     color: var(--text-main);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     text-align: center;
   }
 
@@ -443,6 +456,27 @@
     background: var(--accent);
     color: #ffffff;
     font-weight: 700;
+  }
+
+  .avatar-frame {
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+    margin: 8px auto;
+  }
+
+  .avatar-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .chat-main {
@@ -610,7 +644,6 @@
     outline: none;
   }
 
-  /* ボタンとかぶらないよう、画面下部中央にシステムメッセージを表示 */
   #toast {
     position: fixed;
     bottom: 74px;
@@ -654,10 +687,10 @@
     min-width: 0;
   }
 
-  .avatar {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+  .mini-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
     background: var(--accent);
     color: #ffffff;
     font-weight: 700;
@@ -665,6 +698,13 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .mini-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .profile-name {
@@ -697,33 +737,41 @@
     <div class="login-header">
       <div class="logo-badge lg" data-logo-slot></div>
       <h1>T-chat -無料で繋がるチャットサイト-</h1>
-      <p class="sub">ニックネームだけでかんたん開始（メール認証なし）</p>
+      <p class="sub">パスワードを設定して端末に保存・ホーム画面追加対応</p>
     </div>
 
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-register" onclick="switchAuthMode('register')">新規登録</button>
-      <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthMode('login')">再ログイン</button>
+      <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthMode('login')">ログイン</button>
       <button type="button" class="auth-tab" id="tab-guest" onclick="switchAuthMode('guest')">ゲスト</button>
     </div>
 
     <div id="auth-form-register">
       <div class="form-group">
-        <label>ニックネーム</label>
+        <label>ニックネーム（同じ名前は使えません）</label>
         <input type="text" id="reg-nickname" placeholder="例: ゆうた">
+      </div>
+      <div class="form-group">
+        <label>パスワードを決める（4文字以上）</label>
+        <input type="password" id="reg-password" placeholder="パスワードを入力">
       </div>
       <div class="form-group">
         <label>ひとことメモ（任意）</label>
         <input type="text" id="reg-bio" placeholder="例: よろしくね">
       </div>
-      <button type="button" class="btn btn-primary" onclick="completeRegistration()">登録して始める</button>
+      <button type="button" class="btn btn-primary" onclick="completeRegistration()">パスワードを決めて登録</button>
     </div>
 
     <div id="auth-form-login" style="display:none;">
       <div class="form-group">
-        <label>保存済みのアカウントを選択</label>
-        <select id="saved-account-select"></select>
+        <label>登録済みの名前</label>
+        <input type="text" id="login-nickname" placeholder="ニックネームを入力">
       </div>
-      <button type="button" class="btn btn-primary" onclick="loginSavedAccount()">このアカウントで入る</button>
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" id="login-password" placeholder="パスワードを入力">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="loginWithPassword()">ログインする</button>
     </div>
 
     <div id="auth-form-guest" style="display:none;">
@@ -745,7 +793,7 @@
     <button type="button" class="rail-btn active" id="rail-groups" onclick="openSidebarSection('groups')">グループ</button>
     <button type="button" class="rail-btn" id="rail-friends" onclick="openSidebarSection('friends')">フレンド</button>
     <button type="button" class="rail-btn" id="rail-style" onclick="openSidebarSection('style')">模様・色</button>
-    <button type="button" class="rail-btn" id="rail-account" onclick="openSidebarSection('account')">アカウント</button>
+    <button type="button" class="rail-btn" id="rail-account" onclick="openSidebarSection('account')">画像・垢</button>
   </nav>
 
   <aside class="sidebar" id="sidebar">
@@ -810,11 +858,29 @@
         </div>
       </div>
 
-      <!-- 4. アカウント -->
+      <!-- 4. プロフィール画像・アカウント -->
       <div id="panel-account" style="display:none;">
         <div class="sidebar-header">
-          <h2>アカウント</h2>
+          <h2>プロフィール画像・垢</h2>
           <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+        </div>
+
+        <div class="section-box">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">プロフィール画像を選ぶ</div>
+          <input type="file" id="profile-image-file" accept="image/*" style="font-size:0.76rem; width:100%;" onchange="handleProfileImageSelect(event)">
+
+          <div class="section-title">比率（縦横比）</div>
+          <div class="ratio-grid">
+            <button type="button" class="pattern-btn active" id="ratio-1-1" onclick="setAvatarRatio('1/1')">1:1</button>
+            <button type="button" class="pattern-btn" id="ratio-4-3" onclick="setAvatarRatio('4/3')">4:3</button>
+            <button type="button" class="pattern-btn" id="ratio-16-9" onclick="setAvatarRatio('16/9')">16:9</button>
+          </div>
+
+          <div class="section-title">サイズ：<span id="avatar-size-label">100%</span></div>
+          <input type="range" id="avatar-size-range" min="50" max="150" step="5" value="100" style="width:100%;" oninput="setAvatarSize(this.value)">
+
+          <div id="profile-preview-frame" class="avatar-frame" style="width:72px; height:72px;">T</div>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:6px;" onclick="clearProfileImage()">画像を初期アイコンに戻す</button>
         </div>
 
         <div class="section-box" id="account-info-box"></div>
@@ -823,7 +889,7 @@
 
       <div class="profile-card">
         <div class="profile-info">
-          <div class="avatar" id="my-avatar">T</div>
+          <div class="mini-avatar" id="my-avatar">T</div>
           <div>
             <div class="profile-name" id="my-name-display">ユーザー</div>
             <div class="profile-tag" id="my-tag-display">#1000</div>
@@ -861,13 +927,14 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "tchat_simple_state_v1";
+  const STORAGE_KEY = "tchat_device_state_v2";
+  const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#2563eb"/><path d="M74 74 H184 L176 106 H144 L134 190 H102 L112 106 H68 Z" fill="#ffffff"/></svg>`;
 
   const defaultState = {
     currentUser: null,
     accounts: [
-      { id: "1001", name: "みさき", bio: "イラスト好き", isGuest: false },
-      { id: "1002", name: "けんた", bio: "ゲーム部", isGuest: false }
+      { id: "1001", name: "みさき", password: "", bio: "イラスト好き", avatarData: "", avatarRatio: "1/1", avatarScale: 100, isGuest: false },
+      { id: "1002", name: "けんた", password: "", bio: "ゲーム部", avatarData: "", avatarRatio: "1/1", avatarScale: 100, isGuest: false }
     ],
     groups: [
       { id: "room-main", name: "全体チャット" },
@@ -908,10 +975,22 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
+    } catch {
+      showToast("容量オーバーのため一部を保存できませんでした");
+    }
   }
 
-  function renderLogos() {
+  function normalizeName(name) {
+    return String(name || "").trim().toLowerCase();
+  }
+
+  function applyHomeScreenIcons() {
+    const svgDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_SVG_MARKUP);
+    const fav = document.getElementById("dynamic-favicon");
+    const apple = document.getElementById("dynamic-apple-icon");
+    if (fav) fav.href = svgDataUrl;
+    if (apple) apple.href = svgDataUrl;
+
     const tpl = document.getElementById("t-logo-svg-template");
     document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
       slot.innerHTML = "";
@@ -934,47 +1013,86 @@
       document.getElementById("tab-" + m).classList.toggle("active", m === mode);
       document.getElementById("auth-form-" + m).style.display = m === mode ? "block" : "none";
     });
-    if (mode === "login") refreshSavedAccountSelect();
-  }
-
-  function refreshSavedAccountSelect() {
-    const sel = document.getElementById("saved-account-select");
-    sel.innerHTML = "";
-    state.accounts.forEach((acc) => {
-      const opt = document.createElement("option");
-      opt.value = acc.id;
-      opt.textContent = `${acc.name} (#${acc.id})`;
-      sel.appendChild(opt);
-    });
   }
 
   function completeRegistration() {
     const nameInput = document.getElementById("reg-nickname");
+    const pwInput = document.getElementById("reg-password");
     const bioInput = document.getElementById("reg-bio");
+
     const name = nameInput.value.trim();
+    const password = pwInput.value;
+
     if (!name) {
       showToast("ニックネームを入力してください");
       return;
     }
-    const newId = String(Math.floor(2000 + Math.random() * 7999));
-    const account = { id: newId, name, bio: bioInput.value.trim(), isGuest: false };
-    state.accounts.push(account);
-    state.currentUser = account;
-    nameInput.value = "";
-    bioInput.value = "";
-    saveState();
-    enterApp();
-    showToast(`${name} さんとして登録しました`);
-  }
-
-  function loginSavedAccount() {
-    const id = document.getElementById("saved-account-select").value;
-    const found = state.accounts.find((a) => a.id === id) || state.accounts[0];
-    if (!found) {
-      showToast("保存済みアカウントがありません");
+    if (password.length < 4) {
+      showToast("パスワードは4文字以上で決めてください");
       return;
     }
+
+    const exists = state.accounts.some((acc) => normalizeName(acc.name) === normalizeName(name));
+    if (exists) {
+      showToast("同じ名前はすでに使われています。別の名前を入力してください");
+      return;
+    }
+
+    const newId = String(Math.floor(2000 + Math.random() * 7999));
+    const account = {
+      id: newId,
+      name,
+      password,
+      bio: bioInput.value.trim(),
+      avatarData: "",
+      avatarRatio: "1/1",
+      avatarScale: 100,
+      isGuest: false
+    };
+
+    state.accounts.push(account);
+    state.currentUser = { ...account };
+    nameInput.value = "";
+    pwInput.value = "";
+    bioInput.value = "";
+
+    saveState();
+    enterApp();
+    showToast(`${name} さんを端末に登録しました`);
+  }
+
+  function loginWithPassword() {
+    const nameInput = document.getElementById("login-nickname");
+    const pwInput = document.getElementById("login-password");
+    const name = nameInput.value.trim();
+    const password = pwInput.value;
+
+    if (!name) {
+      showToast("ニックネームを入力してください");
+      return;
+    }
+
+    const found = state.accounts.find((acc) => normalizeName(acc.name) === normalizeName(name));
+    if (!found) {
+      showToast("その名前のアカウントは見つかりません");
+      return;
+    }
+
+    if (found.password && found.password !== password) {
+      showToast("パスワードが違います");
+      return;
+    }
+
+    if (!found.password && password.length < 4) {
+      showToast("初回ログイン用に4文字以上のパスワードを決めてください");
+      return;
+    }
+    if (!found.password) {
+      found.password = password;
+    }
+
     state.currentUser = { ...found, isGuest: false };
+    pwInput.value = "";
     saveState();
     enterApp();
     showToast(`${found.name} さんでログインしました`);
@@ -982,7 +1100,15 @@
 
   function enterAsGuest() {
     const name = document.getElementById("guest-nickname").value.trim() || "ゲスト";
-    state.currentUser = { id: "GUEST", name, bio: "ゲスト参加", isGuest: true };
+    state.currentUser = {
+      id: "GUEST",
+      name,
+      bio: "ゲスト参加",
+      avatarData: "",
+      avatarRatio: "1/1",
+      avatarScale: 100,
+      isGuest: true
+    };
     enterApp();
     showToast(`${name} としてゲスト参加中`);
   }
@@ -1000,15 +1126,107 @@
     document.getElementById("app").classList.add("active");
     applyThemeAndPattern();
     applySidebarState();
+    openSidebarSection(state.activeSection || "groups");
     renderAll();
   }
 
-  function toggleSidebar(forceClose = false) {
-    if (forceClose) {
-      state.sidebarOpen = false;
-    } else {
-      state.sidebarOpen = !state.sidebarOpen;
+  function syncUserToAccounts() {
+    if (!state.currentUser || state.currentUser.isGuest) return;
+    const idx = state.accounts.findIndex((a) => a.id === state.currentUser.id);
+    if (idx !== -1) {
+      state.accounts[idx] = { ...state.accounts[idx], ...state.currentUser };
     }
+  }
+
+  function handleProfileImageSelect(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !state.currentUser) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.currentUser.avatarData = String(reader.result || "");
+      syncUserToAccounts();
+      saveState();
+      renderAvatarControlsAndViews();
+      showToast("プロフィール画像を設定しました");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearProfileImage() {
+    if (!state.currentUser) return;
+    state.currentUser.avatarData = "";
+    syncUserToAccounts();
+    saveState();
+    renderAvatarControlsAndViews();
+    showToast("初期アイコンに戻しました");
+  }
+
+  function setAvatarRatio(ratio) {
+    if (!state.currentUser) return;
+    state.currentUser.avatarRatio = ratio;
+    syncUserToAccounts();
+    saveState();
+    renderAvatarControlsAndViews();
+  }
+
+  function setAvatarSize(val) {
+    if (!state.currentUser) return;
+    state.currentUser.avatarScale = Number(val) || 100;
+    syncUserToAccounts();
+    saveState();
+    renderAvatarControlsAndViews();
+  }
+
+  function getFrameDimensions(ratio, scale) {
+    const base = 72 * ((scale || 100) / 100);
+    if (ratio === "4/3") {
+      return { width: Math.round(base * 1.15), height: Math.round(base * 0.86) };
+    }
+    if (ratio === "16/9") {
+      return { width: Math.round(base * 1.3), height: Math.round(base * 0.73) };
+    }
+    const side = Math.round(base);
+    return { width: side, height: side };
+  }
+
+  function renderAvatarControlsAndViews() {
+    const user = state.currentUser || { name: "ユーザー", avatarData: "", avatarRatio: "1/1", avatarScale: 100 };
+    const ratio = user.avatarRatio || "1/1";
+    const scale = user.avatarScale || 100;
+
+    ["1/1", "4/3", "16/9"].forEach((r) => {
+      const btn = document.getElementById("ratio-" + r.replace("/", "-"));
+      if (btn) btn.classList.toggle("active", ratio === r);
+    });
+
+    const slider = document.getElementById("avatar-size-range");
+    const label = document.getElementById("avatar-size-label");
+    if (slider) slider.value = String(scale);
+    if (label) label.textContent = `${scale}%`;
+
+    const dims = getFrameDimensions(ratio, scale);
+    const frame = document.getElementById("profile-preview-frame");
+    const mini = document.getElementById("my-avatar");
+    const initial = (user.name || "U").slice(0, 1).toUpperCase();
+
+    if (frame) {
+      frame.style.width = `${dims.width}px`;
+      frame.style.height = `${dims.height}px`;
+      frame.innerHTML = user.avatarData
+        ? `<img src="${user.avatarData}" alt="プロフィール画像">`
+        : `<span>${escapeHtml(initial)}</span>`;
+    }
+
+    if (mini) {
+      mini.innerHTML = user.avatarData
+        ? `<img src="${user.avatarData}" alt="アイコン">`
+        : `<span>${escapeHtml(initial)}</span>`;
+    }
+  }
+
+  function toggleSidebar(forceClose = false) {
+    state.sidebarOpen = forceClose ? false : !state.sidebarOpen;
     applySidebarState();
     saveState();
   }
@@ -1179,19 +1397,20 @@
 
   function renderProfileFooter() {
     const user = state.currentUser || { name: "ユーザー", id: "1000", bio: "", isGuest: true };
-    document.getElementById("my-avatar").textContent = user.name.slice(0, 1).toUpperCase();
     document.getElementById("my-name-display").textContent = user.name;
     document.getElementById("my-tag-display").textContent = user.isGuest ? "ゲスト" : `#${user.id}`;
 
     document.getElementById("account-info-box").innerHTML = `
       <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(user.name)}</div>
       <div style="font-size:0.76rem; color:var(--text-sub); margin-top:2px;">
-        ${user.isGuest ? "ゲストモード" : "ID: #" + escapeHtml(user.id)}
+        ${user.isGuest ? "ゲストモード（端末保存なし）" : "端末保存済み ID: #" + escapeHtml(user.id)}
       </div>
       <div style="font-size:0.78rem; margin-top:6px;">
         ${escapeHtml(user.bio || "ひとことメモ未設定")}
       </div>
     `;
+
+    renderAvatarControlsAndViews();
   }
 
   function renderGroups() {
@@ -1340,8 +1559,7 @@
       .replace(/"/g, "&quot;");
   }
 
-  renderLogos();
-  refreshSavedAccountSelect();
+  applyHomeScreenIcons();
   if (state.currentUser) {
     enterApp();
   }
