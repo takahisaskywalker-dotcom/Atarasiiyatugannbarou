@@ -153,13 +153,19 @@
     transition: all 0.2s ease;
   }
 
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+  }
+
   .btn-primary {
     background: var(--accent);
     color: #ffffff;
     width: 100%;
   }
 
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     background: var(--accent-hover);
   }
 
@@ -169,13 +175,18 @@
     border: 1px solid var(--border-color);
   }
 
-  .btn-secondary:hover {
+  .btn-secondary:hover:not(:disabled) {
     opacity: 0.85;
   }
 
   .btn-danger {
     background: #ef4444;
     color: #ffffff;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   /* App Layout */
@@ -278,10 +289,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 12px;
+    gap: 6px;
+    padding: 8px 10px;
     border-radius: 10px;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     margin-bottom: 4px;
     transition: background 0.15s;
   }
@@ -294,6 +306,36 @@
 
   .channel-item.active {
     color: var(--accent);
+  }
+
+  .channel-item.blocked {
+    opacity: 0.65;
+  }
+
+  .friend-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .friend-name-wrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+
+  .status-dot.blocked {
+    background: #ef4444;
   }
 
   .badge {
@@ -353,6 +395,19 @@
     font-weight: 600;
   }
 
+  .blocked-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
   /* Chat Main Area */
   .chat-main {
     flex: 1;
@@ -389,7 +444,8 @@
     height: 36px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 1.05rem;
+    font-size: 0.78rem;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -429,6 +485,21 @@
     background: var(--bg-input);
     color: var(--text-main);
     font-size: 0.8rem;
+  }
+
+  .block-banner {
+    background: rgba(239, 68, 68, 0.12);
+    border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 8px 16px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+
+  .block-banner.active {
+    display: flex;
   }
 
   /* Video Call Panel */
@@ -628,7 +699,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: 700;
     flex-shrink: 0;
   }
@@ -722,7 +793,7 @@
         </svg>
       </div>
       <h1>T-chat -無料で繋がるチャットサイト-</h1>
-      <p class="sub">ビデオ通話・フレンドQR・背景切替</p>
+      <p class="sub">ビデオ通話・フレンドQR・ブロック・背景切替</p>
     </div>
     <div class="form-group">
       <label>あなたのニックネーム</label>
@@ -831,6 +902,9 @@
           <button class="pattern-btn" id="pat-grid" onclick="setPattern('bg-grid', this)">方眼グリッド</button>
         </div>
 
+        <div class="section-title">ブロック中のユーザー</div>
+        <div id="blocked-list"></div>
+
         <div class="section-title">部屋管理</div>
         <button class="btn btn-danger" style="width:100%; margin-top:6px;" onclick="leaveRoom()">部屋から退出する</button>
       </div>
@@ -861,6 +935,7 @@
         <div class="chat-title" id="current-chat-title"># 全員チャット</div>
       </div>
       <div class="header-actions">
+        <button class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem; display:none;" id="btn-header-block" onclick="toggleBlockCurrentFriend()">ブロック</button>
         <button class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" id="btn-start-call" onclick="toggleVideoCall()">ビデオ通話</button>
       </div>
     </header>
@@ -882,6 +957,11 @@
         <option value="ko">韓国語へ</option>
         <option value="zh">中国語へ</option>
       </select>
+    </div>
+
+    <div class="block-banner" id="block-banner">
+      <span id="block-banner-text">このユーザーをブロックしています。</span>
+      <button class="btn btn-secondary btn-sm" onclick="toggleBlockCurrentFriend()">ブロック解除</button>
     </div>
 
     <!-- Video Call Area -->
@@ -908,13 +988,13 @@
 
     <div class="messages-area bg-plain" id="messages-area"></div>
 
-    <form class="input-area" onsubmit="sendMessage(event)">
-      <label class="icon-btn" title="画像を送る" style="cursor:pointer;">
+    <form class="input-area" id="message-form" onsubmit="sendMessage(event)">
+      <label class="icon-btn" id="btn-image-label" title="画像を送る" style="cursor:pointer;">
         画像
-        <input type="file" accept="image/*" style="display:none;" onchange="sendImage(event)">
+        <input type="file" id="image-input" accept="image/*" style="display:none;" onchange="sendImage(event)">
       </label>
       <input type="text" id="msg-input" placeholder="メッセージを入力..." autocomplete="off">
-      <button type="submit" class="btn btn-primary" style="width:auto; border-radius:99px; padding:9px 18px;">送信</button>
+      <button type="submit" id="btn-send" class="btn btn-primary" style="width:auto; border-radius:99px; padding:9px 18px;">送信</button>
     </form>
   </main>
 </div>
@@ -935,6 +1015,8 @@
     { id: "f2", name: "佐藤 美咲", tag: "#3319", online: true }
   ];
 
+  const blockedUsers = new Set();
+
   const samplePool = [
     { name: "山本 翔太", tag: "#8954" },
     { name: "中村 陽菜", tag: "#4721" },
@@ -945,8 +1027,8 @@
   const chatHistory = {
     general: [
       { type: "system", text: "週末ゲーム部へようこそ！" },
-      { type: "other", sender: "高橋 蓮", text: "今夜の通話、何時から始めますか？", time: "20:45" },
-      { type: "other", sender: "佐藤 美咲", text: "あと5分で入れます！画面見ながら繋いでおきますね。", time: "20:47" }
+      { type: "other", sender: "高橋 蓮", senderId: "f1", text: "今夜の通話、何時から始めますか？", time: "20:45" },
+      { type: "other", sender: "佐藤 美咲", senderId: "f2", text: "あと5分で入れます！画面見ながら繋いでおきますね。", time: "20:47" }
     ],
     f1: [
       { type: "system", text: "高橋 蓮 とのダイレクトメッセージ" }
@@ -984,6 +1066,8 @@
     document.getElementById("app").style.display = "flex";
 
     renderFriends();
+    renderBlockedList();
+    updateChannelBlockState();
     renderMessages();
   }
 
@@ -1010,19 +1094,124 @@
       document.getElementById("panel-" + id).style.display = (id === tab) ? "block" : "none";
       document.getElementById("rail-" + id).classList.toggle("active", id === tab);
     });
+    if (tab === "settings") {
+      renderBlockedList();
+    }
+  }
+
+  function toggleBlockUser(userId, event) {
+    if (event) event.stopPropagation();
+    const friend = friends.find(f => f.id === userId);
+    const name = friend ? friend.name : userId;
+
+    if (blockedUsers.has(userId)) {
+      blockedUsers.delete(userId);
+      showToast(`${name} のブロックを解除しました`);
+    } else {
+      blockedUsers.add(userId);
+      showToast(`${name} をブロックしました`);
+    }
+
+    renderFriends();
+    renderBlockedList();
+    updateChannelBlockState();
+    renderMessages();
+  }
+
+  function toggleBlockCurrentFriend() {
+    if (currentChannel === "general") return;
+    toggleBlockUser(currentChannel);
+  }
+
+  function updateChannelBlockState() {
+    const headerBlockBtn = document.getElementById("btn-header-block");
+    const banner = document.getElementById("block-banner");
+    const bannerText = document.getElementById("block-banner-text");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("btn-send");
+    const imageInput = document.getElementById("image-input");
+
+    if (currentChannel === "general") {
+      headerBlockBtn.style.display = "none";
+      banner.classList.remove("active");
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      imageInput.disabled = false;
+      msgInput.placeholder = "メッセージを入力...";
+      return;
+    }
+
+    const friend = friends.find(f => f.id === currentChannel);
+    const isBlocked = blockedUsers.has(currentChannel);
+
+    headerBlockBtn.style.display = "inline-flex";
+    headerBlockBtn.textContent = isBlocked ? "ブロック解除" : "ブロック";
+    headerBlockBtn.className = isBlocked ? "btn btn-secondary" : "btn btn-danger";
+    headerBlockBtn.style.padding = "7px 12px";
+    headerBlockBtn.style.fontSize = "0.82rem";
+
+    if (isBlocked) {
+      banner.classList.add("active");
+      bannerText.textContent = `${friend ? friend.name : "このユーザー"} をブロック中です。DMは送信できません。`;
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      imageInput.disabled = true;
+      msgInput.placeholder = "ブロック中の相手にはメッセージを送信できません";
+    } else {
+      banner.classList.remove("active");
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      imageInput.disabled = false;
+      msgInput.placeholder = "メッセージを入力...";
+    }
+  }
+
+  function renderBlockedList() {
+    const container = document.getElementById("blocked-list");
+    if (!container) return;
+    container.innerHTML = "";
+
+    if (blockedUsers.size === 0) {
+      container.innerHTML = `<div style="font-size:0.8rem; color:var(--text-sub); padding:4px 0;">ブロック中のユーザーはいません。</div>`;
+      return;
+    }
+
+    blockedUsers.forEach(userId => {
+      const friend = friends.find(f => f.id === userId);
+      const label = friend ? `${friend.name} ${friend.tag}` : userId;
+      const row = document.createElement("div");
+      row.className = "blocked-item";
+      row.innerHTML = `
+        <span>${escapeHtml(label)}</span>
+        <button class="btn btn-secondary btn-sm" onclick="toggleBlockUser('${userId}')">解除</button>
+      `;
+      container.appendChild(row);
+    });
   }
 
   function renderFriends() {
     const list = document.getElementById("friend-list");
     list.innerHTML = "";
     friends.forEach(f => {
+      const isBlocked = blockedUsers.has(f.id);
       const div = document.createElement("div");
-      div.className = "channel-item" + (currentChannel === f.id ? " active" : "");
+      div.className = "channel-item" + (currentChannel === f.id ? " active" : "") + (isBlocked ? " blocked" : "");
       div.onclick = () => selectChannel(f.id, `@ ${f.name}`);
-      div.innerHTML = `
-        <span>${f.name} <small style="color:var(--text-sub);">${f.tag}</small></span>
-        <span style="width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
+
+      const main = document.createElement("div");
+      main.className = "friend-main";
+      main.innerHTML = `
+        <span class="status-dot ${isBlocked ? "blocked" : ""}"></span>
+        <span class="friend-name-wrap">${escapeHtml(f.name)} <small style="color:var(--text-sub);">${escapeHtml(f.tag)}</small></span>
       `;
+
+      const blockBtn = document.createElement("button");
+      blockBtn.className = isBlocked ? "btn btn-secondary btn-sm" : "btn btn-danger btn-sm";
+      blockBtn.textContent = isBlocked ? "解除" : "ブロック";
+      blockBtn.onclick = (e) => toggleBlockUser(f.id, e);
+
+      div.appendChild(main);
+      div.appendChild(blockBtn);
       list.appendChild(div);
     });
     document.getElementById("online-count").textContent = friends.length + 1;
@@ -1073,6 +1262,7 @@
     document.getElementById("current-chat-title").textContent = title;
     document.getElementById("ch-general").classList.toggle("active", id === "general");
     renderFriends();
+    updateChannelBlockState();
     renderMessages();
   }
 
@@ -1080,7 +1270,12 @@
     const area = document.getElementById("messages-area");
     area.innerHTML = "";
     const msgs = chatHistory[currentChannel] || [];
+
     msgs.forEach(m => {
+      if (m.type === "other" && m.senderId && blockedUsers.has(m.senderId)) {
+        return;
+      }
+
       const row = document.createElement("div");
       row.className = `msg-row ${m.type}`;
       if (m.type === "system") {
@@ -1103,6 +1298,11 @@
 
   function sendMessage(e) {
     e.preventDefault();
+    if (currentChannel !== "general" && blockedUsers.has(currentChannel)) {
+      showToast("ブロック中の相手にはメッセージを送信できません");
+      return;
+    }
+
     const input = document.getElementById("msg-input");
     let text = input.value.trim();
     if (!text) return;
@@ -1128,6 +1328,12 @@
   }
 
   function sendImage(e) {
+    if (currentChannel !== "general" && blockedUsers.has(currentChannel)) {
+      showToast("ブロック中の相手には画像を送信できません");
+      e.target.value = "";
+      return;
+    }
+
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1143,6 +1349,7 @@
       renderMessages();
     };
     reader.readAsDataURL(file);
+    e.target.value = "";
   }
 
   function escapeHtml(str) {
