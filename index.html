@@ -2811,6 +2811,213 @@ function saveLoginInfo(displayName, username, shouldSave) {
     localStorage.removeItem(LOGIN_KEY);
   }
 }
+  <!-- ▼ ここから：T-chat 追加機能パック（</body> の直前に貼り付け） ▼ -->
+<style>
+  #tchat-addon-loader {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.9);
+    color: #ffffff;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    transition: opacity 0.25s ease;
+  }
+  #tchat-addon-loader.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #tchat-addon-loader img {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+  .tchat-addon-spinner {
+    width: 32px;
+    height: 32px;
+    border: 4px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #38bdf8;
+    border-radius: 50%;
+    animation: tchatSpin 0.8s linear infinite;
+    margin: 10px auto;
+  }
+  @keyframes tchatSpin {
+    to { transform: rotate(360deg); }
+  }
+  .tchat-addon-tip {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 10px;
+    padding: 10px 14px;
+    max-width: 380px;
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .tchat-del-group-btn {
+    margin-left: 6px;
+    padding: 2px 8px;
+    font-size: 12px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>
+
+<!-- ロード画面本体（src に画像ファイル名やURLを指定してください） -->
+<div id="tchat-addon-loader">
+  <img id="tchat-loader-icon" src="icon.png" alt="T-chat" onerror="this.style.display='none'">
+  <strong id="tchat-loader-msg">読み込み中...</strong>
+  <div class="tchat-addon-spinner"></div>
+  <div class="tchat-addon-tip">
+    <strong>💡 ぴょこ丸のヒント</strong><br>
+    <span id="tchat-loader-tip-text">入力した内容やグループはiPhoneに自動保存されるよ！</span>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "tchat_addon_saved_data_v1";
+  const TIPS = [
+    "グループの横にある「削除」ボタンで不要なグループを消せるよ！",
+    "iPhoneのSafariで「共有 → ホーム画面に追加」するとアプリみたいに使えるよ！",
+    "「模様・色・文字」から画面のテーマや文字サイズを変えられるよ！",
+    "ユーザー名「takahisa」でログインすると掲示板に書き込めるよ！",
+    "データはブラウザに自動保存されるから閉じても安心だよ！"
+  ];
+
+  // 1. ロード画面表示関数（どこからでも showTchatLoader("メッセージ") で呼べます）
+  window.showTchatLoader = function (text = "読み込み中...", duration = 700) {
+    const loader = document.getElementById("tchat-addon-loader");
+    const msgEl = document.getElementById("tchat-loader-msg");
+    const tipEl = document.getElementById("tchat-loader-tip-text");
+    if (!loader) return;
+
+    msgEl.textContent = text;
+    tipEl.textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+    loader.classList.remove("hide");
+
+    clearTimeout(window._tchatLoaderTimer);
+    window._tchatLoaderTimer = setTimeout(() => {
+      loader.classList.add("hide");
+    }, duration);
+  };
+
+  // 初回起動時のロード表示
+  window.addEventListener("DOMContentLoaded", () => {
+    showTchatLoader("T-chat を準備中...", 900);
+    restoreInputsAndDeletedGroups();
+    attachDeleteButtonsToGroups();
+  });
+
+  // 画面内の主要な切り替えボタン操作時にロード画面を挟む
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || btn.classList.contains("tchat-del-group-btn")) return;
+    const label = (btn.textContent || "").trim();
+    if (["ログインする", "登録して始める", "ゲストとして始める", "作成", "ログアウト"].includes(label)) {
+      showTchatLoader(label + " 処理中...", 650);
+    }
+    setTimeout(attachDeleteButtonsToGroups, 100);
+  });
+
+  // 2. 既存のグループ一覧に「削除」ボタンを自動追加
+  function getDeletedGroups() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY + "_deleted_groups") || "[]");
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDeletedGroup(name) {
+    const list = getDeletedGroups();
+    if (!list.includes(name)) {
+      list.push(name);
+      localStorage.setItem(STORAGE_KEY + "_deleted_groups", JSON.stringify(list));
+    }
+  }
+
+  function attachDeleteButtonsToGroups() {
+    const deleted = getDeletedGroups();
+    // 「グループ」見出しの近くにあるリスト項目やボタンを自動検出
+    const candidates = document.querySelectorAll("#group-list > div, #group-list li, .group-item, [data-group-name]");
+    candidates.forEach((item) => {
+      const groupName = (item.dataset.groupName || item.textContent || "").replace("削除", "").trim();
+      if (!groupName || groupName.includes("掲示板")) return;
+
+      if (deleted.includes(groupName)) {
+        item.remove();
+        return;
+      }
+
+      if (!item.querySelector(".tchat-del-group-btn")) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "tchat-del-group-btn";
+        delBtn.textContent = "削除";
+        delBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          if (!confirm(`グループ「${groupName}」を削除しますか？`)) return;
+          showTchatLoader("グループを削除中...", 600);
+          saveDeletedGroup(groupName);
+          item.remove();
+        };
+        item.appendChild(delBtn);
+      }
+    });
+  }
+
+  // DOMの変化を監視して、新しく作られたグループにも自動で「削除」ボタンを付与
+  const observer = new MutationObserver(() => {
+    attachDeleteButtonsToGroups();
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+
+  // 3. iOS / GitHub Pages 用：入力内容・設定の自動保存と復元
+  function saveAllInputs() {
+    const data = {};
+    document.querySelectorAll("input[id], textarea[id], select[id]").forEach((el) => {
+      if (el.type === "password" || el.type === "file") return;
+      data[el.id] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function restoreInputsAndDeletedGroups() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      Object.keys(data).forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === "checkbox") {
+          el.checked = data[id];
+        } else {
+          el.value = data[id];
+        }
+      });
+    } catch (e) {}
+  }
+
+  document.addEventListener("input", saveAllInputs);
+  document.addEventListener("change", saveAllInputs);
+})();
 </script>
+<!-- ▲ ここまで：T-chat 追加機能パック ▲ -->
+
 </body>
 </html>
