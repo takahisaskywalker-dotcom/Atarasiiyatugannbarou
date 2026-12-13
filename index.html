@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="T-chat">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon-t-logo.png">
-<link rel="icon" type="image/png" href="./icon-t-logo.png">
+<meta name="theme-color" content="#1a73e8">
 <title>T-chat -無料で繋がるチャットサイト-</title>
 <style>
   :root {
@@ -19,7 +19,6 @@
     --text-sub: #646a73;
     --border-color: #dee3ec;
     --accent: #1a73e8;
-    --accent-hover: #1557b0;
     --msg-me-bg: #1a73e8;
     --msg-me-text: #ffffff;
     --msg-other-bg: #ffffff;
@@ -37,7 +36,6 @@
     --text-sub: #94a3b8;
     --border-color: #263450;
     --accent: #3b82f6;
-    --accent-hover: #2563eb;
     --msg-me-bg: #3b82f6;
     --msg-me-text: #ffffff;
     --msg-other-bg: #1e293b;
@@ -70,21 +68,30 @@
     overflow-x: hidden;
   }
 
-  .logo-img {
+  .logo-badge {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    object-fit: cover;
     flex-shrink: 0;
+    overflow: hidden;
     border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a73e8;
   }
 
-  .logo-img.lg {
-    width: 64px;
-    height: 64px;
+  .logo-badge.lg {
+    width: 68px;
+    height: 68px;
     border-radius: 16px;
-    display: block;
     margin: 0 auto 8px;
+  }
+
+  .logo-badge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
   #login-screen {
@@ -97,7 +104,6 @@
     justify-content: center;
     padding: 16px;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .login-card {
@@ -110,7 +116,6 @@
     box-shadow: var(--shadow);
     max-height: 92vh;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .login-header {
@@ -197,15 +202,6 @@
     color: var(--text-sub);
   }
 
-  .issue-code {
-    font-size: 1.2rem;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    color: var(--accent);
-    min-height: 28px;
-    margin-bottom: 8px;
-  }
-
   .mail-send-link {
     display: inline-flex;
     align-items: center;
@@ -220,6 +216,7 @@
     font-size: 0.82rem;
     font-weight: 700;
     text-decoration: none;
+    margin-top: 6px;
   }
 
   .suita-box {
@@ -273,12 +270,12 @@
     padding: 10px;
     border-radius: 10px;
     border: 1px solid var(--border-color);
-    min-height: 120px;
+    min-height: 110px;
   }
 
   .image-preview-wrap img {
     max-width: 100%;
-    max-height: 180px;
+    max-height: 170px;
     border-radius: 8px;
     object-fit: contain;
   }
@@ -292,13 +289,6 @@
     padding: 10px 12px;
     line-height: 1.5;
     margin-bottom: 12px;
-  }
-
-  .cloud-status {
-    margin-top: 10px;
-    text-align: center;
-    font-size: 0.74rem;
-    color: var(--text-sub);
   }
 
   .btn {
@@ -365,7 +355,7 @@
   }
 
   .rail-btn {
-    width: 50px;
+    width: 52px;
     min-height: 48px;
     border-radius: 14px;
     border: none;
@@ -374,8 +364,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
+    text-align: center;
+    padding: 4px;
   }
 
   .rail-btn.active,
@@ -384,29 +376,37 @@
     color: #ffffff;
   }
 
+  /* ぬるっと動くサイドバー */
   .sidebar {
-    width: 290px;
+    width: 296px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     flex-shrink: 0;
+    opacity: 1;
+    transform: translateX(0);
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.24s ease,
+                transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .sidebar.collapsed {
     width: 0;
-    border-right: none;
+    border-right-width: 0;
+    opacity: 0;
+    transform: translateX(-18px);
+    pointer-events: none;
   }
 
   .sidebar-inner {
-    width: 290px;
+    width: 296px;
     height: 100%;
     display: flex;
     flex-direction: column;
     padding: 14px;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .sidebar-header {
@@ -596,7 +596,7 @@
     background: var(--bg-input);
     border: 1px solid var(--border-color);
     color: var(--text-main);
-    min-width: 54px;
+    min-width: 64px;
     min-height: 38px;
     padding: 0 8px;
     border-radius: 8px;
@@ -636,6 +636,7 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   .translate-bar {
@@ -665,12 +666,6 @@
     background: var(--bg-input);
     color: var(--text-main);
     font-size: 0.8rem;
-  }
-
-  .cloud-pill {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-sub);
   }
 
   .block-banner {
@@ -750,7 +745,6 @@
   .messages-area {
     flex: 1;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
     padding: 16px;
     display: flex;
     flex-direction: column;
@@ -929,12 +923,37 @@
 </head>
 <body data-theme="light">
 
+<!-- 青い爆発バブルのTロゴテンプレート -->
+<template id="t-logo-svg-template">
+  <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-label="Tロゴ">
+    <defs>
+      <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#22d3ee"/>
+        <stop offset="55%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+      <linearGradient id="tGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="60%" stop-color="#1d4ed8"/>
+        <stop offset="100%" stop-color="#1e3a8a"/>
+      </linearGradient>
+    </defs>
+    <rect width="256" height="256" rx="48" fill="url(#bgGrad)"/>
+    <polygon points="128,20 152,64 198,42 184,90 232,104 194,138 226,178 176,178 178,228 134,196 96,232 86,182 36,192 64,148 20,124 66,98 44,52 94,68" fill="#ffffff" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="62,24 84,56 54,66" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
+    <polygon points="222,222 192,208 208,188" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+    <polygon points="48,216 78,204 68,234" fill="#7dd3fc" stroke="#0f172a" stroke-width="3"/>
+    <path d="M74 74 H184 L176 106 H144 L134 190 H102 L112 106 H68 Z" fill="url(#tGrad)" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>
+    <polygon points="78,78 132,78 124,104 108,104 100,178 96,178 106,102 72,102" fill="#93c5fd" opacity="0.75"/>
+  </svg>
+</template>
+
 <div id="toast">通知</div>
 
 <div id="login-screen">
   <div class="login-card">
     <div class="login-header">
-      <img src="./icon-t-logo.png" alt="T-chatロゴ" class="logo-img lg">
+      <div class="logo-badge lg" data-logo-slot></div>
       <h1>T-chat -無料で繋がるチャットサイト-</h1>
       <p class="sub">フレンド追加・フォロー・招待制グループ・ビデオ通話</p>
     </div>
@@ -960,8 +979,8 @@
       </div>
 
       <div class="form-group">
-        <label>メールアドレス</label>
-        <input type="email" id="reg-email" placeholder="example@mail.com" oninput="handleAccountTypeChange()">
+        <label>メールアドレス（Gmailなど）</label>
+        <input type="email" id="reg-email" placeholder="example@gmail.com" oninput="updateMailSendLinks()">
       </div>
 
       <div id="suita-password-section" style="display:none;">
@@ -977,12 +996,14 @@
       <div id="general-code-section">
         <div class="issue-box" id="password-issue-area">
           <div class="issue-top">
-            <span>認証コード発行欄</span>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="issueSixDigitCode()">6桁コード作成</button>
+            <span>認証コード送信（画面には表示しません）</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="issueAndSendCode()">6桁コード作成＆メール送信</button>
           </div>
-          <div class="issue-code" id="issued-code-display">未発行</div>
-          <a id="mail-send-code-link" class="mail-send-link" href="mailto:?subject=T-chat%20%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89&body=%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E4%BD%9C%E6%88%90%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84">
-            メールアプリで入力アドレスに送信
+          <div id="code-send-status" style="font-size:0.78rem; color:var(--text-sub); margin-top:4px;">
+            ボタンを押すと6桁コードを作り、入力したアドレスへメール送信画面を開きます。
+          </div>
+          <a id="mail-send-code-link" class="mail-send-link" href="mailto:">
+            メールアプリ（Gmailなど）でコードを送信
           </a>
         </div>
 
@@ -998,7 +1019,7 @@
     <div id="auth-form-login" style="display:none;">
       <div class="form-group">
         <label>登録済みのメールアドレス</label>
-        <input type="email" id="login-email" placeholder="example@mail.com">
+        <input type="email" id="login-email" placeholder="example@gmail.com">
       </div>
       <div class="form-group">
         <label>パスワード（吹田市教育委員会アカウントの場合）</label>
@@ -1023,11 +1044,12 @@
       <span>毎回ログイン画面を表示する</span>
     </label>
 
-    <div class="cloud-status" id="login-cloud-status">保存状態: 準備完了</div>
-
     <div class="image-panel-box">
-      <div class="image-panel-title">画像プレビュー（QRの代わりに画像を表示）</div>
-      <div class="image-preview-wrap" id="login-image-wrap">
+      <div class="image-panel-title">ホーム画面追加＆画像表示</div>
+      <div class="image-preview-wrap">
+        <div style="font-size:0.76rem; color:var(--text-sub); line-height:1.45;">
+          ブラウザのメニューから「ホーム画面に追加」を選ぶと、上のTロゴアイコンで追加できます。
+        </div>
         <input type="file" id="login-image-input" accept="image/*" style="font-size:0.78rem;" onchange="previewImageFile(event, 'login-image-preview')">
         <img id="login-image-preview" alt="選んだ画像" style="display:none;">
       </div>
@@ -1037,18 +1059,19 @@
 
 <div id="app">
   <nav class="nav-rail">
-    <img src="./icon-t-logo.png" alt="T-chat" class="logo-img">
-    <button type="button" class="rail-btn active" id="rail-chat" onclick="switchTab('chat')">チャット</button>
-    <button type="button" class="rail-btn" id="rail-profile" onclick="switchTab('profile')">画像・プロフ</button>
-    <button type="button" class="rail-btn" id="rail-settings" onclick="switchTab('settings')">設定</button>
+    <div class="logo-badge" data-logo-slot></div>
+    <button type="button" class="rail-btn active" id="rail-chat" onclick="openSidebarTab('chat')">チャット</button>
+    <button type="button" class="rail-btn" id="rail-profile" onclick="openSidebarTab('profile')">画像・プロフ</button>
+    <button type="button" class="rail-btn" id="rail-settings" onclick="openSidebarTab('settings')">設定</button>
   </nav>
 
+  <!-- 設定などを触るときにぬるっと開閉するサイドバー -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-inner">
       <div id="panel-chat">
         <div class="sidebar-header">
           <h2>グループ・フレンド</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
         </div>
 
         <div class="invite-box">
@@ -1072,7 +1095,7 @@
 
         <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
           <span>フレンド・フォロー・DM</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-sidebar-add-friend" onclick="switchTab('profile')">+追加</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openSidebarTab('profile')">+追加</button>
         </div>
         <div id="friend-list"></div>
       </div>
@@ -1080,7 +1103,7 @@
       <div id="panel-profile" style="display:none;">
         <div class="sidebar-header">
           <h2>画像表示・プロフィール</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
         </div>
 
         <div id="profile-guest-notice" class="guest-lock-card" style="display:none;">
@@ -1126,7 +1149,7 @@
       <div id="panel-settings" style="display:none;">
         <div class="sidebar-header">
           <h2>外観・チャット設定</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
         </div>
 
         <div class="section-title">ログイン設定</div>
@@ -1188,13 +1211,14 @@
     <header class="chat-header">
       <div class="header-left">
         <button type="button" class="toggle-sidebar-btn" onclick="toggleSidebar()" title="サイドバー開閉">メニュー</button>
-        <img src="./icon-t-logo.png" alt="T-chat" class="logo-img" style="width:28px; height:28px; border-radius:8px;">
+        <div class="logo-badge" style="width:28px; height:28px; border-radius:8px;" data-logo-slot></div>
         <div class="chat-title-wrap">
           <div class="chat-title" id="current-chat-title">グループ</div>
           <span class="invite-pill" id="current-invite-badge" style="display:none;"></span>
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleFullscreen()">全画面</button>
         <button type="button" class="btn btn-secondary btn-sm" style="display:none;" id="btn-copy-invite" onclick="copyCurrentInviteCode()">招待コードコピー</button>
         <button type="button" class="btn btn-secondary btn-sm" style="display:none;" id="btn-header-block" onclick="toggleBlockCurrentFriend()">ブロック</button>
         <button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="btn-start-call" onclick="toggleVideoCall()">ビデオ通話</button>
@@ -1220,7 +1244,7 @@
           <option value="zh">中国語へ</option>
         </select>
       </div>
-      <div class="cloud-pill" id="cloud-sync-indicator">状態: オンライン</div>
+      <div style="font-size:0.72rem; font-weight:600; color:var(--text-sub);">状態: オンライン</div>
     </div>
 
     <div class="block-banner" id="block-banner">
@@ -1232,7 +1256,7 @@
       <div class="video-grid">
         <div class="video-box">
           <video id="local-video" autoplay playsinline muted class="mirrored"></video>
-          <div class="video-label" id="local-video-label">自分（左右反転ON）</div>
+          <div class="video-label">自分（左右反転ON）</div>
         </div>
         <div class="video-box">
           <div style="text-align:center; color:#94a3b8; font-size:0.85rem;">通話メンバー待機中...</div>
@@ -1262,7 +1286,59 @@
 
 <script>
   const ADMIN_EMAIL = "takahisa.sky.walker@gmail.com";
-  const STORAGE_KEY = "tchat_full_state_v1";
+  const STORAGE_KEY = "tchat_full_state_v2";
+
+  // 添付された青い爆発バブルTロゴをSVGデータURI化してアイコン＆マニフェストに反映
+  function setupLogoAssets() {
+    const tpl = document.getElementById("t-logo-svg-template");
+    if (!tpl) return;
+    const svgMarkup = tpl.innerHTML.trim();
+    const dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+
+    document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
+      slot.innerHTML = svgMarkup;
+    });
+
+    const setLink = (rel, sizes) => {
+      let el = document.querySelector(`link[rel="${rel}"]${sizes ? `[sizes="${sizes}"]` : ""}`);
+      if (!el) {
+        el = document.createElement("link");
+        el.rel = rel;
+        if (sizes) el.sizes = sizes;
+        document.head.appendChild(el);
+      }
+      el.href = dataUrl;
+    };
+
+    setLink("icon");
+    setLink("apple-touch-icon", "180x180");
+
+    const manifest = {
+      name: "T-chat",
+      short_name: "T-chat",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0b1224",
+      theme_color: "#1a73e8",
+      icons: [
+        {
+          src: dataUrl,
+          sizes: "256x256",
+          type: "image/svg+xml",
+          purpose: "any"
+        }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    let manifestLink = document.querySelector('link[rel="manifest"]');
+    if (!manifestLink) {
+      manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      document.head.appendChild(manifestLink);
+    }
+    manifestLink.href = manifestUrl;
+  }
 
   let registeredUsers = [
     {
@@ -1386,18 +1462,31 @@
     const isSuita = type === "suita_edu";
     document.getElementById("suita-password-section").style.display = isSuita ? "block" : "none";
     document.getElementById("general-code-section").style.display = isSuita ? "none" : "block";
-    const email = encodeURIComponent(document.getElementById("reg-email").value.trim());
-    const codeText = state.issuedCode || "未発行";
-    const body = encodeURIComponent(`T-chatの認証コードは ${codeText} です。`);
-    document.getElementById("mail-send-code-link").href = `mailto:${email}?subject=T-chat%20%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89&body=${body}`;
+    updateMailSendLinks();
   }
 
-  function issueSixDigitCode() {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    state.issuedCode = code;
-    document.getElementById("issued-code-display").textContent = code;
-    handleAccountTypeChange();
-    showToast(`認証コード ${code} を作成しました`);
+  function updateMailSendLinks() {
+    const email = encodeURIComponent(document.getElementById("reg-email").value.trim());
+    const codePart = state.issuedCode ? `認証コード: ${state.issuedCode}` : "認証コードを作成してください";
+    const subject = encodeURIComponent("T-chat 認証コードのお知らせ");
+    const body = encodeURIComponent(`T-chatの登録用コードです。\n${codePart}`);
+    document.getElementById("mail-send-code-link").href = `mailto:${email}?subject=${subject}&body=${body}`;
+  }
+
+  // 画面にコードを表示せず、メール送信リンクを更新して開く
+  function issueAndSendCode() {
+    const emailInput = document.getElementById("reg-email").value.trim();
+    if (!emailInput) {
+      showToast("先にメールアドレス（Gmailなど）を入力してください");
+      return;
+    }
+    state.issuedCode = String(Math.floor(100000 + Math.random() * 900000));
+    updateMailSendLinks();
+    document.getElementById("code-send-status").textContent =
+      `${emailInput} 宛てにメール送信画面を用意しました（コードは画面に出していません）。`;
+    const link = document.getElementById("mail-send-code-link");
+    link.click();
+    showToast("メール送信画面を開きました");
   }
 
   function completeRegistration() {
@@ -1413,7 +1502,7 @@
     if (type === "general") {
       const inputCode = document.getElementById("reg-code-input").value.trim();
       if (!state.issuedCode || inputCode !== state.issuedCode) {
-        showToast("6桁の認証コードが合っていません");
+        showToast("メールに送った6桁の認証コードを入力してください");
         return;
       }
     }
@@ -1506,21 +1595,48 @@
     selectTarget("group", state.groups[0].code);
   }
 
-  function switchTab(tab) {
+  // 設定などを触るときにぬるっとサイドバーを開き、同じタブを押すか閉じるで全画面表示に近づける
+  function openSidebarTab(tab) {
+    const sidebar = document.getElementById("sidebar");
+    const currentActive = document.getElementById(`rail-${tab}`).classList.contains("active");
+
+    if (currentActive && !sidebar.classList.contains("collapsed")) {
+      sidebar.classList.add("collapsed");
+      return;
+    }
+
     ["chat", "profile", "settings"].forEach((t) => {
       document.getElementById(`rail-${t}`).classList.toggle("active", t === tab);
       document.getElementById(`panel-${t}`).style.display = t === tab ? "block" : "none";
     });
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar.classList.contains("collapsed")) {
-      sidebar.classList.remove("collapsed");
-    }
+
+    sidebar.classList.remove("collapsed");
     if (tab === "profile") renderProfilePanel();
     if (tab === "settings") renderSettingsPanel();
   }
 
-  function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("collapsed");
+  function toggleSidebar(forceClose = false) {
+    const sidebar = document.getElementById("sidebar");
+    if (forceClose) {
+      sidebar.classList.add("collapsed");
+    } else {
+      sidebar.classList.toggle("collapsed");
+    }
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        showToast("全画面表示にしました");
+      } else {
+        await document.exitFullscreen();
+        showToast("全画面表示を終了しました");
+      }
+    } catch (e) {
+      document.getElementById("sidebar").classList.add("collapsed");
+      showToast("サイドバーを閉じて広く表示しました");
+    }
   }
 
   function previewImageFile(event, imgId) {
@@ -2088,6 +2204,7 @@
     document.getElementById("btn-toggle-cam").textContent = track.enabled ? "カメラON" : "カメラOFF";
   }
 
+  setupLogoAssets();
   loadState();
   if (!state.alwaysAskLogin && state.currentUser) {
     launchApp();
