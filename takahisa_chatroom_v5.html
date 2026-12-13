@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タカヒサのチャットルーム（Google AI版 v5）</title>
+<style>
+  :root {
+    --bg-main: #f4f6fa;
+    --bg-sidebar: #ffffff;
+    --bg-rail: #e9eef6;
+    --bg-card: #ffffff;
+    --bg-input: #f0f3f8;
+    --text-main: #1f2329;
+    --text-sub: #646a73;
+    --border-color: #dee3ec;
+    --accent: #1a73e8;
+    --accent-hover: #1557b0;
+    --msg-me-bg: #1a73e8;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #ffffff;
+    --msg-other-text: #1f2329;
+    --shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+
+  [data-theme="dark"] {
+    --bg-main: #0b1224;
+    --bg-sidebar: #131c31;
+    --bg-rail: #080d1a;
+    --bg-card: #1a253c;
+    --bg-input: #1e2a44;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --border-color: #263450;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --msg-me-bg: #3b82f6;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #1e293b;
+    --msg-other-text: #f1f5f9;
+    --shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Login Overlay */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-main);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: var(--shadow);
+  }
+
+  .login-card h1 {
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .login-card p.sub {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-sub);
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.95rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .btn-secondary:hover {
+    opacity: 0.85;
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: #fff;
+  }
+
+  /* App Layout */
+  #app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* Left Navigation Rail */
+  .nav-rail {
+    width: 68px;
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0;
+    gap: 12px;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .rail-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 600;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rail-btn span.icon {
+    font-size: 1.25rem;
+  }
+
+  .rail-btn.active, .rail-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 16px;
+  }
+
+  /* Sliding Sidebar (ぬルゥっと開閉) */
+  .sidebar {
+    width: 280px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, padding 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    opacity: 0;
+    border-right: none;
+  }
+
+  .sidebar-inner {
+    width: 280px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 12px;
+  }
+
+  .sidebar-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin: 12px 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .channel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+    transition: background 0.15s;
+  }
+
+  .channel-item:hover, .channel-item.active {
+    background: var(--bg-input);
+    font-weight: 600;
+  }
+
+  .channel-item.active {
+    color: var(--accent);
+  }
+
+  .badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  /* QR Card in Sidebar */
+  .qr-box {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    margin: 8px 0;
+    color: #111;
+  }
+
+  .qr-box svg {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 6px;
+    display: block;
+  }
+
+  .user-id-tag {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #333;
+  }
+
+  /* Pattern Selector Grid */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .pattern-btn {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .pattern-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Chat Main Area */
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+  }
+
+  /* Chat Header */
+  .chat-header {
+    height: 58px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .toggle-sidebar-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .chat-title {
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Translation Bar */
+  .translate-bar {
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  .translate-bar select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.8rem;
+  }
+
+  /* Video Call Panel */
+  #video-panel {
+    background: #0f172a;
+    color: #fff;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #video-panel.active {
+    display: flex;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .video-box {
+    position: relative;
+    background: #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #334155;
+  }
+
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .video-box video.mirrored {
+    transform: scaleX(-1);
+  }
+
+  .video-label {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    background: rgba(0,0,0,0.65);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+  }
+
+  .video-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Chat Background Patterns */
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: var(--bg-main);
+    transition: background 0.3s ease;
+  }
+
+  /* Pattern 1: Plain */
+  .bg-plain {
+    background-image: none;
+  }
+
+  /* Pattern 2: Polka Dots (水玉模様) */
+  .bg-dots {
+    background-image: radial-gradient(rgba(130, 150, 180, 0.25) 2px, transparent 2px);
+    background-size: 22px 22px;
+  }
+
+  /* Pattern 3: Stripes (ストライプ) */
+  .bg-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 14px,
+      rgba(130, 150, 180, 0.14) 14px,
+      rgba(130, 150, 180, 0.14) 28px
+    );
+  }
+
+  /* Pattern 4: Grid (方眼) */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(130, 150, 180, 0.15) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(130, 150, 180, 0.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Messages */
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+  }
+
+  .msg-row.me {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .msg-row.other {
+    align-self: flex-start;
+    align-items: flex-start;
+  }
+
+  .msg-row.system {
+    align-self: center;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .msg-sender {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    box-shadow: var(--shadow);
+    word-break: break-word;
+  }
+
+  .msg-row.me .msg-bubble {
+    background: var(--msg-me-bg);
+    color: var(--msg-me-text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-row.other .msg-bubble {
+    background: var(--msg-other-bg);
+    color: var(--msg-other-text);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-row.system .msg-bubble {
+    background: var(--bg-input);
+    color: var(--text-sub);
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 99px;
+    box-shadow: none;
+  }
+
+  .msg-time {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+    margin-top: 3px;
+    padding: 0 4px;
+  }
+
+  /* Input Area */
+  .input-area {
+    background: var(--bg-sidebar);
+    border-top: 1px solid var(--border-color);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-area input[type="text"] {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: #10b981;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    transform: translateY(-120%);
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2000;
+  }
+
+  #toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Footer User Card in Sidebar */
+  .profile-card {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .profile-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .profile-text {
+    min-width: 0;
+  }
+
+  .profile-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profile-tag {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<!-- Toast -->
+<div id="toast">通知</div>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <div class="login-card">
+    <h1>タカヒサのチャットルーム</h1>
+    <p class="sub">Google AI版 v5 ・ サーバー保存なし・ビデオ通話・フレンドQR</p>
+    <div class="form-group">
+      <label>あなたのニックネーム</label>
+      <input type="text" id="input-nickname" placeholder="例: 渡辺 和馬" value="渡辺 和馬">
+    </div>
+    <div class="form-group">
+      <label>部屋名（チャンネル名）</label>
+      <input type="text" id="input-room" placeholder="例: 週末ゲーム部" value="週末ゲーム部">
+    </div>
+    <div class="form-group">
+      <label>部屋のパスワード（合言葉）</label>
+      <input type="password" id="input-pass" placeholder="合言葉を入力" value="1234">
+    </div>
+    <button class="btn btn-primary" onclick="enterRoom()">部屋に参加・作成する</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" style="display:none;">
+  <!-- Left Navigation Rail -->
+  <nav class="nav-rail">
+    <button class="rail-btn active" id="rail-chat" onclick="switchTab('chat')">
+      <span class="icon">💬</span>
+      <span>チャット</span>
+    </button>
+    <button class="rail-btn" id="rail-qr" onclick="switchTab('qr')">
+      <span class="icon">📱</span>
+      <span>マイQR</span>
+    </button>
+    <button class="rail-btn" id="rail-settings" onclick="switchTab('settings')">
+      <span class="icon">⚙️</span>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <!-- Sliding Sidebar (ぬルゥっと出るサイドバー) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+      <!-- Tab 1: Chat & Friends -->
+      <div id="panel-chat">
+        <div class="sidebar-header">
+          <h2 id="display-room-name">週末ゲーム部</h2>
+          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">✕</button>
+        </div>
+
+        <div class="section-title">チャンネル</div>
+        <div class="channel-item active" id="ch-general" onclick="selectChannel('general', '# 全員チャット')">
+          <span># 全員チャット</span>
+          <span class="badge" id="online-count">3</span>
+        </div>
+
+        <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>フレンド・DM</span>
+          <button class="btn btn-secondary" style="padding:2px 6px; font-size:0.7rem;" onclick="switchTab('qr')">＋追加</button>
+        </div>
+        <div id="friend-list">
+          <!-- Friends injected here -->
+        </div>
+      </div>
+
+      <!-- Tab 2: Personal QR & Add Friend -->
+      <div id="panel-qr" style="display:none;">
+        <div class="sidebar-header">
+          <h2>マイQR・フレンド追加</h2>
+          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">✕</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:8px;">
+          部屋用ではなく、あなた専用のフレンド追加QRコードです。
+        </p>
+        <div class="qr-box">
+          <!-- Crisp SVG Personal QR Representation -->
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M19,19 h7 v7 h-7 z" fill="#111"/>
+            <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M74,19 h7 v7 h-7 z" fill="#111"/>
+            <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M19,74 h7 v7 h-7 z" fill="#111"/>
+            <path d="M42,12 h6 v12 h-6 z M52,18 h8 v6 h-8 z M40,30 h18 v6 h-18 z M12,42 h14 v6 h-14 z M32,44 h10 v10 h-10 z M48,42 h12 v8 h-12 z M66,42 h10 v14 h-10 z M82,45 h8 v10 h-8 z M42,60 h14 v8 h-14 z M62,64 h12 v12 h-12 z M78,66 h12 v8 h-12 z M42,76 h8 v14 h-8 z M56,82 h16 v8 h-16 z M78,80 h12 v10 h-12 z" fill="#111"/>
+          </svg>
+          <div class="user-id-tag" id="my-qr-label">渡辺 和馬 #0240</div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-bottom:8px;" onclick="copyMyId()">📋 自分のフレンドIDをコピー</button>
+
+        <div class="section-title">フレンドを追加する</div>
+        <div class="form-group">
+          <input type="text" id="add-friend-input" placeholder="名前 または ID (例: 山本 翔太 #8954)">
+        </div>
+        <button class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="addFriendByInput()">➕ IDでフレンド追加</button>
+        <button class="btn btn-secondary" style="width:100%;" onclick="simulateQrScan()">📷 カメラでQR読み取り(テスト)</button>
+      </div>
+
+      <!-- Tab 3: Settings (Theme & Background Patterns) -->
+      <div id="panel-settings" style="display:none;">
+        <div class="sidebar-header">
+          <h2>外観・チャット設定</h2>
+          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">✕</button>
+        </div>
+
+        <div class="section-title">カラーモード</div>
+        <div class="pattern-grid">
+          <button class="pattern-btn active" id="theme-light" onclick="setTheme('light')">☀️ ライトモード</button>
+          <button class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">🌙 ダークモード</button>
+        </div>
+
+        <div class="section-title">チャット背景の模様</div>
+        <div class="pattern-grid">
+          <button class="pattern-btn active" id="pat-plain" onclick="setPattern('bg-plain', this)">無地</button>
+          <button class="pattern-btn" id="pat-dots" onclick="setPattern('bg-dots', this)">水玉模様</button>
+          <button class="pattern-btn" id="pat-stripes" onclick="setPattern('bg-stripes', this)">ストライプ</button>
+          <button class="pattern-btn" id="pat-grid" onclick="setPattern('bg-grid', this)">方眼グリッド</button>
+        </div>
+
+        <div class="section-title">部屋管理</div>
+        <button class="btn btn-danger" style="width:100%; margin-top:6px;" onclick="leaveRoom()">部屋から退出する</button>
+      </div>
+
+      <!-- Profile Footer -->
+      <div class="profile-card">
+        <div class="profile-info">
+          <div class="avatar" id="my-avatar">渡</div>
+          <div class="profile-text">
+            <div class="profile-name" id="my-name-display">渡辺 和馬</div>
+            <div class="profile-tag" id="my-tag-display">#0240 ・ オンライン</div>
+          </div>
+        </div>
+        <button class="icon-btn" title="テーマ切替" onclick="toggleThemeQuick()">🌓</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="chat-main">
+    <!-- Top Header -->
+    <header class="chat-header">
+      <div class="header-left">
+        <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="サイドバー開閉">☰</button>
+        <div class="chat-title" id="current-chat-title"># 全員チャット</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" id="btn-start-call" onclick="toggleVideoCall()">📹 ビデオ通話</button>
+      </div>
+    </header>
+
+    <!-- Translation Bar -->
+    <div class="translate-bar">
+      <span>🌐 翻訳:</span>
+      <select id="trans-from">
+        <option value="auto">自動判定</option>
+        <option value="ja">日本語から</option>
+        <option value="en">英語から</option>
+        <option value="ko">韓国語から</option>
+        <option value="zh">中国語から</option>
+      </select>
+      <span>→</span>
+      <select id="trans-to">
+        <option value="none">翻訳しない</option>
+        <option value="ja">日本語へ</option>
+        <option value="en">英語へ</option>
+        <option value="ko">韓国語へ</option>
+        <option value="zh">中国語へ</option>
+      </select>
+    </div>
+
+    <!-- Video Call Area -->
+    <section id="video-panel">
+      <div class="video-grid">
+        <div class="video-box">
+          <video id="local-video" autoplay playsinline muted class="mirrored"></video>
+          <div class="video-label" id="local-video-label">自分（カメラ反転ON）</div>
+        </div>
+        <div class="video-box">
+          <div style="text-align:center; color:#94a3b8; font-size:0.85rem;">
+            <div style="font-size:2rem; margin-bottom:6px;">👤</div>
+            通話メンバー待機中...
+          </div>
+          <div class="video-label">相手画面</div>
+        </div>
+      </div>
+      <div class="video-controls">
+        <button class="btn btn-secondary" id="btn-flip-cam" onclick="flipCamera()">🔄 カメラ反転 (左右/前後切替)</button>
+        <button class="btn btn-secondary" id="btn-toggle-mic" onclick="toggleMic()">🎤 マイクON</button>
+        <button class="btn btn-secondary" id="btn-toggle-cam" onclick="toggleCam()">📷 カメラON</button>
+        <button class="btn btn-danger" onclick="toggleVideoCall()">通話終了</button>
+      </div>
+    </section>
+
+    <!-- Messages Container -->
+    <div class="messages-area bg-plain" id="messages-area">
+      <!-- Messages rendered here -->
+    </div>
+
+    <!-- Input Bar -->
+    <form class="input-area" onsubmit="sendMessage(event)">
+      <label class="icon-btn" title="画像を送る" style="cursor:pointer;">
+        🖼
+        <input type="file" accept="image/*" style="display:none;" onchange="sendImage(event)">
+      </label>
+      <input type="text" id="msg-input" placeholder="メッセージを入力..." autocomplete="off">
+      <button type="submit" class="btn btn-primary" style="width:auto; border-radius:99px; padding:9px 18px;">送信</button>
+    </form>
+  </main>
+</div>
+
+<script>
+  // State
+  let myName = "渡辺 和馬";
+  let myTag = "#0240";
+  let roomName = "週末ゲーム部";
+  let currentChannel = "general";
+  let isMirrored = true;
+  let facingMode = "user";
+  let localStream = null;
+  let micEnabled = true;
+  let camEnabled = true;
+
+  const friends = [
+    { id: "f1", name: "高橋 蓮", tag: "#1042", online: true },
+    { id: "f2", name: "佐藤 美咲", tag: "#3319", online: true }
+  ];
+
+  const samplePool = [
+    { name: "山本 翔太", tag: "#8954" },
+    { name: "中村 陽菜", tag: "#4721" },
+    { name: "小林 健太", tag: "#6108" }
+  ];
+  let sampleIdx = 0;
+
+  const chatHistory = {
+    general: [
+      { type: "system", text: "週末ゲーム部へようこそ！サーバーに履歴は保存されません。" },
+      { type: "other", sender: "高橋 蓮", text: "今夜の通話、何時から始めますか？", time: "20:45" },
+      { type: "other", sender: "佐藤 美咲", text: "あと5分で入れます！画面見ながら繋いでおきますね。", time: "20:47" }
+    ],
+    f1: [
+      { type: "system", text: "高橋 蓮 とのダイレクトメッセージ" }
+    ],
+    f2: [
+      { type: "system", text: "佐藤 美咲 とのダイレクトメッセージ" }
+    ]
+  };
+
+  function showToast(text) {
+    const t = document.getElementById("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function enterRoom() {
+    const nick = document.getElementById("input-nickname").value.trim();
+    const room = document.getElementById("input-room").value.trim();
+    if (!nick || !room) {
+      showToast("ニックネームと部屋名を入力してください");
+      return;
+    }
+    myName = nick;
+    roomName = room;
+    myTag = "#" + Math.floor(1000 + Math.random() * 9000);
+
+    document.getElementById("display-room-name").textContent = roomName;
+    document.getElementById("my-name-display").textContent = myName;
+    document.getElementById("my-tag-display").textContent = myTag + " ・ オンライン";
+    document.getElementById("my-avatar").textContent = myName.charAt(0);
+    document.getElementById("my-qr-label").textContent = `${myName} ${myTag}`;
+
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+
+    renderFriends();
+    renderMessages();
+  }
+
+  function leaveRoom() {
+    if (localStream) {
+      localStream.getTracks().forEach(t => t.stop());
+      localStream = null;
+    }
+    document.getElementById("video-panel").classList.remove("active");
+    document.getElementById("app").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+  }
+
+  // Smooth Sliding Sidebar (ぬルゥっと開閉)
+  function toggleSidebar() {
+    const sb = document.getElementById("sidebar");
+    sb.classList.toggle("collapsed");
+  }
+
+  function switchTab(tab) {
+    const sb = document.getElementById("sidebar");
+    if (sb.classList.contains("collapsed")) {
+      sb.classList.remove("collapsed");
+    }
+    ["chat", "qr", "settings"].forEach(id => {
+      document.getElementById("panel-" + id).style.display = (id === tab) ? "block" : "none";
+      document.getElementById("rail-" + id).classList.toggle("active", id === tab);
+    });
+  }
+
+  // Friends Management
+  function renderFriends() {
+    const list = document.getElementById("friend-list");
+    list.innerHTML = "";
+    friends.forEach(f => {
+      const div = document.createElement("div");
+      div.className = "channel-item" + (currentChannel === f.id ? " active" : "");
+      div.onclick = () => selectChannel(f.id, `@ ${f.name}`);
+      div.innerHTML = `
+        <span>👤 ${f.name} <small style="color:var(--text-sub);">${f.tag}</small></span>
+        <span style="width:8px; height:8px; border-radius:50%; background:#10b981;"></span>
+      `;
+      list.appendChild(div);
+    });
+    document.getElementById("online-count").textContent = friends.length + 1;
+  }
+
+  function addFriendByInput() {
+    const input = document.getElementById("add-friend-input");
+    const val = input.value.trim();
+    if (!val) {
+      showToast("追加するフレンドの名前かIDを入力してください");
+      return;
+    }
+    const newId = "f" + Date.now();
+    const parts = val.split("#");
+    const name = parts[0].trim();
+    const tag = parts[1] ? "#" + parts[1].trim() : "#" + Math.floor(1000 + Math.random() * 9000);
+
+    friends.push({ id: newId, name, tag, online: true });
+    chatHistory[newId] = [{ type: "system", text: `${name} ${tag} とフレンドになりました！` }];
+    input.value = "";
+    renderFriends();
+    showToast(`フレンド追加完了: ${name} とつながりました`);
+  }
+
+  function simulateQrScan() {
+    const candidate = samplePool[sampleIdx % samplePool.length];
+    sampleIdx++;
+    const exists = friends.some(f => f.name === candidate.name);
+    if (exists) {
+      showToast(`${candidate.name} はすでにフレンドです`);
+      return;
+    }
+    const newId = "f" + Date.now();
+    friends.push({ id: newId, name: candidate.name, tag: candidate.tag, online: true });
+    chatHistory[newId] = [{ type: "system", text: `QRコードから ${candidate.name} ${candidate.tag} を追加しました！` }];
+    renderFriends();
+    showToast(`フレンド追加完了: ${candidate.name} とつながりました`);
+  }
+
+  function copyMyId() {
+    const text = `${myName} ${myTag}`;
+    navigator.clipboard?.writeText(text);
+    showToast(`自分のID「${text}」をコピーしました`);
+  }
+
+  // Channel Switching
+  function selectChannel(id, title) {
+    currentChannel = id;
+    document.getElementById("current-chat-title").textContent = title;
+    document.getElementById("ch-general").classList.toggle("active", id === "general");
+    renderFriends();
+    renderMessages();
+  }
+
+  // Messages & Translation
+  function renderMessages() {
+    const area = document.getElementById("messages-area");
+    area.innerHTML = "";
+    const msgs = chatHistory[currentChannel] || [];
+    msgs.forEach(m => {
+      const row = document.createElement("div");
+      row.className = `msg-row ${m.type}`;
+      if (m.type === "system") {
+        row.innerHTML = `<div class="msg-bubble">${m.text}</div>`;
+      } else {
+        const senderHtml = m.type === "other" ? `<div class="msg-sender">${m.sender}</div>` : "";
+        const contentHtml = m.image ? `<img src="${m.image}" style="max-width:220px; border-radius:10px; display:block;">` : escapeHtml(m.text);
+        row.innerHTML = `
+          ${senderHtml}
+          <div class="msg-bubble">${contentHtml}</div>
+          <div class="msg-time">${m.time}</div>
+        `;
+      }
+      area.appendChild(row);
+    });
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById("msg-input");
+    let text = input.value.trim();
+    if (!text) return;
+
+    const toLang = document.getElementById("trans-to").value;
+    if (toLang !== "none") {
+      const labels = { ja: "[日本語訳]", en: "[EN]", ko: "[KO]", zh: "[ZH]" };
+      text = `${text} ${labels[toLang]}`;
+    }
+
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+
+    chatHistory[currentChannel].push({
+      type: "me",
+      sender: myName,
+      text: text,
+      time: time
+    });
+
+    input.value = "";
+    renderMessages();
+  }
+
+  function sendImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const now = new Date();
+      const time = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+      chatHistory[currentChannel].push({
+        type: "me",
+        sender: myName,
+        image: ev.target.result,
+        time: time
+      });
+      renderMessages();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  // Video Call & Camera Flip
+  async function toggleVideoCall() {
+    const panel = document.getElementById("video-panel");
+    const isOpening = !panel.classList.contains("active");
+
+    if (isOpening) {
+      panel.classList.add("active");
+      chatHistory[currentChannel].push({ type: "system", text: `📹 ${myName} がビデオ通話を開始しました` });
+      renderMessages();
+      await startCamera();
+    } else {
+      panel.classList.remove("active");
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      chatHistory[currentChannel].push({ type: "system", text: `📹 ビデオ通話を終了しました` });
+      renderMessages();
+    }
+  }
+
+  async function startCamera() {
+    try {
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+      }
+      localStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facingMode },
+        audio: true
+      });
+      const videoEl = document.getElementById("local-video");
+      videoEl.srcObject = localStream;
+    } catch (err) {
+      showToast("カメラにアクセスできないためプレビューモードで動作します");
+    }
+  }
+
+  async function flipCamera() {
+    // 1. 左右ミラー反転の切り替え + モバイル端末ではイン/アウトカメラ切り替え
+    isMirrored = !isMirrored;
+    facingMode = (facingMode === "user") ? "environment" : "user";
+
+    const videoEl = document.getElementById("local-video");
+    videoEl.classList.toggle("mirrored", isMirrored);
+
+    const label = document.getElementById("local-video-label");
+    label.textContent = isMirrored ? "自分（左右反転ON）" : "自分（通常表示・背面カメラ）";
+
+    if (localStream) {
+      await startCamera();
+    }
+    showToast(isMirrored ? "カメラを左右反転しました" : "カメラ反転を解除・切り替えました");
+  }
+
+  function toggleMic() {
+    micEnabled = !micEnabled;
+    if (localStream) {
+      localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+    }
+    document.getElementById("btn-toggle-mic").textContent = micEnabled ? "🎤 マイクON" : "🔇 マイクOFF";
+  }
+
+  function toggleCam() {
+    camEnabled = !camEnabled;
+    if (localStream) {
+      localStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
+    }
+    document.getElementById("btn-toggle-cam").textContent = camEnabled ? "📷 カメラON" : "🚫 カメラOFF";
+  }
+
+  // Theme & Background Patterns
+  function setTheme(theme) {
+    document.body.setAttribute("data-theme", theme);
+    document.getElementById("theme-light").classList.toggle("active", theme === "light");
+    document.getElementById("theme-dark").classList.toggle("active", theme === "dark");
+  }
+
+  function toggleThemeQuick() {
+    const current = document.body.getAttribute("data-theme");
+    setTheme(current === "light" ? "dark" : "light");
+  }
+
+  function setPattern(patternClass, btnEl) {
+    const area = document.getElementById("messages-area");
+    area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid");
+    area.classList.add(patternClass);
+
+    document.querySelectorAll("#panel-settings .pattern-btn").forEach(b => {
+      if (b.id.startsWith("pat-")) b.classList.remove("active");
+    });
+    btnEl.classList.add("active");
+  }
+</script>
+</body>
+</html>
