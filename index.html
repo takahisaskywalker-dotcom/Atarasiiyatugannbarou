@@ -169,7 +169,6 @@
     font-size: 0.9rem;
   }
 
-  /* パスワード・認証コード固定発行エリア */
   .issue-box {
     background: var(--bg-input);
     border: 1px solid var(--border-color);
@@ -212,7 +211,6 @@
     cursor: pointer;
   }
 
-  /* 最初の画面のサイトを開くQR欄 */
   .site-qr-box {
     margin-top: 16px;
     padding-top: 14px;
@@ -319,6 +317,10 @@
     display: none;
     height: 100vh;
     width: 100vw;
+  }
+
+  #app.active {
+    display: flex;
   }
 
   .nav-rail {
@@ -444,3 +446,139 @@
 
   .group-name {
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .group-code-sub {
+    font-size: 0.7rem;
+    color: var(--text-sub);
+  }
+
+  .invite-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .invite-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .invite-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.82rem;
+  }
+
+  .friend-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .friend-name-wrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+
+  .status-dot.blocked {
+    background: #ef4444;
+  }
+
+  .badge {
+    background: var(--accent);
+    color: #ffffff;
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  .qr-box {
+    background: #ffffff;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    margin: 8px 0;
+    color: #111111;
+  }
+
+  .qr-box svg {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 6px;
+    display: block;
+  }
+
+  .user-id-tag {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #333333;
+  }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .pattern-btn {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .pattern-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .blocked-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .guest-lock-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0
