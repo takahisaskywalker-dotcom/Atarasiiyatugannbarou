@@ -2769,6 +2769,48 @@
   if (state.currentUser) {
     enterApp();
   }
+  // 通知の許可をお願いする
+async function requestNotifyPermission() {
+  if (!("Notification" in window)) return "unsupported";
+  return await Notification.requestPermission();
+}
+
+// 通知を送る
+function sendNotification(title, body) {
+  if (typeof showToast === "function") {
+    showToast(`${title}: ${body}`);
+  }
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(title, { body });
+    } catch (e) {
+      // 通知が作れない環境でもトーストは出るよ
+    }
+  }
+}
+  const LOGIN_KEY = "tchat_saved_login_v1";
+
+// 保存したログイン情報を読み込む
+function loadSavedLogin() {
+  const raw = localStorage.getItem(LOGIN_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    document.getElementById("login-display-name").value = saved.displayName || "";
+    document.getElementById("login-username").value = saved.username || "";
+  } catch (e) {
+    localStorage.removeItem(LOGIN_KEY);
+  }
+}
+
+// ログインするときに保存する（チェックが入っていたら保存）
+function saveLoginInfo(displayName, username, shouldSave) {
+  if (shouldSave) {
+    localStorage.setItem(LOGIN_KEY, JSON.stringify({ displayName, username }));
+  } else {
+    localStorage.removeItem(LOGIN_KEY);
+  }
+}
 </script>
 </body>
 </html>
