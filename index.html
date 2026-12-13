@@ -1,71 +1,2097 @@
-const ADMIN_EMAIL = "takahisa.sky.walker@gmail.com";
-
-// 登録済みユーザーの例（実際はサーバーやデータベースで管理する）
-const users = [
-  { id: "#1001", name: "たかひさ", email: "takahisa.sky.walker@gmail.com", role: "admin", bio: "お知らせを書きます" },
-  { id: "#8954", name: "山本 翔太", email: "shota@example.com", role: "member", bio: "よろしくお願いします" },
-  { id: "#1024", name: "佐藤 花音", email: "kanon@example.com", role: "member", bio: "チャット楽しんでいます" }
-];
-
-let currentUser = users[1];
-let announcements = ["みんなが見られる掲示板です。"];
-
-// メルアド認証でログイン（管理人かどうかを判定）
-function loginByEmail(emailInput) {
-  const normalized = emailInput.trim().toLowerCase();
-  const found = users.find((u) => u.email.toLowerCase() === normalized);
-
-  if (!found) {
-    return "登録されていないメールアドレスです。";
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="T-chat">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-t-logo.png">
+<link rel="icon" type="image/png" href="./icon-t-logo.png">
+<title>T-chat -無料で繋がるチャットサイト-</title>
+<style>
+  :root {
+    --bg-main: #f4f6fa;
+    --bg-sidebar: #ffffff;
+    --bg-rail: #e9eef6;
+    --bg-card: #ffffff;
+    --bg-input: #f0f3f8;
+    --text-main: #1f2329;
+    --text-sub: #646a73;
+    --border-color: #dee3ec;
+    --accent: #1a73e8;
+    --accent-hover: #1557b0;
+    --msg-me-bg: #1a73e8;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #ffffff;
+    --msg-other-text: #1f2329;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
   }
 
-  currentUser = found;
-  const isAdmin = currentUser.email.toLowerCase() === ADMIN_EMAIL;
-  if (isAdmin && currentUser.role !== "admin") {
-    currentUser.role = "admin";
-  }
-  return `${currentUser.name}（役割: ${currentUser.role}）でログインしました。`;
-}
-
-// 存在するユーザーの役割を変更（管理人だけ実行可能）
-function setUserRole(targetId, newRole) {
-  if (currentUser.role !== "admin") {
-    return "役割を変更できるのは管理人だけです。";
-  }
-  const allowedRoles = ["member", "moderator"];
-  if (!allowedRoles.includes(newRole)) {
-    return "選べない役割です。";
-  }
-
-  const targetUser = users.find((u) => u.id === targetId.trim());
-  if (!targetUser) {
-    return "存在しないユーザーです。";
-  }
-  if (targetUser.email.toLowerCase() === ADMIN_EMAIL) {
-    return "管理人の役割は変更できません。";
+  [data-theme="dark"] {
+    --bg-main: #0b1224;
+    --bg-sidebar: #131c31;
+    --bg-rail: #080d1a;
+    --bg-card: #1a253c;
+    --bg-input: #1e2a44;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --border-color: #263450;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --msg-me-bg: #3b82f6;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #1e293b;
+    --msg-other-text: #f1f5f9;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
   }
 
-  targetUser.role = newRole;
-  return `${targetUser.name} の役割を ${newRole} に変更しました。`;
-}
-
-// 全員が見られる掲示板への投稿（管理人だけ投稿可能）
-function postAnnouncement(text) {
-  if (currentUser.role !== "admin") {
-    return "掲示板に投稿できるのは管理人だけです。";
-  }
-  const cleanText = text.trim();
-  if (!cleanText) {
-    return "投稿する内容を入力してください。";
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  announcements.unshift(cleanText);
-  return "掲示板に投稿しました。";
-}
+  button,
+  label,
+  select,
+  a,
+  .channel-item,
+  .pattern-btn {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
 
-// プロフィール情報を取得
-function getProfileInfo(targetId) {
-  const user = users.find((u) => u.id === targetId.trim());
-  if (!user) return null;
-  return `${user.name} (${user.id}) / 役割: ${user.role} / ひとこと: ${user.bio}`;
-}
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .logo-img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid var(--border-color);
+  }
+
+  .logo-img.lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: block;
+    margin: 0 auto 8px;
+  }
+
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-main);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 460px;
+    box-shadow: var(--shadow);
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .login-card h1 {
+    font-size: 1.18rem;
+    margin-bottom: 4px;
+  }
+
+  .login-card p.sub {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .auth-tab {
+    min-height: 42px;
+    padding: 8px 6px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .auth-tab.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .form-group {
+    margin-bottom: 11px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-sub);
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.92rem;
+  }
+
+  .issue-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+
+  .issue-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .issue-code {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    min-height: 28px;
+    margin-bottom: 8px;
+  }
+
+  .mail-send-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .suita-box {
+    background: rgba(26, 115, 232, 0.08);
+    border: 1px solid rgba(26, 115, 232, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin: 10px 0 12px;
+    font-size: 0.82rem;
+    color: var(--text-main);
+  }
+
+  .check-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .image-panel-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+  }
+
+  .image-panel-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .image-preview-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--bg-input);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    min-height: 120px;
+  }
+
+  .image-preview-wrap img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 8px;
+    object-fit: contain;
+  }
+
+  .guest-note {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .cloud-status {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.74rem;
+    color: var(--text-sub);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    border-radius: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    width: 100%;
+  }
+
+  .btn-secondary {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+  }
+
+  #app {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #app.active {
+    display: flex;
+  }
+
+  .nav-rail {
+    width: 68px;
+    background: var(--bg-rail);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .rail-btn {
+    width: 50px;
+    min-height: 48px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .rail-btn.active,
+  .rail-btn:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .sidebar {
+    width: 290px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    border-right: none;
+  }
+
+  .sidebar-inner {
+    width: 290px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+  }
+
+  .sidebar-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin: 12px 0 6px;
+  }
+
+  .channel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin-bottom: 4px;
+  }
+
+  .channel-item:hover,
+  .channel-item.active {
+    background: var(--bg-input);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .group-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .group-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .group-code-sub {
+    font-size: 0.7rem;
+    color: var(--text-sub);
+  }
+
+  .invite-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .invite-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .invite-row input {
+    flex: 1;
+    min-height: 40px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.82rem;
+  }
+
+  .friend-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .friend-name-wrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+
+  .status-dot.blocked {
+    background: #ef4444;
+  }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .pattern-btn {
+    min-height: 42px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .pattern-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .blocked-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .guest-lock-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.82rem;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .chat-header {
+    min-height: 58px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .toggle-sidebar-btn {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    min-width: 54px;
+    min-height: 38px;
+    padding: 0 8px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .chat-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .chat-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .invite-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .translate-bar {
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  .translate-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .translate-bar select {
+    min-height: 36px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.8rem;
+  }
+
+  .cloud-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .block-banner {
+    background: rgba(239, 68, 68, 0.12);
+    border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 8px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.82rem;
+  }
+
+  .block-banner.active {
+    display: flex;
+  }
+
+  #video-panel {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #video-panel.active {
+    display: flex;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .video-box {
+    position: relative;
+    background: #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #334155;
+  }
+
+  .video-box video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-box video.mirrored {
+    transform: scaleX(-1);
+  }
+
+  .video-label {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.65);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+  }
+
+  .video-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: var(--bg-main);
+  }
+
+  .bg-plain { background-image: none; }
+  .bg-dots {
+    background-image: radial-gradient(rgba(130, 150, 180, 0.25) 2px, transparent 2px);
+    background-size: 22px 22px;
+  }
+  .bg-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 14px,
+      rgba(130, 150, 180, 0.14) 14px,
+      rgba(130, 150, 180, 0.14) 28px
+    );
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(130, 150, 180, 0.15) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(130, 150, 180, 0.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+  }
+
+  .msg-row.me { align-self: flex-end; align-items: flex-end; }
+  .msg-row.other { align-self: flex-start; align-items: flex-start; }
+
+  .msg-sender {
+    font-size: 0.75rem;
+    color: var(--text-sub);
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    box-shadow: var(--shadow);
+    word-break: break-word;
+  }
+
+  .msg-row.me .msg-bubble {
+    background: var(--msg-me-bg);
+    color: var(--msg-me-text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-row.other .msg-bubble {
+    background: var(--msg-other-bg);
+    color: var(--msg-other-text);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-time {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+    margin-top: 3px;
+    padding: 0 4px;
+  }
+
+  .input-area {
+    background: var(--bg-sidebar);
+    border-top: 1px solid var(--border-color);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-area input[type="text"] {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  .icon-btn {
+    min-width: 42px;
+    min-height: 42px;
+    padding: 0 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  #toast {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: #10b981;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 2000;
+  }
+
+  #toast.show {
+    opacity: 1;
+  }
+
+  .profile-card {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .profile-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .profile-text { min-width: 0; }
+
+  .profile-name {
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .profile-tag {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<div id="toast">通知</div>
+
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <img src="./icon-t-logo.png" alt="T-chatロゴ" class="logo-img lg">
+      <h1>T-chat -無料で繋がるチャットサイト-</h1>
+      <p class="sub">フレンド追加・フォロー・招待制グループ・ビデオ通話</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-register" onclick="switchAuthMode('register')">新規登録</button>
+      <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthMode('login')">ログイン</button>
+      <button type="button" class="auth-tab" id="tab-guest" onclick="switchAuthMode('guest')">ゲスト</button>
+    </div>
+
+    <div id="auth-form-register">
+      <div class="form-group">
+        <label>アカウント種別</label>
+        <select id="reg-account-type" onchange="handleAccountTypeChange()">
+          <option value="general">一般アカウント（メールへ認証コード送信）</option>
+          <option value="suita_edu">吹田市教育委員会アカウント（そのままパスワード設定）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>ニックネーム</label>
+        <input type="text" id="reg-nickname" placeholder="例: 渡辺 和馬">
+      </div>
+
+      <div class="form-group">
+        <label>メールアドレス</label>
+        <input type="email" id="reg-email" placeholder="example@mail.com" oninput="handleAccountTypeChange()">
+      </div>
+
+      <div id="suita-password-section" style="display:none;">
+        <div class="suita-box">
+          吹田市教育委員会アカウントのため、認証コードなしでそのままパスワードを決めて登録できます。
+        </div>
+        <div class="form-group">
+          <label>パスワードを決める</label>
+          <input type="password" id="reg-suita-password" placeholder="パスワードを入力">
+        </div>
+      </div>
+
+      <div id="general-code-section">
+        <div class="issue-box" id="password-issue-area">
+          <div class="issue-top">
+            <span>認証コード発行欄</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="issueSixDigitCode()">6桁コード作成</button>
+          </div>
+          <div class="issue-code" id="issued-code-display">未発行</div>
+          <a id="mail-send-code-link" class="mail-send-link" href="mailto:?subject=T-chat%20%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89&body=%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E4%BD%9C%E6%88%90%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84">
+            メールアプリで入力アドレスに送信
+          </a>
+        </div>
+
+        <div class="form-group">
+          <label>メールに届いた6桁のコードを入力</label>
+          <input type="text" id="reg-code-input" maxlength="6" placeholder="6桁の数字を入力">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="completeRegistration()">登録して保存</button>
+    </div>
+
+    <div id="auth-form-login" style="display:none;">
+      <div class="form-group">
+        <label>登録済みのメールアドレス</label>
+        <input type="email" id="login-email" placeholder="example@mail.com">
+      </div>
+      <div class="form-group">
+        <label>パスワード（吹田市教育委員会アカウントの場合）</label>
+        <input type="password" id="login-password" placeholder="設定したパスワード（任意）">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="loginWithCloud()">ログインする</button>
+    </div>
+
+    <div id="auth-form-guest" style="display:none;">
+      <div class="guest-note">
+        ゲスト参加はその場かぎりの利用です。フレンド機能・フォロー・グループ作成・保存は使えません。
+      </div>
+      <div class="form-group">
+        <label>ゲスト表示名</label>
+        <input type="text" id="guest-nickname" placeholder="例: ゲスト">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="enterAsGuest()">ゲストとして始める</button>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="always-ask-login" onchange="toggleAlwaysAskLogin(event)">
+      <span>毎回ログイン画面を表示する</span>
+    </label>
+
+    <div class="cloud-status" id="login-cloud-status">保存状態: 準備完了</div>
+
+    <div class="image-panel-box">
+      <div class="image-panel-title">画像プレビュー（QRの代わりに画像を表示）</div>
+      <div class="image-preview-wrap" id="login-image-wrap">
+        <input type="file" id="login-image-input" accept="image/*" style="font-size:0.78rem;" onchange="previewImageFile(event, 'login-image-preview')">
+        <img id="login-image-preview" alt="選んだ画像" style="display:none;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <nav class="nav-rail">
+    <img src="./icon-t-logo.png" alt="T-chat" class="logo-img">
+    <button type="button" class="rail-btn active" id="rail-chat" onclick="switchTab('chat')">チャット</button>
+    <button type="button" class="rail-btn" id="rail-profile" onclick="switchTab('profile')">画像・プロフ</button>
+    <button type="button" class="rail-btn" id="rail-settings" onclick="switchTab('settings')">設定</button>
+  </nav>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+      <div id="panel-chat">
+        <div class="sidebar-header">
+          <h2>グループ・フレンド</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+        </div>
+
+        <div class="invite-box">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">招待コードでグループ参加</div>
+          <div class="invite-row">
+            <input type="text" id="join-code-input" placeholder="コード (例: GRP-4812)">
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="joinGroupByCode()">参加</button>
+          </div>
+        </div>
+
+        <div class="invite-box" id="create-group-box">
+          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">新しい招待制グループを作成</div>
+          <div class="invite-row">
+            <input type="text" id="new-group-name" placeholder="グループ名を入力">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="createNewGroup()">作成</button>
+          </div>
+        </div>
+
+        <div class="section-title">掲示板・招待制グループ</div>
+        <div id="group-list"></div>
+
+        <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>フレンド・フォロー・DM</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sidebar-add-friend" onclick="switchTab('profile')">+追加</button>
+        </div>
+        <div id="friend-list"></div>
+      </div>
+
+      <div id="panel-profile" style="display:none;">
+        <div class="sidebar-header">
+          <h2>画像表示・プロフィール</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+        </div>
+
+        <div id="profile-guest-notice" class="guest-lock-card" style="display:none;">
+          ゲスト利用中はプロフィール保存・フレンド追加・フォローを利用できません。登録すると使えます。
+        </div>
+
+        <div id="profile-member-area">
+          <div class="invite-box" id="my-profile-card">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub); margin-bottom:4px;">自分のプロフィール</div>
+            <div id="my-profile-details" style="font-size:0.84rem; line-height:1.5;"></div>
+          </div>
+
+          <div class="form-group">
+            <label>ひとことメモを変更</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="my-bio-input" placeholder="ひとことを入力">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="updateMyBio()">保存</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="copyMyId()">自分のフレンドIDをコピー</button>
+
+          <div class="image-panel-box" style="margin-top:6px; padding-top:10px;">
+            <div class="image-panel-title">画像を表示する</div>
+            <div class="image-preview-wrap">
+              <input type="file" id="profile-image-input" accept="image/*" style="font-size:0.78rem;" onchange="previewImageFile(event, 'profile-image-preview')">
+              <img id="profile-image-preview" alt="表示画像" style="display:none;">
+            </div>
+          </div>
+
+          <div class="section-title">登録済みユーザーからフレンド追加</div>
+          <div class="form-group">
+            <input type="text" id="add-friend-input" placeholder="登録済みID または 名前 (例: #8954)">
+          </div>
+          <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:6px;" onclick="addFriendByInput()">存在するユーザーを追加</button>
+          <button type="button" class="btn btn-secondary" style="width:100%;" onclick="addNextRegisteredFriend()">未追加の登録ユーザーを追加</button>
+
+          <div class="section-title">登録済みユーザー一覧（フォロー・プロフィール）</div>
+          <div id="all-users-directory"></div>
+        </div>
+      </div>
+
+      <div id="panel-settings" style="display:none;">
+        <div class="sidebar-header">
+          <h2>外観・チャット設定</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">閉じる</button>
+        </div>
+
+        <div class="section-title">ログイン設定</div>
+        <label class="check-row" style="margin:4px 0 10px;">
+          <input type="checkbox" id="settings-always-ask-login" onchange="toggleAlwaysAskLogin(event)">
+          <span>毎回ログイン画面を表示する</span>
+        </label>
+
+        <div class="section-title">カラーモード</div>
+        <div class="pattern-grid">
+          <button type="button" class="pattern-btn active" id="theme-light" onclick="setTheme('light')">ライトモード</button>
+          <button type="button" class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">ダークモード</button>
+        </div>
+
+        <div class="section-title">チャット背景の模様</div>
+        <div class="pattern-grid">
+          <button type="button" class="pattern-btn active" id="pat-plain" onclick="setPattern('bg-plain', this)">無地</button>
+          <button type="button" class="pattern-btn" id="pat-dots" onclick="setPattern('bg-dots', this)">水玉模様</button>
+          <button type="button" class="pattern-btn" id="pat-stripes" onclick="setPattern('bg-stripes', this)">ストライプ</button>
+          <button type="button" class="pattern-btn" id="pat-grid" onclick="setPattern('bg-grid', this)">方眼グリッド</button>
+        </div>
+
+        <div id="admin-role-box" style="display:none; margin-top:12px;" class="invite-box">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">
+            【管理人専用】ユーザーの役割設定
+          </div>
+          <select id="role-user-select" style="width:100%; min-height:38px; margin-bottom:6px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);"></select>
+          <div style="display:flex; gap:6px;">
+            <select id="role-value-select" style="flex:1; min-height:38px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+              <option value="member">member（一般）</option>
+              <option value="moderator">moderator（モデレーター）</option>
+              <option value="admin">admin（管理人）</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="applyRoleChange()">変更</button>
+          </div>
+        </div>
+
+        <div class="section-title">ブロック中のユーザー</div>
+        <div id="blocked-list"></div>
+
+        <div class="section-title">アカウント管理</div>
+        <button type="button" class="btn btn-danger" style="width:100%; margin-top:6px;" onclick="logoutAccount()">ログアウトする</button>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-info">
+          <div class="avatar" id="my-avatar">T</div>
+          <div class="profile-text">
+            <div class="profile-name" id="my-name-display">ユーザー</div>
+            <div class="profile-tag" id="my-tag-display">#0000</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" title="テーマ切替" onclick="toggleThemeQuick()">切替</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <header class="chat-header">
+      <div class="header-left">
+        <button type="button" class="toggle-sidebar-btn" onclick="toggleSidebar()" title="サイドバー開閉">メニュー</button>
+        <img src="./icon-t-logo.png" alt="T-chat" class="logo-img" style="width:28px; height:28px; border-radius:8px;">
+        <div class="chat-title-wrap">
+          <div class="chat-title" id="current-chat-title">グループ</div>
+          <span class="invite-pill" id="current-invite-badge" style="display:none;"></span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" style="display:none;" id="btn-copy-invite" onclick="copyCurrentInviteCode()">招待コードコピー</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="display:none;" id="btn-header-block" onclick="toggleBlockCurrentFriend()">ブロック</button>
+        <button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="btn-start-call" onclick="toggleVideoCall()">ビデオ通話</button>
+      </div>
+    </header>
+
+    <div class="translate-bar">
+      <div class="translate-controls">
+        <span>翻訳:</span>
+        <select id="trans-from">
+          <option value="auto">自動判定</option>
+          <option value="ja">日本語から</option>
+          <option value="en">英語から</option>
+          <option value="ko">韓国語から</option>
+          <option value="zh">中国語から</option>
+        </select>
+        <span>→</span>
+        <select id="trans-to">
+          <option value="none">翻訳しない</option>
+          <option value="ja">日本語へ</option>
+          <option value="en">英語へ</option>
+          <option value="ko">韓国語へ</option>
+          <option value="zh">中国語へ</option>
+        </select>
+      </div>
+      <div class="cloud-pill" id="cloud-sync-indicator">状態: オンライン</div>
+    </div>
+
+    <div class="block-banner" id="block-banner">
+      <span id="block-banner-text">このユーザーをブロックしています。</span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleBlockCurrentFriend()">ブロック解除</button>
+    </div>
+
+    <section id="video-panel">
+      <div class="video-grid">
+        <div class="video-box">
+          <video id="local-video" autoplay playsinline muted class="mirrored"></video>
+          <div class="video-label" id="local-video-label">自分（左右反転ON）</div>
+        </div>
+        <div class="video-box">
+          <div style="text-align:center; color:#94a3b8; font-size:0.85rem;">通話メンバー待機中...</div>
+          <div class="video-label">相手画面</div>
+        </div>
+      </div>
+      <div class="video-controls">
+        <button type="button" class="btn btn-secondary" id="btn-flip-cam" onclick="flipCamera()">カメラ反転</button>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-mic" onclick="toggleMic()">マイクON</button>
+        <button type="button" class="btn btn-secondary" id="btn-toggle-cam" onclick="toggleCam()">カメラON</button>
+        <button type="button" class="btn btn-danger" onclick="toggleVideoCall()">通話終了</button>
+      </div>
+    </section>
+
+    <div class="messages-area bg-plain" id="messages-area"></div>
+
+    <form class="input-area" id="message-form" onsubmit="sendMessage(event)">
+      <label class="icon-btn" id="btn-image-label" title="画像を送る">
+        画像
+        <input type="file" id="image-input" accept="image/*" style="display:none;" onchange="sendImage(event)">
+      </label>
+      <input type="text" id="msg-input" placeholder="メッセージを入力..." autocomplete="off">
+      <button type="submit" id="btn-send" class="btn btn-primary" style="width:auto; border-radius:99px; padding:9px 18px;">送信</button>
+    </form>
+  </main>
+</div>
+
+<script>
+  const ADMIN_EMAIL = "takahisa.sky.walker@gmail.com";
+  const STORAGE_KEY = "tchat_full_state_v1";
+
+  let registeredUsers = [
+    {
+      id: "#1001",
+      name: "たかひさ",
+      email: "takahisa.sky.walker@gmail.com",
+      role: "admin",
+      bio: "管理人です。お知らせは掲示板に書きます。"
+    },
+    {
+      id: "#8954",
+      name: "山本 翔太",
+      email: "shota@example.com",
+      role: "member",
+      bio: "チャット楽しんでいます！"
+    },
+    {
+      id: "#1024",
+      name: "佐藤 花音",
+      email: "kanon@example.com",
+      role: "member",
+      bio: "よろしくお願いします。"
+    }
+  ];
+
+  let state = {
+    isGuest: false,
+    currentUser: null,
+    friends: [],
+    following: [],
+    blocked: [],
+    groups: [
+      { code: "GRP-4812", name: "みんなで雑談", messages: [] }
+    ],
+    announcements: [
+      { author: "たかひさ（管理人）", text: "ここは全員が見られる管理人専用掲示板です。", time: "09:00" }
+    ],
+    currentTargetType: "group",
+    currentTargetId: "GRP-4812",
+    theme: "light",
+    pattern: "bg-plain",
+    alwaysAskLogin: false,
+    issuedCode: ""
+  };
+
+  function nowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  function isAdminUser(user) {
+    if (!user) return false;
+    return user.role === "admin" || (user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+  }
+
+  function saveState() {
+    if (state.isGuest) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        registeredUsers,
+        currentUser: state.currentUser,
+        friends: state.friends,
+        following: state.following,
+        blocked: state.blocked,
+        groups: state.groups,
+        announcements: state.announcements,
+        theme: state.theme,
+        pattern: state.pattern,
+        alwaysAskLogin: state.alwaysAskLogin
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.registeredUsers) && saved.registeredUsers.length > 0) {
+        registeredUsers = saved.registeredUsers;
+      }
+      if (Array.isArray(saved.friends)) state.friends = saved.friends;
+      if (Array.isArray(saved.following)) state.following = saved.following;
+      if (Array.isArray(saved.blocked)) state.blocked = saved.blocked;
+      if (Array.isArray(saved.groups) && saved.groups.length > 0) state.groups = saved.groups;
+      if (Array.isArray(saved.announcements) && saved.announcements.length > 0) state.announcements = saved.announcements;
+      if (saved.theme) state.theme = saved.theme;
+      if (saved.pattern) state.pattern = saved.pattern;
+      state.alwaysAskLogin = Boolean(saved.alwaysAskLogin);
+      if (!state.alwaysAskLogin && saved.currentUser) {
+        state.currentUser = saved.currentUser;
+      }
+    } catch (e) {}
+  }
+
+  function switchAuthMode(mode) {
+    ["register", "login", "guest"].forEach((m) => {
+      document.getElementById(`tab-${m}`).classList.toggle("active", m === mode);
+      document.getElementById(`auth-form-${m}`).style.display = m === mode ? "block" : "none";
+    });
+  }
+
+  function handleAccountTypeChange() {
+    const type = document.getElementById("reg-account-type").value;
+    const isSuita = type === "suita_edu";
+    document.getElementById("suita-password-section").style.display = isSuita ? "block" : "none";
+    document.getElementById("general-code-section").style.display = isSuita ? "none" : "block";
+    const email = encodeURIComponent(document.getElementById("reg-email").value.trim());
+    const codeText = state.issuedCode || "未発行";
+    const body = encodeURIComponent(`T-chatの認証コードは ${codeText} です。`);
+    document.getElementById("mail-send-code-link").href = `mailto:${email}?subject=T-chat%20%E8%AA%8D%E8%A8%BC%E3%82%B3%E3%83%BC%E3%83%89&body=${body}`;
+  }
+
+  function issueSixDigitCode() {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    state.issuedCode = code;
+    document.getElementById("issued-code-display").textContent = code;
+    handleAccountTypeChange();
+    showToast(`認証コード ${code} を作成しました`);
+  }
+
+  function completeRegistration() {
+    const nick = document.getElementById("reg-nickname").value.trim();
+    const email = document.getElementById("reg-email").value.trim().toLowerCase();
+    const type = document.getElementById("reg-account-type").value;
+
+    if (!nick || !email) {
+      showToast("ニックネームとメールアドレスを入力してください");
+      return;
+    }
+
+    if (type === "general") {
+      const inputCode = document.getElementById("reg-code-input").value.trim();
+      if (!state.issuedCode || inputCode !== state.issuedCode) {
+        showToast("6桁の認証コードが合っていません");
+        return;
+      }
+    }
+
+    const role = email === ADMIN_EMAIL ? "admin" : "member";
+    let user = registeredUsers.find((u) => u.email.toLowerCase() === email);
+
+    if (user) {
+      user.name = nick;
+      if (role === "admin") user.role = "admin";
+    } else {
+      const tag = "#" + String(Math.floor(1000 + Math.random() * 9000));
+      user = {
+        id: tag,
+        name: nick,
+        email,
+        role,
+        bio: "よろしくお願いします！"
+      };
+      registeredUsers.push(user);
+    }
+
+    state.isGuest = false;
+    state.currentUser = user;
+    saveState();
+    launchApp();
+  }
+
+  function loginWithCloud() {
+    const email = document.getElementById("login-email").value.trim().toLowerCase();
+    if (!email) {
+      showToast("メールアドレスを入力してください");
+      return;
+    }
+    const user = registeredUsers.find((u) => u.email.toLowerCase() === email);
+    if (!user) {
+      showToast("登録されていないメールアドレスです（新規登録してください）");
+      return;
+    }
+    if (email === ADMIN_EMAIL) {
+      user.role = "admin";
+    }
+    state.isGuest = false;
+    state.currentUser = user;
+    saveState();
+    launchApp();
+  }
+
+  function enterAsGuest() {
+    const name = document.getElementById("guest-nickname").value.trim() || "ゲスト";
+    state.isGuest = true;
+    state.currentUser = {
+      id: "#GUEST",
+      name,
+      email: "",
+      role: "guest",
+      bio: "ゲスト参加中です"
+    };
+    launchApp();
+  }
+
+  function toggleAlwaysAskLogin(event) {
+    state.alwaysAskLogin = event.target.checked;
+    document.getElementById("always-ask-login").checked = state.alwaysAskLogin;
+    document.getElementById("settings-always-ask-login").checked = state.alwaysAskLogin;
+    saveState();
+  }
+
+  function logoutAccount() {
+    state.currentUser = null;
+    state.isGuest = false;
+    document.getElementById("app").classList.remove("active");
+    document.getElementById("login-screen").style.display = "flex";
+  }
+
+  function launchApp() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").classList.add("active");
+
+    const u = state.currentUser;
+    document.getElementById("my-name-display").textContent = u.name;
+    document.getElementById("my-tag-display").textContent = `${u.id} (${u.role})`;
+    document.getElementById("my-avatar").textContent = u.name.slice(0, 1) || "T";
+    document.getElementById("always-ask-login").checked = state.alwaysAskLogin;
+    document.getElementById("settings-always-ask-login").checked = state.alwaysAskLogin;
+
+    setTheme(state.theme, false);
+    applyPatternClass(state.pattern);
+    renderSidebarAll();
+    selectTarget("group", state.groups[0].code);
+  }
+
+  function switchTab(tab) {
+    ["chat", "profile", "settings"].forEach((t) => {
+      document.getElementById(`rail-${t}`).classList.toggle("active", t === tab);
+      document.getElementById(`panel-${t}`).style.display = t === tab ? "block" : "none";
+    });
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar.classList.contains("collapsed")) {
+      sidebar.classList.remove("collapsed");
+    }
+    if (tab === "profile") renderProfilePanel();
+    if (tab === "settings") renderSettingsPanel();
+  }
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+  }
+
+  function previewImageFile(event, imgId) {
+    const file = event.target.files[0];
+    if (!file || !file.type.startsWith("image/")) {
+      showToast("画像ファイルを選んでください");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.getElementById(imgId);
+      img.src = e.target.result;
+      img.style.display = "block";
+      showToast("画像を表示しました");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function findExistingUser(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return null;
+    return registeredUsers.find(
+      (u) => u.id.toLowerCase() === q || u.name.toLowerCase() === q
+    ) || null;
+  }
+
+  function addFriendByInput() {
+    if (state.isGuest) {
+      showToast("ゲストはフレンド追加できません");
+      return;
+    }
+    const input = document.getElementById("add-friend-input");
+    const target = findExistingUser(input.value);
+
+    if (!target) {
+      showToast("存在しないユーザーです（登録済みのIDか名前を入力してください）");
+      return;
+    }
+    if (target.id === state.currentUser.id) {
+      showToast("自分は追加できません");
+      return;
+    }
+    if (state.friends.some((f) => f.id === target.id)) {
+      showToast("すでにフレンドです");
+      return;
+    }
+
+    state.friends.push({ id: target.id, name: target.name, messages: [] });
+    input.value = "";
+    saveState();
+    renderSidebarAll();
+    renderProfilePanel();
+    showToast(`${target.name}（${target.id}）をフレンドに追加しました`);
+  }
+
+  function addNextRegisteredFriend() {
+    if (state.isGuest) {
+      showToast("ゲストは使えません");
+      return;
+    }
+    const nextUser = registeredUsers.find(
+      (u) => u.id !== state.currentUser.id && !state.friends.some((f) => f.id === u.id)
+    );
+    if (!nextUser) {
+      showToast("追加できる登録済みユーザーがいません");
+      return;
+    }
+    state.friends.push({ id: nextUser.id, name: nextUser.name, messages: [] });
+    saveState();
+    renderSidebarAll();
+    renderProfilePanel();
+    showToast(`${nextUser.name}を追加しました`);
+  }
+
+  function toggleFollowUser(targetId) {
+    if (state.isGuest) {
+      showToast("ゲストはフォローできません");
+      return;
+    }
+    const exists = registeredUsers.some((u) => u.id === targetId);
+    if (!exists || targetId === state.currentUser.id) return;
+
+    const idx = state.following.indexOf(targetId);
+    if (idx === -1) {
+      state.following.push(targetId);
+      showToast("フォローしました");
+    } else {
+      state.following.splice(idx, 1);
+      showToast("フォローを解除しました");
+    }
+    saveState();
+    renderSidebarAll();
+    renderProfilePanel();
+  }
+
+  function updateMyBio() {
+    if (state.isGuest || !state.currentUser) return;
+    const val = document.getElementById("my-bio-input").value.trim();
+    state.currentUser.bio = val;
+    const reg = registeredUsers.find((u) => u.id === state.currentUser.id);
+    if (reg) reg.bio = val;
+    saveState();
+    renderProfilePanel();
+    showToast("ひとことを更新しました");
+  }
+
+  function copyMyId() {
+    if (!state.currentUser) return;
+    navigator.clipboard?.writeText(state.currentUser.id).catch(() => {});
+    showToast(`ID ${state.currentUser.id} をコピーしました`);
+  }
+
+  function renderProfilePanel() {
+    const isGuest = state.isGuest;
+    document.getElementById("profile-guest-notice").style.display = isGuest ? "block" : "none";
+    document.getElementById("profile-member-area").style.display = isGuest ? "none" : "block";
+    if (isGuest) return;
+
+    const u = state.currentUser;
+    document.getElementById("my-profile-details").innerHTML = `
+      <div><strong>${escapeHtml(u.name)}</strong> ${escapeHtml(u.id)}</div>
+      <div>役割: ${escapeHtml(u.role)} / フォロー中: ${state.following.length}人</div>
+      <div>ひとこと: ${escapeHtml(u.bio || "未設定")}</div>
+    `;
+    document.getElementById("my-bio-input").value = u.bio || "";
+
+    const dir = document.getElementById("all-users-directory");
+    dir.innerHTML = "";
+    registeredUsers
+      .filter((other) => other.id !== u.id)
+      .forEach((other) => {
+        const isFollowing = state.following.includes(other.id);
+        const card = document.createElement("div");
+        card.className = "blocked-item";
+        card.innerHTML = `
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700;">${escapeHtml(other.name)} ${escapeHtml(other.id)} <span style="font-size:0.72rem; color:var(--text-sub);">[${escapeHtml(other.role)}]</span></div>
+            <div style="font-size:0.74rem; color:var(--text-sub);">${escapeHtml(other.bio || "")}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm">${isFollowing ? "フォロー中" : "フォロー"}</button>
+        `;
+        card.querySelector("button").onclick = () => toggleFollowUser(other.id);
+        dir.appendChild(card);
+      });
+  }
+
+  function renderSettingsPanel() {
+    const blockedWrap = document.getElementById("blocked-list");
+    blockedWrap.innerHTML = "";
+    if (state.blocked.length === 0) {
+      blockedWrap.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub);">ブロック中のユーザーはいません</div>`;
+    } else {
+      state.blocked.forEach((id) => {
+        const u = registeredUsers.find((x) => x.id === id);
+        const row = document.createElement("div");
+        row.className = "blocked-item";
+        row.innerHTML = `
+          <span>${escapeHtml(u ? `${u.name} (${u.id})` : id)}</span>
+          <button type="button" class="btn btn-secondary btn-sm">解除</button>
+        `;
+        row.querySelector("button").onclick = () => {
+          state.blocked = state.blocked.filter((x) => x !== id);
+          saveState();
+          renderSettingsPanel();
+          renderSidebarAll();
+        };
+        blockedWrap.appendChild(row);
+      });
+    }
+
+    const adminBox = document.getElementById("admin-role-box");
+    if (!isAdminUser(state.currentUser)) {
+      adminBox.style.display = "none";
+      return;
+    }
+
+    adminBox.style.display = "block";
+    const selectEl = document.getElementById("role-user-select");
+    selectEl.innerHTML = registeredUsers
+      .map((u) => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)} (${escapeHtml(u.id)}) - ${escapeHtml(u.role)}</option>`)
+      .join("");
+  }
+
+  function applyRoleChange() {
+    if (!isAdminUser(state.currentUser)) {
+      showToast("管理人だけが役割を変更できます");
+      return;
+    }
+    const targetId = document.getElementById("role-user-select").value;
+    const newRole = document.getElementById("role-value-select").value;
+    const user = registeredUsers.find((u) => u.id === targetId);
+    if (!user) {
+      showToast("存在しないユーザーです");
+      return;
+    }
+    user.role = newRole;
+    if (state.currentUser && state.currentUser.id === user.id) {
+      state.currentUser.role = newRole;
+      document.getElementById("my-tag-display").textContent = `${user.id} (${user.role})`;
+    }
+    saveState();
+    renderSettingsPanel();
+    renderProfilePanel();
+    showToast(`${user.name} の役割を ${newRole} に変更しました`);
+  }
+
+  function createNewGroup() {
+    if (state.isGuest) {
+      showToast("ゲストはグループを作成できません");
+      return;
+    }
+    const nameInput = document.getElementById("new-group-name");
+    const name = nameInput.value.trim();
+    if (!name) {
+      showToast("グループ名を入力してください");
+      return;
+    }
+    const code = "GRP-" + String(Math.floor(1000 + Math.random() * 9000));
+    state.groups.push({ code, name, messages: [] });
+    nameInput.value = "";
+    saveState();
+    renderSidebarAll();
+    selectTarget("group", code);
+    showToast(`グループ「${name}」を作成しました`);
+  }
+
+  function joinGroupByCode() {
+    const code = document.getElementById("join-code-input").value.trim().toUpperCase();
+    if (!code) return;
+    let grp = state.groups.find((g) => g.code === code);
+    if (!grp) {
+      grp = { code, name: `グループ (${code})`, messages: [] };
+      state.groups.push(grp);
+    }
+    document.getElementById("join-code-input").value = "";
+    saveState();
+    renderSidebarAll();
+    selectTarget("group", grp.code);
+    showToast(`${grp.name} に参加しました`);
+  }
+
+  function renderSidebarAll() {
+    const groupList = document.getElementById("group-list");
+    groupList.innerHTML = "";
+
+    const boardItem = document.createElement("div");
+    boardItem.className = "channel-item" + (state.currentTargetType === "board" ? " active" : "");
+    boardItem.innerHTML = `
+      <div class="group-meta">
+        <span class="group-name">管理人掲示板（全員閲覧）</span>
+        <span class="group-code-sub">管理人のみ投稿可能</span>
+      </div>
+    `;
+    boardItem.onclick = () => selectTarget("board", "ADMIN_BOARD");
+    groupList.appendChild(boardItem);
+
+    state.groups.forEach((g) => {
+      const item = document.createElement("div");
+      item.className = "channel-item" + (state.currentTargetType === "group" && state.currentTargetId === g.code ? " active" : "");
+      item.innerHTML = `
+        <div class="group-meta">
+          <span class="group-name">${escapeHtml(g.name)}</span>
+          <span class="group-code-sub">${escapeHtml(g.code)}</span>
+        </div>
+      `;
+      item.onclick = () => selectTarget("group", g.code);
+      groupList.appendChild(item);
+    });
+
+    const friendList = document.getElementById("friend-list");
+    friendList.innerHTML = "";
+    state.friends.forEach((f) => {
+      const isBlocked = state.blocked.includes(f.id);
+      const isFollowing = state.following.includes(f.id);
+      const item = document.createElement("div");
+      item.className = "channel-item" + (state.currentTargetType === "friend" && state.currentTargetId === f.id ? " active" : "");
+      item.innerHTML = `
+        <div class="friend-main">
+          <span class="status-dot ${isBlocked ? "blocked" : ""}"></span>
+          <span class="friend-name-wrap">${escapeHtml(f.name)} ${escapeHtml(f.id)}</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" style="min-height:28px; padding:2px 6px;">${isFollowing ? "フォロー中" : "フォロー"}</button>
+      `;
+      item.querySelector(".friend-main").onclick = () => selectTarget("friend", f.id);
+      item.querySelector("button").onclick = (ev) => {
+        ev.stopPropagation();
+        toggleFollowUser(f.id);
+      };
+      friendList.appendChild(item);
+    });
+  }
+
+  function selectTarget(type, id) {
+    state.currentTargetType = type;
+    state.currentTargetId = id;
+
+    const badge = document.getElementById("current-invite-badge");
+    const copyInviteBtn = document.getElementById("btn-copy-invite");
+    const blockBtn = document.getElementById("btn-header-block");
+    const blockBanner = document.getElementById("block-banner");
+    const msgInput = document.getElementById("msg-input");
+    const sendBtn = document.getElementById("btn-send");
+
+    copyInviteBtn.style.display = "none";
+    blockBtn.style.display = "none";
+    badge.style.display = "none";
+    blockBanner.classList.remove("active");
+
+    if (type === "board") {
+      document.getElementById("current-chat-title").textContent = "管理人掲示板（全員閲覧）";
+      const canPost = isAdminUser(state.currentUser);
+      msgInput.disabled = !canPost;
+      sendBtn.disabled = !canPost;
+      msgInput.placeholder = canPost
+        ? "管理人として全員へお知らせを投稿..."
+        : "管理人以外は投稿できません（閲覧のみ）";
+    } else if (type === "group") {
+      const grp = state.groups.find((g) => g.code === id) || state.groups[0];
+      state.currentTargetId = grp.code;
+      document.getElementById("current-chat-title").textContent = grp.name;
+      badge.textContent = grp.code;
+      badge.style.display = "inline-block";
+      copyInviteBtn.style.display = "inline-flex";
+      msgInput.disabled = false;
+      sendBtn.disabled = false;
+      msgInput.placeholder = "メッセージを入力...";
+    } else if (type === "friend") {
+      const fr = state.friends.find((f) => f.id === id);
+      const uInfo = registeredUsers.find((u) => u.id === id);
+      const isBlocked = state.blocked.includes(id);
+      document.getElementById("current-chat-title").textContent = fr
+        ? `${fr.name} (${fr.id})${uInfo && uInfo.bio ? ` - ${uInfo.bio}` : ""}`
+        : "DM";
+      blockBtn.style.display = "inline-flex";
+      blockBtn.textContent = isBlocked ? "ブロック解除" : "ブロック";
+      if (isBlocked) {
+        blockBanner.classList.add("active");
+        document.getElementById("block-banner-text").textContent = `${fr ? fr.name : id} をブロックしています。`;
+      }
+      msgInput.disabled = isBlocked;
+      sendBtn.disabled = isBlocked;
+      msgInput.placeholder = isBlocked ? "ブロック中は送信できません" : "メッセージを入力...";
+    }
+
+    renderSidebarAll();
+    renderMessages();
+  }
+
+  function renderMessages() {
+    const area = document.getElementById("messages-area");
+    area.innerHTML = "";
+
+    if (state.currentTargetType === "board") {
+      state.announcements.forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "msg-row other";
+        row.innerHTML = `
+          <div class="msg-sender">${escapeHtml(a.author)}</div>
+          <div class="msg-bubble">${escapeHtml(a.text)}</div>
+          <div class="msg-time">${escapeHtml(a.time)}</div>
+        `;
+        area.appendChild(row);
+      });
+      area.scrollTop = area.scrollHeight;
+      return;
+    }
+
+    let list = [];
+    if (state.currentTargetType === "group") {
+      const grp = state.groups.find((g) => g.code === state.currentTargetId);
+      if (grp) list = grp.messages;
+    } else if (state.currentTargetType === "friend") {
+      const fr = state.friends.find((f) => f.id === state.currentTargetId);
+      if (fr) list = fr.messages;
+    }
+
+    list.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "msg-row " + (m.senderId === state.currentUser.id ? "me" : "other");
+      const contentHtml = m.imageData
+        ? `<img src="${m.imageData}" alt="送信画像" style="max-width:220px; border-radius:10px; display:block;">`
+        : escapeHtml(m.text);
+      row.innerHTML = `
+        <div class="msg-sender">${escapeHtml(m.senderName)}</div>
+        <div class="msg-bubble">${contentHtml}</div>
+        <div class="msg-time">${escapeHtml(m.time)}</div>
+      `;
+      area.appendChild(row);
+    });
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMessage(event) {
+    event.preventDefault();
+    const input = document.getElementById("msg-input");
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (state.currentTargetType === "board") {
+      if (!isAdminUser(state.currentUser)) {
+        showToast("投稿できるのは管理人だけです");
+        return;
+      }
+      state.announcements.push({
+        author: `${state.currentUser.name}（管理人）`,
+        text,
+        time: nowTime()
+      });
+      input.value = "";
+      saveState();
+      renderMessages();
+      return;
+    }
+
+    if (state.currentTargetType === "friend" && state.blocked.includes(state.currentTargetId)) {
+      showToast("ブロック中の相手には送信できません");
+      return;
+    }
+
+    const msg = {
+      senderId: state.currentUser.id,
+      senderName: state.currentUser.name,
+      text,
+      time: nowTime()
+    };
+
+    if (state.currentTargetType === "group") {
+      const grp = state.groups.find((g) => g.code === state.currentTargetId);
+      if (grp) grp.messages.push(msg);
+    } else if (state.currentTargetType === "friend") {
+      const fr = state.friends.find((f) => f.id === state.currentTargetId);
+      if (fr) fr.messages.push(msg);
+    }
+
+    input.value = "";
+    saveState();
+    renderMessages();
+  }
+
+  function sendImage(event) {
+    const file = event.target.files[0];
+    if (!file || !file.type.startsWith("image/")) return;
+    if (state.currentTargetType === "board") {
+      showToast("掲示板は文字のお知らせ用です");
+      return;
+    }
+    if (state.currentTargetType === "friend" && state.blocked.includes(state.currentTargetId)) {
+      showToast("ブロック中の相手には送信できません");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const msg = {
+        senderId: state.currentUser.id,
+        senderName: state.currentUser.name,
+        text: "",
+        imageData: e.target.result,
+        time: nowTime()
+      };
+      if (state.currentTargetType === "group") {
+        const grp = state.groups.find((g) => g.code === state.currentTargetId);
+        if (grp) grp.messages.push(msg);
+      } else if (state.currentTargetType === "friend") {
+        const fr = state.friends.find((f) => f.id === state.currentTargetId);
+        if (fr) fr.messages.push(msg);
+      }
+      saveState();
+      renderMessages();
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  }
+
+  function copyCurrentInviteCode() {
+    navigator.clipboard?.writeText(state.currentTargetId).catch(() => {});
+    showToast(`招待コード ${state.currentTargetId} をコピーしました`);
+  }
+
+  function toggleBlockCurrentFriend() {
+    if (state.currentTargetType !== "friend") return;
+    const id = state.currentTargetId;
+    if (state.blocked.includes(id)) {
+      state.blocked = state.blocked.filter((x) => x !== id);
+      showToast("ブロックを解除しました");
+    } else {
+      state.blocked.push(id);
+      showToast("ブロックしました");
+    }
+    saveState();
+    selectTarget("friend", id);
+  }
+
+  function setTheme(theme, notify = true) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    document.body.setAttribute("data-theme", theme);
+    document.getElementById("theme-light")?.classList.toggle("active", theme === "light");
+    document.getElementById("theme-dark")?.classList.toggle("active", theme === "dark");
+    saveState();
+    if (notify) showToast(theme === "dark" ? "ダークモードにしました" : "ライトモードにしました");
+  }
+
+  function toggleThemeQuick() {
+    setTheme(state.theme === "light" ? "dark" : "light");
+  }
+
+  function applyPatternClass(patClass) {
+    const area = document.getElementById("messages-area");
+    area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid");
+    area.classList.add(patClass || "bg-plain");
+  }
+
+  function setPattern(patClass, btnEl) {
+    state.pattern = patClass;
+    applyPatternClass(patClass);
+    document.querySelectorAll("#panel-settings .pattern-grid .pattern-btn").forEach((b) => {
+      if (b.id && b.id.startsWith("pat-")) b.classList.remove("active");
+    });
+    if (btnEl) btnEl.classList.add("active");
+    saveState();
+    showToast("背景模様を変更しました");
+  }
+
+  let localStream = null;
+  async function toggleVideoCall() {
+    const panel = document.getElementById("video-panel");
+    const isOpen = panel.classList.contains("active");
+    if (isOpen) {
+      panel.classList.remove("active");
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      return;
+    }
+    panel.classList.add("active");
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById("local-video").srcObject = localStream;
+      }
+    } catch (e) {
+      showToast("カメラやマイクが使えない環境です");
+    }
+  }
+
+  function flipCamera() {
+    document.getElementById("local-video").classList.toggle("mirrored");
+  }
+
+  function toggleMic() {
+    if (!localStream) return;
+    const track = localStream.getAudioTracks()[0];
+    if (!track) return;
+    track.enabled = !track.enabled;
+    document.getElementById("btn-toggle-mic").textContent = track.enabled ? "マイクON" : "マイクOFF";
+  }
+
+  function toggleCam() {
+    if (!localStream) return;
+    const track = localStream.getVideoTracks()[0];
+    if (!track) return;
+    track.enabled = !track.enabled;
+    document.getElementById("btn-toggle-cam").textContent = track.enabled ? "カメラON" : "カメラOFF";
+  }
+
+  loadState();
+  if (!state.alwaysAskLogin && state.currentUser) {
+    launchApp();
+  }
+</script>
+</body>
+</html>
