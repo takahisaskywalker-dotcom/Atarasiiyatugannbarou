@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>T-chat -無料で繋がるチャットサイト-</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   :root {
     --bg-main: #f4f6fa;
@@ -69,10 +70,10 @@
   }
 
   .logo-badge.lg {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     border-radius: 14px;
-    margin: 0 auto 10px;
+    margin: 0 auto 8px;
   }
 
   .logo-badge svg {
@@ -89,7 +90,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
     overflow-y: auto;
   }
 
@@ -97,24 +98,26 @@
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 16px;
-    padding: 26px;
+    padding: 22px;
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     box-shadow: var(--shadow);
+    max-height: 95vh;
+    overflow-y: auto;
   }
 
   .login-header {
     text-align: center;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 
   .login-card h1 {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
     margin-bottom: 4px;
   }
 
   .login-card p.sub {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-sub);
   }
 
@@ -125,7 +128,7 @@
     background: var(--bg-input);
     padding: 4px;
     border-radius: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .auth-tab {
@@ -137,7 +140,6 @@
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s;
   }
 
   .auth-tab.active {
@@ -146,7 +148,7 @@
   }
 
   .form-group {
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
 
   .form-group label {
@@ -159,29 +161,89 @@
 
   .form-group input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 12px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     color: var(--text-main);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
-  .code-preview-box {
+  /* パスワード・認証コード固定発行エリア */
+  .issue-box {
     background: var(--bg-input);
-    border: 1px dashed var(--accent);
-    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
     padding: 10px 12px;
     margin-bottom: 12px;
-    font-size: 0.8rem;
   }
 
-  .code-preview-num {
-    font-size: 1.25rem;
+  .issue-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .issue-code {
+    font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: 0.22em;
     color: var(--accent);
-    margin-top: 3px;
+    min-height: 28px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 14px;
+    font-size: 0.82rem;
+    color: var(--text-main);
+  }
+
+  .check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  /* 最初の画面のサイトを開くQR欄 */
+  .site-qr-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+  }
+
+  .site-qr-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .site-qr-canvas-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    min-width: 128px;
+    min-height: 128px;
+  }
+
+  .site-qr-url {
+    font-size: 0.7rem;
+    color: var(--text-sub);
+    margin-top: 6px;
+    word-break: break-all;
   }
 
   .guest-note {
@@ -192,13 +254,13 @@
     border-radius: 8px;
     padding: 10px 12px;
     line-height: 1.5;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .cloud-status {
-    margin-top: 12px;
+    margin-top: 10px;
     text-align: center;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--text-sub);
   }
 
@@ -207,7 +269,7 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 10px 14px;
+    padding: 9px 14px;
     border-radius: 8px;
     border: none;
     font-weight: 600;
@@ -254,12 +316,11 @@
 
   /* App Layout */
   #app {
-    display: flex;
+    display: none;
     height: 100vh;
     width: 100vw;
   }
 
-  /* Left Navigation Rail */
   .nav-rail {
     width: 68px;
     background: var(--bg-rail);
@@ -298,7 +359,6 @@
     border-radius: 16px;
   }
 
-  /* Sliding Sidebar */
   .sidebar {
     width: 290px;
     background: var(--bg-sidebar);
@@ -384,887 +444,3 @@
 
   .group-name {
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .group-code-sub {
-    font-size: 0.7rem;
-    color: var(--text-sub);
-  }
-
-  .invite-box {
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
-
-  .invite-row {
-    display: flex;
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .invite-row input {
-    flex: 1;
-    padding: 7px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-card);
-    color: var(--text-main);
-    font-size: 0.82rem;
-  }
-
-  .friend-main {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .friend-name-wrap {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #10b981;
-    flex-shrink: 0;
-  }
-
-  .status-dot.blocked {
-    background: #ef4444;
-  }
-
-  .badge {
-    background: var(--accent);
-    color: #ffffff;
-    font-size: 0.7rem;
-    padding: 2px 7px;
-    border-radius: 99px;
-    flex-shrink: 0;
-  }
-
-  .qr-box {
-    background: #ffffff;
-    padding: 14px;
-    border-radius: 12px;
-    text-align: center;
-    border: 1px solid var(--border-color);
-    margin: 8px 0;
-    color: #111111;
-  }
-
-  .qr-box svg {
-    width: 140px;
-    height: 140px;
-    margin: 0 auto 6px;
-    display: block;
-  }
-
-  .user-id-tag {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #333333;
-  }
-
-  .pattern-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  .pattern-btn {
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-size: 0.8rem;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.2s;
-  }
-
-  .pattern-btn.active {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 600;
-  }
-
-  .blocked-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-input);
-    font-size: 0.82rem;
-    margin-bottom: 6px;
-  }
-
-  .guest-lock-card {
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 12px;
-    font-size: 0.82rem;
-    color: var(--text-sub);
-    line-height: 1.5;
-  }
-
-  /* Chat Main Area */
-  .chat-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    position: relative;
-  }
-
-  .chat-header {
-    height: 58px;
-    background: var(--bg-sidebar);
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    gap: 10px;
-    z-index: 10;
-  }
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .toggle-sidebar-btn {
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    width: 44px;
-    height: 36px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.75rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .chat-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .chat-title {
-    font-weight: 700;
-    font-size: 1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .invite-pill {
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    color: var(--text-sub);
-    white-space: nowrap;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .translate-bar {
-    background: var(--bg-sidebar);
-    border-bottom: 1px solid var(--border-color);
-    padding: 6px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.8rem;
-  }
-
-  .translate-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .translate-bar select {
-    padding: 4px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-size: 0.8rem;
-  }
-
-  .cloud-pill {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-sub);
-  }
-
-  .block-banner {
-    background: rgba(239, 68, 68, 0.12);
-    border-bottom: 1px solid rgba(239, 68, 68, 0.35);
-    padding: 8px 16px;
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 0.82rem;
-  }
-
-  .block-banner.active {
-    display: flex;
-  }
-
-  /* Video Call Panel */
-  #video-panel {
-    background: #0f172a;
-    color: #ffffff;
-    padding: 14px;
-    border-bottom: 1px solid var(--border-color);
-    display: none;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  #video-panel.active {
-    display: flex;
-  }
-
-  .video-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-  }
-
-  .video-box {
-    position: relative;
-    background: #1e293b;
-    border-radius: 12px;
-    overflow: hidden;
-    aspect-ratio: 16 / 9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #334155;
-  }
-
-  .video-box video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.3s ease;
-  }
-
-  .video-box video.mirrored {
-    transform: scaleX(-1);
-  }
-
-  .video-label {
-    position: absolute;
-    bottom: 8px;
-    left: 10px;
-    background: rgba(0, 0, 0, 0.65);
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-  }
-
-  .video-controls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  /* Chat Background Patterns */
-  .messages-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    background-color: var(--bg-main);
-    transition: background 0.3s ease;
-  }
-
-  .bg-plain {
-    background-image: none;
-  }
-
-  .bg-dots {
-    background-image: radial-gradient(rgba(130, 150, 180, 0.25) 2px, transparent 2px);
-    background-size: 22px 22px;
-  }
-
-  .bg-stripes {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      transparent,
-      transparent 14px,
-      rgba(130, 150, 180, 0.14) 14px,
-      rgba(130, 150, 180, 0.14) 28px
-    );
-  }
-
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgba(130, 150, 180, 0.15) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(130, 150, 180, 0.15) 1px, transparent 1px);
-    background-size: 24px 24px;
-  }
-
-  .msg-row {
-    display: flex;
-    flex-direction: column;
-    max-width: 78%;
-  }
-
-  .msg-row.me {
-    align-self: flex-end;
-    align-items: flex-end;
-  }
-
-  .msg-row.other {
-    align-self: flex-start;
-    align-items: flex-start;
-  }
-
-  .msg-row.system {
-    align-self: center;
-    max-width: 90%;
-    text-align: center;
-  }
-
-  .msg-sender {
-    font-size: 0.75rem;
-    color: var(--text-sub);
-    margin-bottom: 3px;
-    padding: 0 4px;
-  }
-
-  .msg-bubble {
-    padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 0.92rem;
-    line-height: 1.45;
-    box-shadow: var(--shadow);
-    word-break: break-word;
-  }
-
-  .msg-row.me .msg-bubble {
-    background: var(--msg-me-bg);
-    color: var(--msg-me-text);
-    border-bottom-right-radius: 4px;
-  }
-
-  .msg-row.other .msg-bubble {
-    background: var(--msg-other-bg);
-    color: var(--msg-other-text);
-    border: 1px solid var(--border-color);
-    border-bottom-left-radius: 4px;
-  }
-
-  .msg-row.system .msg-bubble {
-    background: var(--bg-input);
-    color: var(--text-sub);
-    font-size: 0.8rem;
-    padding: 6px 14px;
-    border-radius: 99px;
-    box-shadow: none;
-  }
-
-  .msg-time {
-    font-size: 0.68rem;
-    color: var(--text-sub);
-    margin-top: 3px;
-    padding: 0 4px;
-  }
-
-  .input-area {
-    background: var(--bg-sidebar);
-    border-top: 1px solid var(--border-color);
-    padding: 10px 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .input-area input[type="text"] {
-    flex: 1;
-    padding: 10px 14px;
-    border-radius: 99px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-input);
-    color: var(--text-main);
-    font-size: 0.95rem;
-    outline: none;
-  }
-
-  .icon-btn {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: 1px solid var(--border-color);
-    background: var(--bg-input);
-    color: var(--text-main);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .icon-btn:hover {
-    background: var(--accent);
-    color: #ffffff;
-  }
-
-  #toast {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    background: #10b981;
-    color: #ffffff;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-    transform: translateY(-120%);
-    opacity: 0;
-    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    z-index: 2000;
-  }
-
-  #toast.show {
-    transform: translateY(0);
-    opacity: 1;
-  }
-
-  .profile-card {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .profile-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .profile-text {
-    min-width: 0;
-  }
-
-  .profile-name {
-    font-size: 0.88rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .profile-tag {
-    font-size: 0.72rem;
-    color: var(--text-sub);
-  }
-</style>
-</head>
-<body data-theme="light">
-
-<div id="toast">通知</div>
-
-<!-- Login / Register / Guest Screen -->
-<div id="login-screen">
-  <div class="login-card">
-    <div class="login-header">
-      <div class="logo-badge lg" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <path d="M16 24 L84 18 L78 36 L58 38 L52 84 L32 86 L38 40 L14 42 Z" fill="#ffffff" stroke="#081d5c" stroke-width="5" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <h1>T-chat -無料で繋がるチャットサイト-</h1>
-      <p class="sub">フレンドQR・招待制グループ・ビデオ通話</p>
-    </div>
-
-    <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tab-register" onclick="switchAuthMode('register')">新規登録</button>
-      <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthMode('login')">ログイン</button>
-      <button type="button" class="auth-tab" id="tab-guest" onclick="switchAuthMode('guest')">ゲスト</button>
-    </div>
-
-    <!-- 新規登録 -->
-    <div id="auth-form-register">
-      <div class="form-group">
-        <label>ニックネーム</label>
-        <input type="text" id="reg-nickname" placeholder="例: 渡辺 和馬">
-      </div>
-      <div class="form-group">
-        <label>メールアドレス</label>
-        <input type="email" id="reg-email" placeholder="example@mail.com">
-      </div>
-      <button type="button" class="btn btn-secondary" style="width:100%; margin-bottom:12px;" onclick="sendVerificationCode()">6桁の認証コードを発行する</button>
-
-      <div id="verify-section" style="display:none;">
-        <div class="code-preview-box">
-          <div>認証コード（メール送信の代わりとして表示）</div>
-          <div class="code-preview-num" id="generated-code-display">000000</div>
-        </div>
-        <div class="form-group">
-          <label>6桁の認証コードを入力</label>
-          <input type="text" id="reg-code-input" maxlength="6" placeholder="6桁の数字を入力">
-        </div>
-        <button type="button" class="btn btn-primary" onclick="completeRegistration()">登録してクラウドに保存</button>
-      </div>
-    </div>
-
-    <!-- ログイン -->
-    <div id="auth-form-login" style="display:none;">
-      <div class="form-group">
-        <label>登録済みのメールアドレス</label>
-        <input type="email" id="login-email" placeholder="example@mail.com">
-      </div>
-      <button type="button" class="btn btn-primary" onclick="loginWithCloud()">ログインする</button>
-    </div>
-
-    <!-- ゲスト -->
-    <div id="auth-form-guest" style="display:none;">
-      <div class="guest-note">
-        ゲスト参加はその場かぎりの利用です。データやフレンドはクラウドに保存されず、フレンド追加やマイQR機能は使えません。
-      </div>
-      <div class="form-group">
-        <label>ゲスト表示名</label>
-        <input type="text" id="guest-nickname" placeholder="例: ゲストユーザー">
-      </div>
-      <button type="button" class="btn btn-primary" onclick="enterAsGuest()">ゲストとして始める</button>
-    </div>
-
-    <div class="cloud-status" id="login-cloud-status">クラウド保存: 準備完了</div>
-  </div>
-</div>
-
-<!-- Main App -->
-<div id="app" style="display:none;">
-  <!-- Left Navigation Rail -->
-  <nav class="nav-rail">
-    <div class="logo-badge" title="T-chat">
-      <svg viewBox="0 0 100 100">
-        <path d="M16 24 L84 18 L78 36 L58 38 L52 84 L32 86 L38 40 L14 42 Z" fill="#ffffff" stroke="#081d5c" stroke-width="5" stroke-linejoin="round"/>
-      </svg>
-    </div>
-    <button class="rail-btn active" id="rail-chat" onclick="switchTab('chat')">
-      <span>チャット</span>
-    </button>
-    <button class="rail-btn" id="rail-qr" onclick="switchTab('qr')">
-      <span>マイQR</span>
-    </button>
-    <button class="rail-btn" id="rail-settings" onclick="switchTab('settings')">
-      <span>設定</span>
-    </button>
-  </nav>
-
-  <!-- Sliding Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-inner">
-      <div id="panel-chat">
-        <div class="sidebar-header">
-          <h2>グループ・フレンド</h2>
-          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">閉じる</button>
-        </div>
-
-        <div class="invite-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">招待コードでグループ参加</div>
-          <div class="invite-row">
-            <input type="text" id="join-code-input" placeholder="コード (例: GRP-4812)">
-            <button class="btn btn-primary btn-sm" style="width:auto;" onclick="joinGroupByCode()">参加</button>
-          </div>
-        </div>
-
-        <div class="invite-box" id="create-group-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">新しい招待制グループを作成</div>
-          <div class="invite-row">
-            <input type="text" id="new-group-name" placeholder="グループ名を入力">
-            <button class="btn btn-secondary btn-sm" onclick="createNewGroup()">作成</button>
-          </div>
-        </div>
-
-        <div class="section-title">参加中の招待制グループ</div>
-        <div id="group-list"></div>
-
-        <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>フレンド・DM</span>
-          <button class="btn btn-secondary" id="btn-sidebar-add-friend" style="padding:2px 6px; font-size:0.7rem;" onclick="switchTab('qr')">+追加</button>
-        </div>
-        <div id="friend-list"></div>
-      </div>
-
-      <div id="panel-qr" style="display:none;">
-        <div class="sidebar-header">
-          <h2>マイQR・フレンド追加</h2>
-          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">閉じる</button>
-        </div>
-
-        <div id="qr-guest-notice" class="guest-lock-card" style="display:none;">
-          ゲスト利用中はマイQRおよびフレンド機能を利用できません。メールアドレスで新規登録すると利用できます。
-        </div>
-
-        <div id="qr-member-area">
-          <p style="font-size:0.8rem; color:var(--text-sub); margin-bottom:8px;">
-            あなた専用のフレンド追加QRコードです。
-          </p>
-          <div class="qr-box">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-              <rect width="100" height="100" fill="#ffffff"/>
-              <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M19,19 h7 v7 h-7 z" fill="#111111"/>
-              <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M74,19 h7 v7 h-7 z" fill="#111111"/>
-              <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M19,74 h7 v7 h-7 z" fill="#111111"/>
-              <path d="M42,12 h6 v12 h-6 z M52,18 h8 v6 h-8 z M40,30 h18 v6 h-18 z M12,42 h14 v6 h-14 z M32,44 h10 v10 h-10 z M48,42 h12 v8 h-12 z M66,42 h10 v14 h-10 z M82,45 h8 v10 h-8 z M42,60 h14 v8 h-14 z M62,64 h12 v12 h-12 z M78,66 h12 v8 h-12 z M42,76 h8 v14 h-8 z M56,82 h16 v8 h-16 z M78,80 h12 v10 h-12 z" fill="#111111"/>
-            </svg>
-            <div class="user-id-tag" id="my-qr-label">ユーザー #0000</div>
-          </div>
-
-          <button class="btn btn-primary" style="margin-bottom:8px;" onclick="copyMyId()">自分のフレンドIDをコピー</button>
-
-          <div class="section-title">フレンドを追加する</div>
-          <div class="form-group">
-            <input type="text" id="add-friend-input" placeholder="名前 または ID (例: 山本 翔太 #8954)">
-          </div>
-          <button class="btn btn-secondary" style="width:100%; margin-bottom:8px;" onclick="addFriendByInput()">IDでフレンド追加</button>
-          <button class="btn btn-secondary" style="width:100%;" onclick="simulateQrScan()">QR読み取りテスト</button>
-        </div>
-      </div>
-
-      <div id="panel-settings" style="display:none;">
-        <div class="sidebar-header">
-          <h2>外観・チャット設定</h2>
-          <button class="btn btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleSidebar()">閉じる</button>
-        </div>
-
-        <div class="section-title">カラーモード</div>
-        <div class="pattern-grid">
-          <button class="pattern-btn active" id="theme-light" onclick="setTheme('light')">ライトモード</button>
-          <button class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">ダークモード</button>
-        </div>
-
-        <div class="section-title">チャット背景の模様</div>
-        <div class="pattern-grid">
-          <button class="pattern-btn active" id="pat-plain" onclick="setPattern('bg-plain', this)">無地</button>
-          <button class="pattern-btn" id="pat-dots" onclick="setPattern('bg-dots', this)">水玉模様</button>
-          <button class="pattern-btn" id="pat-stripes" onclick="setPattern('bg-stripes', this)">ストライプ</button>
-          <button class="pattern-btn" id="pat-grid" onclick="setPattern('bg-grid', this)">方眼グリッド</button>
-        </div>
-
-        <div class="section-title">ブロック中のユーザー</div>
-        <div id="blocked-list"></div>
-
-        <div class="section-title">アカウント管理</div>
-        <button class="btn btn-danger" style="width:100%; margin-top:6px;" onclick="leaveRoom()">ログアウトする</button>
-      </div>
-
-      <div class="profile-card">
-        <div class="profile-info">
-          <div class="avatar" id="my-avatar">T</div>
-          <div class="profile-text">
-            <div class="profile-name" id="my-name-display">ユーザー</div>
-            <div class="profile-tag" id="my-tag-display">#0000</div>
-          </div>
-        </div>
-        <button class="icon-btn" title="テーマ切替" onclick="toggleThemeQuick()">切替</button>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Main Chat Area -->
-  <main class="chat-main">
-    <header class="chat-header">
-      <div class="header-left">
-        <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="サイドバー開閉">メニュー</button>
-        <div class="logo-badge" style="width:28px; height:28px; border-radius:8px;" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <path d="M16 24 L84 18 L78 36 L58 38 L52 84 L32 86 L38 40 L14 42 Z" fill="#ffffff" stroke="#081d5c" stroke-width="5" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="chat-title-wrap">
-          <div class="chat-title" id="current-chat-title">グループ</div>
-          <span class="invite-pill" id="current-invite-badge" style="display:none;"></span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-secondary" style="padding:7px 10px; font-size:0.78rem; display:none;" id="btn-copy-invite" onclick="copyCurrentInviteCode()">招待コードコピー</button>
-        <button class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem; display:none;" id="btn-header-block" onclick="toggleBlockCurrentFriend()">ブロック</button>
-        <button class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" id="btn-start-call" onclick="toggleVideoCall()">ビデオ通話</button>
-      </div>
-    </header>
-
-    <div class="translate-bar">
-      <div class="translate-controls">
-        <span>翻訳:</span>
-        <select id="trans-from">
-          <option value="auto">自動判定</option>
-          <option value="ja">日本語から</option>
-          <option value="en">英語から</option>
-          <option value="ko">韓国語から</option>
-          <option value="zh">中国語から</option>
-        </select>
-        <span>→</span>
-        <select id="trans-to">
-          <option value="none">翻訳しない</option>
-          <option value="ja">日本語へ</option>
-          <option value="en">英語へ</option>
-          <option value="ko">韓国語へ</option>
-          <option value="zh">中国語へ</option>
-        </select>
-      </div>
-      <div class="cloud-pill" id="cloud-sync-indicator">クラウド同期: 待機中</div>
-    </div>
-
-    <div class="block-banner" id="block-banner">
-      <span id="block-banner-text">このユーザーをブロックしています。</span>
-      <button class="btn btn-secondary btn-sm" onclick="toggleBlockCurrentFriend()">ブロック解除</button>
-    </div>
-
-    <!-- Video Call Area -->
-    <section id="video-panel">
-      <div class="video-grid">
-        <div class="video-box">
-          <video id="local-video" autoplay playsinline muted class="mirrored"></video>
-          <div class="video-label" id="local-video-label">自分（左右反転ON）</div>
-        </div>
-        <div class="video-box">
-          <div style="text-align:center; color:#94a3b8; font-size:0.85rem;">
-            通話メンバー待機中...
-          </div>
-          <div class="video-label">相手画面</div>
-        </div>
-      </div>
-      <div class="video-controls">
-        <button class="btn btn-secondary" id="btn-flip-cam" onclick="flipCamera()">カメラ反転</button>
-        <button class="btn btn-secondary" id="btn-toggle-mic" onclick="toggleMic()">マイクON</button>
-        <button class="btn btn-secondary" id="btn-toggle-cam" onclick="toggleCam()">カメラON</button>
-        <button class="btn btn-danger" onclick="toggleVideoCall()">通話終了</button>
-      </div>
-    </section>
-
-    <div class="messages-area bg-plain" id="messages-area"></div>
-
-    <form class="input-area" id="message-form" onsubmit="sendMessage(event)">
-      <label class="icon-btn" id="btn-image-label" title="画像を送る" style="cursor:pointer;">
-        画像
-        <input type="file" id="image-input" accept="image/*" style="display:none;" onchange="sendImage(event)">
-      </label>
-      <input type="text" id="msg-input" placeholder="メッセージを入力..." autocomplete="off">
-      <button type="submit" id="btn-send" class="btn btn-primary" style="width:auto; border-radius:99px; padding:9px 18px;">送信</button>
-    </form>
-  </main>
-</div>
-
-<script>
-  /**
-   * クラウド保存設定
-   * Firebase Realtime Database を使う場合は、下の CLOUD_DB_URL に
-   * 例: "https://your-project-id-default-rtdb.firebaseio.com" を設定してください。
-   * 空欄のままでもブラウザのローカルクラウドストレージに自動保存されます。
-   */
-  const CLOUD_DB_URL = "";
-
-  let isGuest = false;
-  let myEmail = "";
-  let myName = "渡辺 和馬";
-  let myTag = "#0240";
-  let pendingCode = "";
-  let currentChannel = "g1";
-  let isMirrored = true;
-  let facingMode = "user";
-  let localStream = null;
-  let micEnabled = true;
-  let camEnabled = true;
-
-  let groups = [
-    { id: "g1", name: "マイグループ", code: "GRP-2048", members: 1 }
-  ];
-
-  let friends = [];
-  let blockedUsers = new Set();
-
-  const samplePool = [
-    { name: "山本 翔太", tag: "#8954" },
-    { name: "中村 陽菜", tag: "#4721" },
-    { name: "小林 健太", tag: "#6108" }
-  ];
-  let sampleIdx = 0;
-
-  let chatHistory = {
-    g1: [
-      { type: "system", text: "招待制グループが作成されました。フレンドに招待コードを共有すると参加できます。" }
-    ]
-  };
-
-  function emailToKey(email) {
-    return btoa(unescape(encodeURIComponent(email.trim().toLowerCase()))).replace(/[^a-zA-Z0-9]/g, "_");
-  }
-
-  function updateCloudStatus(text) {
-    const el1 = document.getElementById("login-cloud-status");
-    const el2 = document.getElementById("cloud-sync-indicator");
-    if (el1) el1.textContent = text;
-    if (el2) el2.textContent = text;
-  }
-
-  async function save
