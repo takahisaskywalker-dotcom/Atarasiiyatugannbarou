@@ -11,12 +11,12 @@
 <link id="dynamic-favicon" rel="icon" type="image/png" href="">
 <link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
 <link id="dynamic-manifest" rel="manifest" href="">
-<title>T-chat -無料で繋がるチャットサイト-</title>
+<title>T-chat</title>
 <style>
   :root {
     --bg-main: #f4f6fa;
-    --bg-sidebar: #ffffff;
-    --bg-rail: #e9eef6;
+    --bg-menu-side: #e9eef6;
+    --bg-content-side: #ffffff;
     --bg-card: #ffffff;
     --bg-input: #f0f3f8;
     --text-main: #1f2329;
@@ -33,8 +33,8 @@
 
   [data-theme="dark"] {
     --bg-main: #0b1224;
-    --bg-sidebar: #131c31;
-    --bg-rail: #080d1a;
+    --bg-menu-side: #080d1a;
+    --bg-content-side: #131c31;
     --bg-card: #1a253c;
     --bg-input: #1e2a44;
     --text-main: #f1f5f9;
@@ -64,7 +64,8 @@
   select,
   a,
   .channel-item,
-  .pattern-btn {
+  .pattern-btn,
+  .chat-avatar-btn {
     touch-action: manipulation;
     cursor: pointer;
   }
@@ -77,9 +78,9 @@
   }
 
   .logo-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
     flex-shrink: 0;
     overflow: hidden;
     border: 1px solid var(--border-color);
@@ -90,9 +91,9 @@
   }
 
   .logo-badge.lg {
-    width: 68px;
-    height: 68px;
-    border-radius: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 15px;
     margin: 0 auto 8px;
   }
 
@@ -109,25 +110,25 @@
     background: var(--bg-input);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 8px 12px;
+    padding: 8px 10px;
     margin-bottom: 12px;
   }
 
   .mascot-avatar {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
   }
 
   .mascot-speech {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     line-height: 1.4;
     color: var(--text-main);
   }
 
   .mascot-name {
     font-weight: 700;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--accent);
   }
 
@@ -149,7 +150,7 @@
     border-radius: 16px;
     padding: 20px;
     width: 100%;
-    max-width: 450px;
+    max-width: 440px;
     box-shadow: var(--shadow);
   }
 
@@ -179,13 +180,13 @@
   }
 
   .auth-tab {
-    min-height: 40px;
-    padding: 8px 6px;
+    min-height: 38px;
+    padding: 6px;
     border: none;
     border-radius: 7px;
     background: transparent;
     color: var(--text-sub);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 700;
   }
 
@@ -195,12 +196,12 @@
   }
 
   .form-group {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .form-group label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 600;
     margin-bottom: 4px;
     color: var(--text-sub);
@@ -209,22 +210,22 @@
   .form-group input,
   .form-group select {
     width: 100%;
-    min-height: 40px;
-    padding: 8px 12px;
+    min-height: 38px;
+    padding: 7px 10px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     color: var(--text-main);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .guest-note {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-sub);
     background: var(--bg-input);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 10px;
     line-height: 1.5;
     margin-bottom: 12px;
   }
@@ -234,18 +235,18 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 38px;
-    padding: 7px 12px;
+    min-height: 36px;
+    padding: 6px 12px;
     border-radius: 8px;
     border: none;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
 
   .btn-sm {
-    min-height: 32px;
+    min-height: 30px;
     padding: 4px 8px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     border-radius: 6px;
   }
 
@@ -276,83 +277,105 @@
     display: flex;
   }
 
-  .nav-rail {
-    width: 68px;
-    background: var(--bg-rail);
+  /* サイドバー1：項目を選ぶサイドバー（一番下にアカウント設定） */
+  .sidebar-nav {
+    width: 168px;
+    background: var(--bg-menu-side);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 12px 0;
-    gap: 8px;
+    padding: 10px 8px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
-  .rail-btn {
-    width: 54px;
-    min-height: 44px;
-    border-radius: 12px;
+  .nav-top-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 10px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 4px;
+  }
+
+  .nav-top-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .nav-item-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 9px;
     border: none;
     background: transparent;
     color: var(--text-sub);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    text-align: center;
-    padding: 4px;
+    text-align: left;
   }
 
-  .rail-btn.active,
-  .rail-btn:hover {
+  .nav-item-btn.active,
+  .nav-item-btn:hover {
     background: var(--accent);
     color: #ffffff;
   }
 
-  .sidebar {
-    width: 324px;
-    background: var(--bg-sidebar);
+  .nav-bottom-account {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-mini-user {
+    padding: 4px 6px;
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    line-height: 1.3;
+    word-break: break-all;
+  }
+
+  /* サイドバー2：内容を変えたり設定したりするサイドバー */
+  .sidebar-content {
+    width: 300px;
+    background: var(--bg-content-side);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     flex-shrink: 0;
-    opacity: 1;
-    transform: translateX(0);
-    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.2s ease,
-                transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 0.25s ease, opacity 0.2s ease;
   }
 
-  .sidebar.collapsed {
+  .sidebar-content.collapsed {
     width: 0;
     border-right-width: 0;
     opacity: 0;
-    transform: translateX(-16px);
     pointer-events: none;
   }
 
-  .sidebar-inner {
-    width: 324px;
+  .sidebar-content-inner {
+    width: 300px;
     height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 14px;
+    padding: 12px;
     overflow-y: auto;
   }
 
-  .sidebar-header {
+  .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--border-color);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
-  .sidebar-header h2 {
-    font-size: 0.98rem;
+  .panel-header h2 {
+    font-size: 0.94rem;
     font-weight: 700;
   }
 
@@ -361,11 +384,11 @@
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .section-title {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     color: var(--text-sub);
     margin: 10px 0 6px;
@@ -380,13 +403,13 @@
   .inline-row input,
   .inline-row select {
     flex: 1;
-    min-height: 36px;
-    padding: 6px 10px;
+    min-height: 34px;
+    padding: 5px 8px;
     border-radius: 7px;
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .channel-item {
@@ -394,10 +417,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    min-height: 40px;
-    padding: 7px 10px;
-    border-radius: 9px;
-    font-size: 0.84rem;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
     margin-bottom: 4px;
     background: var(--bg-input);
   }
@@ -409,7 +432,7 @@
   }
 
   .role-badge {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     padding: 2px 6px;
     border-radius: 999px;
     background: var(--accent-soft);
@@ -422,12 +445,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 8px 10px;
-    border-radius: 9px;
+    padding: 7px 9px;
+    border-radius: 8px;
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     margin-bottom: 6px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
   }
 
   .friend-card.active-dm {
@@ -442,7 +465,7 @@
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     text-align: left;
     flex: 1;
@@ -492,13 +515,13 @@
   }
 
   .pattern-btn {
-    min-height: 36px;
+    min-height: 34px;
     padding: 6px;
     border-radius: 8px;
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-main);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     text-align: center;
   }
 
@@ -510,14 +533,14 @@
   }
 
   .fixed-avatar-box {
-    width: 76px;
-    height: 76px;
-    border-radius: 18px;
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
     overflow: hidden;
     background: var(--accent);
     color: #ffffff;
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -530,10 +553,10 @@
     height: 100%;
     object-fit: cover;
     transform-origin: center center;
-    transition: transform 0.15s ease;
     display: block;
   }
 
+  /* メインチャット */
   .chat-main {
     flex: 1;
     display: flex;
@@ -542,13 +565,13 @@
   }
 
   .chat-header {
-    min-height: 56px;
-    background: var(--bg-sidebar);
+    min-height: 54px;
+    background: var(--bg-content-side);
     border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 14px;
+    padding: 6px 12px;
     gap: 8px;
     flex-wrap: wrap;
   }
@@ -560,21 +583,9 @@
     min-width: 0;
   }
 
-  .toggle-sidebar-btn {
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
-    min-height: 34px;
-    padding: 0 10px;
-    border-radius: 8px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
   .chat-title {
     font-weight: 700;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -588,13 +599,13 @@
   }
 
   .search-input {
-    min-height: 32px;
+    min-height: 30px;
     padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     color: var(--text-main);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     width: 120px;
   }
 
@@ -616,7 +627,7 @@
   }
 
   .voice-meter {
-    width: 120px;
+    width: 110px;
     height: 10px;
     background: #1e293b;
     border-radius: 999px;
@@ -652,7 +663,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .pinned-bar.active {
@@ -674,7 +685,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }
 
   .block-banner.active {
@@ -687,13 +698,13 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
     background-color: var(--bg-main);
   }
 
   .messages-area.font-sm .msg-bubble { font-size: 0.84rem; }
   .messages-area.font-md .msg-bubble { font-size: 0.94rem; }
-  .messages-area.font-lg .msg-bubble { font-size: 1.08rem; }
+  .messages-area.font-lg .msg-bubble { font-size: 1.06rem; }
 
   .bg-plain { background-image: none; }
   .bg-dots {
@@ -718,27 +729,74 @@
 
   .msg-row {
     display: flex;
-    flex-direction: column;
-    max-width: 80%;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 82%;
   }
 
-  .msg-row.me { align-self: flex-end; align-items: flex-end; }
-  .msg-row.other { align-self: flex-start; align-items: flex-start; }
+  .msg-row.me {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .msg-row.other {
+    align-self: flex-start;
+    flex-direction: row;
+  }
+
+  .chat-avatar-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.86rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 14px;
+  }
+
+  .chat-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    display: block;
+  }
+
+  .msg-body-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .msg-row.me .msg-body-col {
+    align-items: flex-end;
+  }
+
+  .msg-row.other .msg-body-col {
+    align-items: flex-start;
+  }
 
   .msg-sender {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--text-sub);
     margin-bottom: 3px;
     padding: 0 4px;
   }
 
   .msg-quote {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     padding: 5px 9px;
     border-radius: 8px;
     background: rgba(100, 116, 139, 0.16);
     border-left: 3px solid var(--accent);
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -791,7 +849,7 @@
   .msg-meta-line {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     margin-top: 3px;
     padding: 0 4px;
     flex-wrap: wrap;
@@ -855,9 +913,9 @@
   }
 
   .input-area {
-    background: var(--bg-sidebar);
+    background: var(--bg-content-side);
     border-top: 1px solid var(--border-color);
-    padding: 10px 14px;
+    padding: 10px 12px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -867,19 +925,51 @@
   .input-area input[type="text"] {
     flex: 1;
     min-width: 140px;
-    min-height: 38px;
-    padding: 8px 14px;
+    min-height: 36px;
+    padding: 7px 12px;
     border-radius: 99px;
     border: 1px solid var(--border-color);
     background: var(--bg-input);
     color: var(--text-main);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     outline: none;
+  }
+
+  /* プロフィール表示モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1500;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: var(--shadow);
+  }
+
+  .profile-row {
+    font-size: 0.82rem;
+    margin-top: 6px;
+    line-height: 1.45;
   }
 
   #toast {
     position: fixed;
-    bottom: 78px;
+    bottom: 74px;
     left: 50%;
     transform: translateX(-50%);
     background: #1e293b;
@@ -887,7 +977,7 @@
     border: 1px solid rgba(255, 255, 255, 0.16);
     padding: 8px 16px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     opacity: 0;
     pointer-events: none;
@@ -901,57 +991,6 @@
 
   #toast.show {
     opacity: 1;
-  }
-
-  .profile-card {
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .profile-info {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .mini-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: #ffffff;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .mini-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform-origin: center center;
-  }
-
-  .profile-name {
-    font-size: 0.86rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .profile-tag {
-    font-size: 0.72rem;
-    color: var(--text-sub);
   }
 </style>
 </head>
@@ -1000,19 +1039,35 @@
 
 <div id="toast" role="status" aria-live="polite">通知</div>
 
+<!-- プロフィール表示モーダル -->
+<div class="modal-backdrop" id="profile-modal" onclick="closeProfileModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.94rem;">プロフィール</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeProfileModal()">閉じる</button>
+    </div>
+    <div id="profile-modal-avatar" class="fixed-avatar-box"></div>
+    <div class="profile-row"><strong>表示名：</strong><span id="pm-display-name"></span></div>
+    <div class="profile-row"><strong>ユーザー名：</strong><span id="pm-username"></span></div>
+    <div class="profile-row"><strong>役割：</strong><span id="pm-role"></span></div>
+    <div class="profile-row"><strong>ひとことメモ：</strong><span id="pm-bio"></span></div>
+  </div>
+</div>
+
+<!-- ログイン・登録画面 -->
 <div id="login-screen">
   <div class="login-card">
     <div class="login-header">
       <div class="logo-badge lg" data-logo-slot></div>
-      <h1>T-chat -無料で繋がるチャットサイト-</h1>
-      <p class="sub">グループ・掲示板・DM・ボイス通話・メディア送信</p>
+      <h1>T-chat</h1>
+      <p class="sub">表示名とユーザー名でつながるチャット</p>
     </div>
 
     <div class="mascot-card">
       <div class="mascot-avatar" data-mascot-slot></div>
       <div class="mascot-speech">
         <div class="mascot-name">ぴょこ丸</div>
-        <div>やっほー！名前とパスワードを決めて、T-chatに遊びに来てね。</div>
+        <div>表示名とユーザー名を決めて始めてね。管理者はユーザー名 takahisa だよ。</div>
       </div>
     </div>
 
@@ -1024,24 +1079,28 @@
 
     <div id="auth-form-register">
       <div class="form-group">
-        <label>ニックネーム（同じ名前は使えません・タカヒサは管理者）</label>
-        <input type="text" id="reg-nickname" placeholder="例: ゆうた / タカヒサ">
+        <label>表示名（チャットに表示される名前）</label>
+        <input type="text" id="reg-display-name" placeholder="例: ゆうた / タカヒサ">
       </div>
       <div class="form-group">
-        <label>パスワードを決める（4文字以上）</label>
+        <label>ユーザー名（重複不可・管理者は takahisa）</label>
+        <input type="text" id="reg-username" placeholder="例: yuuta123 / takahisa">
+      </div>
+      <div class="form-group">
+        <label>パスワード（4文字以上・管理者は takahisa0525）</label>
         <input type="password" id="reg-password" placeholder="パスワードを入力">
       </div>
       <div class="form-group">
         <label>ひとことメモ（任意）</label>
         <input type="text" id="reg-bio" placeholder="例: よろしく">
       </div>
-      <button type="button" class="btn btn-primary" onclick="completeRegistration()">パスワードを決めて登録</button>
+      <button type="button" class="btn btn-primary" onclick="completeRegistration()">登録して始める</button>
     </div>
 
     <div id="auth-form-login" style="display:none;">
       <div class="form-group">
-        <label>登録済みの名前</label>
-        <input type="text" id="login-nickname" placeholder="ニックネームを入力">
+        <label>ユーザー名</label>
+        <input type="text" id="login-username" placeholder="例: takahisa">
       </div>
       <div class="form-group">
         <label>パスワード</label>
@@ -1052,11 +1111,11 @@
 
     <div id="auth-form-guest" style="display:none;">
       <div class="guest-note">
-        ゲストはその場かぎりの利用です。フレンドやグループの変更は保存されません。
+        ゲストはその場かぎりの参加です。保存はされません。
       </div>
       <div class="form-group">
         <label>ゲスト表示名</label>
-        <input type="text" id="guest-nickname" placeholder="例: ゲスト">
+        <input type="text" id="guest-display-name" placeholder="例: ゲスト">
       </div>
       <button type="button" class="btn btn-primary" onclick="enterAsGuest()">ゲストとして始める</button>
     </div>
@@ -1064,109 +1123,114 @@
 </div>
 
 <div id="app">
-  <nav class="nav-rail" aria-label="サイドバー切り替え">
-    <div class="logo-badge" data-logo-slot></div>
-    <button type="button" class="rail-btn active" id="rail-groups" onclick="openSidebarSection('groups')">ルーム</button>
-    <button type="button" class="rail-btn" id="rail-friends" onclick="openSidebarSection('friends')">DM・友</button>
-    <button type="button" class="rail-btn" id="rail-admin" onclick="openSidebarSection('admin')">管理者</button>
-    <button type="button" class="rail-btn" id="rail-style" onclick="openSidebarSection('style')">模様・色</button>
-    <button type="button" class="rail-btn" id="rail-account" onclick="openSidebarSection('account')">画像・垢</button>
+  <!-- サイドバー1：項目を選ぶ（一番下にアカウント設定） -->
+  <nav class="sidebar-nav" aria-label="項目サイドバー">
+    <div class="nav-top-brand">
+      <div class="logo-badge" data-logo-slot></div>
+      <div class="nav-top-title">T-chat</div>
+    </div>
+
+    <button type="button" class="nav-item-btn active" id="nav-groups" onclick="selectNavSection('groups')">掲示板・グループ</button>
+    <button type="button" class="nav-item-btn" id="nav-friends" onclick="selectNavSection('friends')">DM・フレンド</button>
+    <button type="button" class="nav-item-btn" id="nav-admin" onclick="selectNavSection('admin')">管理者・役割</button>
+    <button type="button" class="nav-item-btn" id="nav-style" onclick="selectNavSection('style')">模様・色・文字</button>
+    <button type="button" class="nav-item-btn" id="nav-avatar" onclick="selectNavSection('avatar')">アバター設定</button>
+
+    <div class="nav-bottom-account">
+      <div class="nav-mini-user" id="bottom-account-summary">未ログイン</div>
+      <button type="button" class="nav-item-btn" id="nav-account" onclick="selectNavSection('account')">アカウント設定</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="logoutAccount()">ログアウト</button>
+    </div>
   </nav>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-inner">
+  <!-- サイドバー2：選んだ項目の内容や設定を変える -->
+  <aside class="sidebar-content" id="sidebar-content">
+    <div class="sidebar-content-inner">
       <div class="mascot-card">
         <div class="mascot-avatar" data-mascot-slot></div>
         <div class="mascot-speech">
           <div class="mascot-name">ぴょこ丸</div>
-          <div id="mascot-status-text">掲示板は管理者だけが書き込めるルールだよ。</div>
+          <div id="mascot-status-text">掲示板は管理者だけが書き込めるよ。</div>
         </div>
       </div>
 
+      <!-- 1. 掲示板・グループ -->
       <div id="panel-groups">
-        <div class="sidebar-header">
+        <div class="panel-header">
           <h2>掲示板・グループ</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-
         <div class="section-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">新しいグループを作成</div>
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">新しいグループ作成</div>
           <div class="inline-row">
-            <input type="text" id="new-group-name" placeholder="グループ名を入力">
+            <input type="text" id="new-group-name" placeholder="グループ名">
             <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="createNewGroup()">作成</button>
           </div>
         </div>
-
         <div class="section-title">掲示板（管理者のみ書き込み可）</div>
         <div id="board-list"></div>
-
-        <div class="section-title">参加中のグループ</div>
+        <div class="section-title">グループ</div>
         <div id="group-list"></div>
       </div>
 
+      <!-- 2. DM・フレンド -->
       <div id="panel-friends" style="display:none;">
-        <div class="sidebar-header">
+        <div class="panel-header">
           <h2>DM・フレンド</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-
         <div class="section-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub);">フレンドを追加</div>
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">フレンドを追加</div>
           <div class="inline-row">
-            <input type="text" id="new-friend-name" placeholder="名前を入力">
+            <input type="text" id="new-friend-name" placeholder="表示名またはユーザー名">
             <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="addFriend()">追加</button>
           </div>
         </div>
-
-        <div class="section-title">タップでDMを開く（ブロック・削除）</div>
+        <div class="section-title">フレンド一覧（ブロック・削除）</div>
         <div id="friend-list"></div>
       </div>
 
+      <!-- 3. 管理者・役割 -->
       <div id="panel-admin" style="display:none;">
-        <div class="sidebar-header">
+        <div class="panel-header">
           <h2>管理者・役割</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-
         <div class="section-box">
-          <div style="font-size:0.76rem; font-weight:700; margin-bottom:4px;">基本管理者：タカヒサ</div>
-          <div style="font-size:0.74rem; color:var(--text-sub); line-height:1.45;">
-            管理者の役割を持つ人は、掲示板への書き込みや、ほかのメンバーへの管理者役割付与ができます。
+          <div style="font-size:0.76rem; font-weight:700;">基本管理者：takahisa</div>
+          <div style="font-size:0.72rem; color:var(--text-sub); margin-top:4px; line-height:1.45;">
+            管理者の役割を持つ人は掲示板への投稿と、ほかのメンバーへの管理者役割付与ができます。
           </div>
         </div>
-
         <div class="section-box" id="admin-grant-box">
-          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">管理者に追加するメンバー</div>
+          <div style="font-size:0.74rem; font-weight:700;">管理者に追加</div>
           <div class="inline-row">
             <select id="admin-candidate-select"></select>
-            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="grantAdminRole()">管理者にする</button>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="grantAdminRole()">付与</button>
           </div>
         </div>
-
-        <div class="section-title">現在の管理者一覧</div>
+        <div class="section-title">管理者一覧</div>
         <div id="admin-member-list"></div>
       </div>
 
+      <!-- 4. 模様・色・文字 -->
       <div id="panel-style" style="display:none;">
-        <div class="sidebar-header">
-          <h2>模様・カラー・文字</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+        <div class="panel-header">
+          <h2>模様・色・文字</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-
         <div class="section-title">カラーモード</div>
         <div class="pattern-grid">
           <button type="button" class="pattern-btn active" id="theme-light" onclick="setTheme('light')">ライト</button>
           <button type="button" class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">ダーク</button>
         </div>
-
-        <div class="section-title">チャット文字サイズ</div>
+        <div class="section-title">文字サイズ</div>
         <div class="size-preset-grid">
           <button type="button" class="pattern-btn" id="font-sm" onclick="setFontSize('font-sm')">小</button>
           <button type="button" class="pattern-btn active" id="font-md" onclick="setFontSize('font-md')">中</button>
           <button type="button" class="pattern-btn" id="font-lg" onclick="setFontSize('font-lg')">大</button>
         </div>
-
-        <div class="section-title">チャット背景の模様</div>
+        <div class="section-title">背景の模様</div>
         <div class="pattern-grid">
           <button type="button" class="pattern-btn active" id="pat-bg-plain" onclick="setPattern('bg-plain')">無地</button>
           <button type="button" class="pattern-btn" id="pat-bg-dots" onclick="setPattern('bg-dots')">水玉</button>
@@ -1175,55 +1239,78 @@
         </div>
       </div>
 
-      <div id="panel-account" style="display:none;">
-        <div class="sidebar-header">
-          <h2>プロフィール画像・垢</h2>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar(true)">閉じる</button>
+      <!-- 5. アバター設定 -->
+      <div id="panel-avatar" style="display:none;">
+        <div class="panel-header">
+          <h2>アバター設定</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-
         <div class="section-box">
-          <div style="font-size:0.75rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">プロフィール画像を選ぶ</div>
-          <input type="file" id="profile-image-file" accept="image/*" style="font-size:0.76rem; width:100%;" onchange="handleProfileImageSelect(event)">
-
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">画像を選ぶ</div>
+          <input type="file" id="profile-image-file" accept="image/*" style="font-size:0.74rem; width:100%;" onchange="handleProfileImageSelect(event)">
           <div class="section-title">中の画像サイズ（枠は固定）：<span id="image-zoom-label">100%</span></div>
           <input type="range" id="image-zoom-range" min="50" max="180" step="5" value="100" style="width:100%;" oninput="setInnerImageZoom(this.value)">
           <div class="size-preset-grid">
-            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(75)">小さめ (75%)</button>
-            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(100)">標準 (100%)</button>
-            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(140)">拡大 (140%)</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(75)">小さめ</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(100)">標準</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(140)">拡大</button>
           </div>
-
           <div id="profile-preview-frame" class="fixed-avatar-box">T</div>
-          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:4px;" onclick="clearProfileImage()">画像を初期アイコンに戻す</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:4px;" onclick="clearProfileImage()">初期アイコンに戻す</button>
         </div>
-
-        <div class="section-box" id="account-info-box"></div>
-        <button type="button" class="btn btn-danger" style="width:100%;" onclick="logoutAccount()">ログアウトする</button>
       </div>
 
-      <div class="profile-card">
-        <div class="profile-info">
-          <div class="mini-avatar" id="my-avatar">T</div>
-          <div>
-            <div class="profile-name" id="my-name-display">ユーザー</div>
-            <div class="profile-tag" id="my-tag-display">一般</div>
-          </div>
+      <!-- 6. アカウント設定（名前変更・パスワード変更・削除） -->
+      <div id="panel-account" style="display:none;">
+        <div class="panel-header">
+          <h2>アカウント設定</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSidebar()">開閉</button>
+
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">表示名・ユーザー名の変更</div>
+          <div class="form-group">
+            <label>表示名</label>
+            <input type="text" id="edit-display-name">
+          </div>
+          <div class="form-group">
+            <label>ユーザー名</label>
+            <input type="text" id="edit-username">
+          </div>
+          <div class="form-group">
+            <label>ひとことメモ</label>
+            <input type="text" id="edit-bio">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveAccountNames()">名前を保存</button>
+        </div>
+
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">パスワード変更</div>
+          <div class="form-group">
+            <label>新しいパスワード（4文字以上）</label>
+            <input type="password" id="edit-new-password" placeholder="新しいパスワード">
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="changeAccountPassword()">パスワードを変更</button>
+        </div>
+
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; color:#ef4444; margin-bottom:6px;">アカウント削除</div>
+          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="deleteCurrentAccount()">このアカウントを削除</button>
+        </div>
       </div>
     </div>
   </aside>
 
+  <!-- メインチャットエリア -->
   <main class="chat-main">
     <header class="chat-header">
       <div class="header-left">
-        <button type="button" class="toggle-sidebar-btn" id="header-sidebar-btn" onclick="toggleSidebar()">サイドバー開閉</button>
-        <div class="logo-badge" style="width:28px; height:28px; border-radius:8px;" data-logo-slot></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="toggle-content-btn" onclick="toggleContentSidebar()">設定サイドバー開閉</button>
         <div class="chat-title" id="current-chat-title">掲示板</div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary btn-sm" id="voice-panel-toggle-btn" onclick="toggleVoicePanel()">ボイス通話</button>
-        <input type="search" class="search-input" id="message-search" placeholder="トーク内を検索..." oninput="renderMessages()">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleVoicePanel()">ボイス通話</button>
+        <input type="search" class="search-input" id="message-search" placeholder="検索..." oninput="renderMessages()">
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleThemeQuick()">色切替</button>
       </div>
     </header>
@@ -1234,7 +1321,7 @@
         <div style="font-size:0.72rem; color:#cbd5e1;">マイクを使って通話状態と音声レベルを確認できます</div>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="voice-meter" title="マイク入力レベル">
+        <div class="voice-meter">
           <div class="voice-meter-fill" id="voice-meter-fill"></div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="voice-join-btn" onclick="joinVoiceCall()">通話に参加</button>
@@ -1246,7 +1333,7 @@
     <div class="board-notice" id="board-notice"></div>
 
     <div class="pinned-bar" id="pinned-bar">
-      <span class="pinned-text" id="pinned-text">ピン留め</span>
+      <span class="pinned-text" id="pinned-text"></span>
       <button type="button" class="btn btn-secondary btn-sm" onclick="unpinMessage()">解除</button>
     </div>
 
@@ -1278,50 +1365,42 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "tchat_all_connected_v6";
-  const PRIMARY_ADMIN_NAME = "タカヒサ";
+  const STORAGE_KEY = "tchat_two_sidebars_v7";
+  const ADMIN_USERNAME = "takahisa";
+  const ADMIN_PASSWORD_DEFAULT = "takahisa0525";
   const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="gT" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="48%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="256" height="256" rx="48" fill="url(#gBg)"/><polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68" fill="#ffffff" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/><path d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z" fill="url(#gT)" stroke="#0f172a" stroke-width="6.5" stroke-linejoin="round"/></svg>`;
   const REACTION_LABELS = ["賛成", "了解", "注目", "拍手"];
 
   const defaultState = {
     currentUser: null,
     accounts: [
-      { id: "1001", name: "タカヒサ", password: "", bio: "基本管理者", avatarData: "", imageZoom: 100, isAdmin: true, isGuest: false },
-      { id: "1002", name: "みさき", password: "", bio: "イラスト好き", avatarData: "", imageZoom: 100, isAdmin: false, isGuest: false },
-      { id: "1003", name: "けんた", password: "", bio: "ゲーム部", avatarData: "", imageZoom: 100, isAdmin: false, isGuest: false }
+      {
+        id: "admin-takahisa",
+        displayName: "タカヒサ",
+        username: ADMIN_USERNAME,
+        password: ADMIN_PASSWORD_DEFAULT,
+        bio: "管理者",
+        avatarData: "",
+        imageZoom: 100,
+        isAdmin: true,
+        isGuest: false
+      }
     ],
     boards: [
-      { id: "board-notice", name: "公式お知らせ掲示板" }
+      { id: "board-main", name: "お知らせ掲示板" }
     ],
     groups: [
-      { id: "room-main", name: "全体チャット" },
-      { id: "room-hobby", name: "趣味・雑談" }
+      { id: "group-main", name: "メインチャット" }
     ],
-    friends: [
-      { id: "f-1002", name: "みさき", online: true, blocked: false },
-      { id: "f-1003", name: "けんた", online: false, blocked: false }
-    ],
-    activeTarget: { type: "board", id: "board-notice" },
-    sidebarOpen: true,
-    activeSection: "groups",
+    friends: [],
+    activeTarget: { type: "board", id: "board-main" },
+    contentSidebarOpen: true,
+    activeNavSection: "groups",
     theme: "light",
     fontSize: "font-md",
     pattern: "bg-plain",
     pinned: {},
-    messages: {
-      "board:board-notice": [
-        { id: "b-1", sender: "タカヒサ", text: "掲示板へようこそ。ここは管理者だけが書き込める場所です。", time: "09:30", isMe: false, reactions: { "了解": 1 }, replyTo: null, media: null }
-      ],
-      "group:room-main": [
-        { id: "m-1", sender: "みさき", text: "画像・動画・音声やボイス通話も試せるよ。", time: "10:00", isMe: false, reactions: {}, replyTo: null, media: null }
-      ],
-      "group:room-hobby": [
-        { id: "m-2", sender: "けんた", text: "好きなゲームやアニメを教えて。", time: "10:05", isMe: false, reactions: {}, replyTo: null, media: null }
-      ],
-      "dm:f-1002": [
-        { id: "m-3", sender: "みさき", text: "ここはみさきとのDMだよ。", time: "10:10", isMe: false, reactions: {}, replyTo: null, media: null }
-      ]
-    }
+    messages: {}
   };
 
   let state = loadState();
@@ -1339,7 +1418,21 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
-      return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      const parsed = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      if (!parsed.accounts.some((a) => normalizeUsername(a.username) === ADMIN_USERNAME)) {
+        parsed.accounts.unshift({
+          id: "admin-takahisa",
+          displayName: "タカヒサ",
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD_DEFAULT,
+          bio: "管理者",
+          avatarData: "",
+          imageZoom: 100,
+          isAdmin: true,
+          isGuest: false
+        });
+      }
+      return parsed;
     } catch {
       return structuredClone(defaultState);
     }
@@ -1353,14 +1446,14 @@
     }
   }
 
-  function normalizeName(name) {
-    return String(name || "").trim().toLowerCase();
+  function normalizeUsername(u) {
+    return String(u || "").trim().toLowerCase();
   }
 
   function isUserAdmin(user = state.currentUser) {
     if (!user || user.isGuest) return false;
-    if (String(user.name || "").trim() === PRIMARY_ADMIN_NAME) return true;
-    const acc = state.accounts.find((a) => a.id === user.id || normalizeName(a.name) === normalizeName(user.name));
+    if (normalizeUsername(user.username) === ADMIN_USERNAME) return true;
+    const acc = state.accounts.find((a) => a.id === user.id || normalizeUsername(a.username) === normalizeUsername(user.username));
     return Boolean(acc && acc.isAdmin);
   }
 
@@ -1379,7 +1472,6 @@
         const fav = document.getElementById("dynamic-favicon");
         const apple = document.getElementById("dynamic-apple-icon");
         const manifestEl = document.getElementById("dynamic-manifest");
-
         if (fav) fav.href = pngDataUrl;
         if (apple) apple.href = pngDataUrl;
         if (manifestEl) {
@@ -1401,13 +1493,11 @@
 
   function applyAssets() {
     setHomeScreenIconFromSvgMarkup(LOGO_SVG_MARKUP);
-
     const logoTpl = document.getElementById("t-logo-svg-template");
     document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
       slot.innerHTML = "";
       slot.appendChild(logoTpl.content.cloneNode(true));
     });
-
     const mascotTpl = document.getElementById("pyoko-char-template");
     document.querySelectorAll("[data-mascot-slot]").forEach((slot) => {
       slot.innerHTML = "";
@@ -1433,92 +1523,134 @@
   }
 
   function completeRegistration() {
-    const nameInput = document.getElementById("reg-nickname");
+    const dispInput = document.getElementById("reg-display-name");
+    const userInput = document.getElementById("reg-username");
     const pwInput = document.getElementById("reg-password");
     const bioInput = document.getElementById("reg-bio");
 
-    const name = nameInput.value.trim();
+    const displayName = dispInput.value.trim();
+    const username = userInput.value.trim();
     const password = pwInput.value;
 
-    if (!name) {
-      showToast("ニックネームを入力してください");
+    if (!displayName) {
+      showToast("表示名を入力してください");
+      return;
+    }
+    if (!username) {
+      showToast("ユーザー名を入力してください");
       return;
     }
     if (password.length < 4) {
       showToast("パスワードは4文字以上で決めてください");
       return;
     }
-    if (state.accounts.some((acc) => normalizeName(acc.name) === normalizeName(name))) {
-      showToast("同じ名前はすでに使われています");
+
+    const isAdmin = normalizeUsername(username) === ADMIN_USERNAME;
+    if (isAdmin && password !== ADMIN_PASSWORD_DEFAULT) {
+      showToast("管理者 takahisa のパスワードが異なります");
+      return;
+    }
+    if (!isAdmin && state.accounts.some((acc) => normalizeUsername(acc.username) === normalizeUsername(username))) {
+      showToast("そのユーザー名はすでに使われています");
       return;
     }
 
-    const isAdmin = name === PRIMARY_ADMIN_NAME;
-    const newId = String(Math.floor(2000 + Math.random() * 7999));
-    const account = {
-      id: newId,
-      name,
-      password,
-      bio: bioInput.value.trim() || (isAdmin ? "管理者" : ""),
-      avatarData: "",
-      imageZoom: 100,
-      isAdmin,
-      isGuest: false
-    };
+    let account;
+    if (isAdmin) {
+      account = state.accounts.find((a) => normalizeUsername(a.username) === ADMIN_USERNAME);
+      account.displayName = displayName;
+      account.password = ADMIN_PASSWORD_DEFAULT;
+      account.bio = bioInput.value.trim() || account.bio || "管理者";
+      account.isAdmin = true;
+    } else {
+      account = {
+        id: "u-" + Date.now(),
+        displayName,
+        username,
+        password,
+        bio: bioInput.value.trim() || "",
+        avatarData: "",
+        imageZoom: 100,
+        isAdmin: false,
+        isGuest: false
+      };
+      state.accounts.push(account);
+    }
 
-    state.accounts.push(account);
     state.currentUser = { ...account };
-    nameInput.value = "";
+    dispInput.value = "";
+    userInput.value = "";
     pwInput.value = "";
     bioInput.value = "";
 
     saveState();
     enterApp();
-    showToast(isAdmin ? `${name} さん（管理者）として登録しました` : `${name} さんを端末に登録しました`);
+    showToast(isAdmin ? "管理者としてログインしました" : `${displayName} さんを登録しました`);
   }
 
   function loginWithPassword() {
-    const nameInput = document.getElementById("login-nickname");
+    const userInput = document.getElementById("login-username");
     const pwInput = document.getElementById("login-password");
-    const name = nameInput.value.trim();
+    const username = userInput.value.trim();
     const password = pwInput.value;
 
-    if (!name) {
-      showToast("ニックネームを入力してください");
+    if (!username) {
+      showToast("ユーザー名を入力してください");
       return;
     }
-    const found = state.accounts.find((acc) => normalizeName(acc.name) === normalizeName(name));
+
+    if (normalizeUsername(username) === ADMIN_USERNAME) {
+      if (password !== ADMIN_PASSWORD_DEFAULT) {
+        showToast("管理者のパスワードが違います");
+        return;
+      }
+      let adminAcc = state.accounts.find((a) => normalizeUsername(a.username) === ADMIN_USERNAME);
+      if (!adminAcc) {
+        adminAcc = {
+          id: "admin-takahisa",
+          displayName: "タカヒサ",
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD_DEFAULT,
+          bio: "管理者",
+          avatarData: "",
+          imageZoom: 100,
+          isAdmin: true,
+          isGuest: false
+        };
+        state.accounts.unshift(adminAcc);
+      }
+      adminAcc.isAdmin = true;
+      state.currentUser = { ...adminAcc, isGuest: false };
+      pwInput.value = "";
+      saveState();
+      enterApp();
+      showToast("管理者 takahisa でログインしました");
+      return;
+    }
+
+    const found = state.accounts.find((acc) => normalizeUsername(acc.username) === normalizeUsername(username));
     if (!found) {
-      showToast("その名前のアカウントは見つかりません");
+      showToast("そのユーザー名は見つかりません");
       return;
     }
-    if (found.password && found.password !== password) {
+    if (found.password !== password) {
       showToast("パスワードが違います");
       return;
-    }
-    if (!found.password && password.length < 4) {
-      showToast("4文字以上のパスワードを入力してください");
-      return;
-    }
-    if (!found.password) {
-      found.password = password;
-    }
-    if (found.name === PRIMARY_ADMIN_NAME) {
-      found.isAdmin = true;
     }
 
     state.currentUser = { ...found, isGuest: false };
     pwInput.value = "";
     saveState();
     enterApp();
-    showToast(`${found.name} さんでログインしました`);
+    showToast(`${found.displayName} さんでログインしました`);
   }
 
   function enterAsGuest() {
-    const name = document.getElementById("guest-nickname").value.trim() || "ゲスト";
+    const displayName = document.getElementById("guest-display-name").value.trim() || "ゲスト";
     state.currentUser = {
       id: "GUEST",
-      name,
+      displayName,
+      username: "guest",
       bio: "ゲスト参加",
       avatarData: "",
       imageZoom: 100,
@@ -1526,7 +1658,7 @@
       isGuest: true
     };
     enterApp();
-    showToast(`${name} としてゲスト参加中`);
+    showToast(`${displayName} としてゲスト参加中`);
   }
 
   function logoutAccount() {
@@ -1542,8 +1674,8 @@
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("app").classList.add("active");
     applyStyleSettings();
-    applySidebarState();
-    openSidebarSection(state.activeSection || "groups");
+    applyContentSidebarState();
+    selectNavSection(state.activeNavSection || "groups");
     renderAll();
   }
 
@@ -1555,9 +1687,76 @@
     }
   }
 
+  function saveAccountNames() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストはアカウント変更できません");
+      return;
+    }
+    const dispVal = document.getElementById("edit-display-name").value.trim();
+    const userVal = document.getElementById("edit-username").value.trim();
+    const bioVal = document.getElementById("edit-bio").value.trim();
+
+    if (!dispVal || !userVal) {
+      showToast("表示名とユーザー名を入力してください");
+      return;
+    }
+    if (normalizeUsername(state.currentUser.username) === ADMIN_USERNAME && normalizeUsername(userVal) !== ADMIN_USERNAME) {
+      showToast("管理者のユーザー名 takahisa は変更できません");
+      return;
+    }
+    const duplicate = state.accounts.some(
+      (a) => a.id !== state.currentUser.id && normalizeUsername(a.username) === normalizeUsername(userVal)
+    );
+    if (duplicate) {
+      showToast("そのユーザー名はすでに使われています");
+      return;
+    }
+
+    state.currentUser.displayName = dispVal;
+    state.currentUser.username = userVal;
+    state.currentUser.bio = bioVal;
+    syncUserToAccounts();
+    saveState();
+    renderAll();
+    showToast("アカウント情報を保存しました");
+  }
+
+  function changeAccountPassword() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストはパスワード変更できません");
+      return;
+    }
+    const newPw = document.getElementById("edit-new-password").value;
+    if (newPw.length < 4) {
+      showToast("新しいパスワードは4文字以上にしてください");
+      return;
+    }
+    state.currentUser.password = newPw;
+    syncUserToAccounts();
+    document.getElementById("edit-new-password").value = "";
+    saveState();
+    showToast("パスワードを変更しました");
+  }
+
+  function deleteCurrentAccount() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストアカウントは削除できません");
+      return;
+    }
+    if (normalizeUsername(state.currentUser.username) === ADMIN_USERNAME) {
+      showToast("管理者アカウントは削除できません");
+      return;
+    }
+    if (!confirm("このアカウントを削除しますか？")) return;
+
+    state.accounts = state.accounts.filter((a) => a.id !== state.currentUser.id);
+    logoutAccount();
+    showToast("アカウントを削除しました");
+  }
+
   function grantAdminRole() {
     if (!isUserAdmin()) {
-      showToast("管理者役割を持つ人だけが管理者に追加できます");
+      showToast("管理者のみ役割を付与できます");
       return;
     }
     const sel = document.getElementById("admin-candidate-select");
@@ -1571,9 +1770,8 @@
     }
     saveState();
     renderAdminPanel();
-    renderProfileFooter();
     renderComposerPermissions();
-    showToast(`${acc.name} さんに管理者役割を追加しました`);
+    showToast(`${acc.displayName}（@${acc.username}）に管理者役割を付与しました`);
   }
 
   function revokeAdminRole(accountId) {
@@ -1583,8 +1781,8 @@
     }
     const acc = state.accounts.find((a) => a.id === accountId);
     if (!acc) return;
-    if (acc.name === PRIMARY_ADMIN_NAME) {
-      showToast("タカヒサの基本管理者役割は解除できません");
+    if (normalizeUsername(acc.username) === ADMIN_USERNAME) {
+      showToast("takahisa の管理者役割は解除できません");
       return;
     }
     acc.isAdmin = false;
@@ -1593,9 +1791,8 @@
     }
     saveState();
     renderAdminPanel();
-    renderProfileFooter();
     renderComposerPermissions();
-    showToast(`${acc.name} さんの管理者役割を解除しました`);
+    showToast(`${acc.displayName} の管理者役割を解除しました`);
   }
 
   function handleProfileImageSelect(e) {
@@ -1606,8 +1803,9 @@
       state.currentUser.avatarData = String(reader.result || "");
       syncUserToAccounts();
       saveState();
-      renderAvatarViews();
-      showToast("プロフィール画像を設定しました");
+      renderAvatarPreview();
+      renderMessages();
+      showToast("アバター画像を設定しました");
     };
     reader.readAsDataURL(file);
   }
@@ -1618,7 +1816,8 @@
     state.currentUser.imageZoom = 100;
     syncUserToAccounts();
     saveState();
-    renderAvatarViews();
+    renderAvatarPreview();
+    renderMessages();
     showToast("初期アイコンに戻しました");
   }
 
@@ -1627,49 +1826,56 @@
     state.currentUser.imageZoom = Number(val) || 100;
     syncUserToAccounts();
     saveState();
-    renderAvatarViews();
+    renderAvatarPreview();
+    renderMessages();
   }
 
-  function renderAvatarViews() {
-    const user = state.currentUser || { name: "ユーザー", avatarData: "", imageZoom: 100 };
+  function renderAvatarPreview() {
+    const user = state.currentUser || { displayName: "ユーザー", avatarData: "", imageZoom: 100 };
     const zoom = (user.imageZoom || 100) / 100;
     const label = document.getElementById("image-zoom-label");
     const slider = document.getElementById("image-zoom-range");
     if (label) label.textContent = `${user.imageZoom || 100}%`;
     if (slider) slider.value = String(user.imageZoom || 100);
 
-    const initial = (user.name || "U").slice(0, 1).toUpperCase();
+    const initial = (user.displayName || "U").slice(0, 1).toUpperCase();
     const contentHtml = user.avatarData
-      ? `<img src="${user.avatarData}" alt="プロフィール画像" style="transform: scale(${zoom});">`
+      ? `<img src="${user.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
       : `<span>${escapeHtml(initial)}</span>`;
 
     const frame = document.getElementById("profile-preview-frame");
-    const mini = document.getElementById("my-avatar");
     if (frame) frame.innerHTML = contentHtml;
-    if (mini) mini.innerHTML = contentHtml;
   }
 
-  function toggleSidebar(forceClose = false) {
-    state.sidebarOpen = forceClose ? false : !state.sidebarOpen;
-    applySidebarState();
+  function toggleContentSidebar(forceClose = false) {
+    state.contentSidebarOpen = forceClose ? false : !state.contentSidebarOpen;
+    applyContentSidebarState();
     saveState();
   }
 
-  function applySidebarState() {
-    const sidebar = document.getElementById("sidebar");
-    const btn = document.getElementById("header-sidebar-btn");
-    sidebar.classList.toggle("collapsed", !state.sidebarOpen);
-    btn.textContent = state.sidebarOpen ? "サイドバーを閉じる" : "サイドバーを開く";
+  function applyContentSidebarState() {
+    const el = document.getElementById("sidebar-content");
+    const btn = document.getElementById("toggle-content-btn");
+    el.classList.toggle("collapsed", !state.contentSidebarOpen);
+    btn.textContent = state.contentSidebarOpen ? "設定サイドバーを隠す" : "設定サイドバーを開く";
   }
 
-  function openSidebarSection(section) {
-    state.activeSection = section;
-    state.sidebarOpen = true;
-    applySidebarState();
-    ["groups", "friends", "admin", "style", "account"].forEach((sec) => {
-      document.getElementById("rail-" + sec).classList.toggle("active", sec === section);
-      document.getElementById("panel-" + sec).style.display = sec === section ? "block" : "none";
+  function selectNavSection(sec) {
+    state.activeNavSection = sec;
+    state.contentSidebarOpen = true;
+    applyContentSidebarState();
+
+    ["groups", "friends", "admin", "style", "avatar", "account"].forEach((k) => {
+      document.getElementById("nav-" + k).classList.toggle("active", k === sec);
+      document.getElementById("panel-" + k).style.display = k === sec ? "block" : "none";
     });
+
+    if (sec === "account" && state.currentUser) {
+      document.getElementById("edit-display-name").value = state.currentUser.displayName || "";
+      document.getElementById("edit-username").value = state.currentUser.username || "";
+      document.getElementById("edit-bio").value = state.currentUser.bio || "";
+    }
+
     saveState();
   }
 
@@ -1725,8 +1931,7 @@
   }
 
   function toggleVoicePanel() {
-    const panel = document.getElementById("voice-panel");
-    panel.classList.toggle("active");
+    document.getElementById("voice-panel").classList.toggle("active");
   }
 
   async function joinVoiceCall() {
@@ -1807,7 +2012,6 @@
     const joinBtn = document.getElementById("voice-join-btn");
     const muteBtn = document.getElementById("voice-mute-btn");
     const leaveBtn = document.getElementById("voice-leave-btn");
-
     if (!voiceJoined) {
       label.textContent = "ボイス通話：待機中";
       joinBtn.disabled = false;
@@ -1830,7 +2034,7 @@
       showToast("グループ名を入力してください");
       return;
     }
-    const id = "room-" + Date.now();
+    const id = "group-" + Date.now();
     state.groups.push({ id, name });
     state.messages["group:" + id] = [];
     state.activeTarget = { type: "group", id };
@@ -1843,18 +2047,27 @@
 
   function addFriend() {
     const input = document.getElementById("new-friend-name");
-    const name = input.value.trim();
-    if (!name) {
-      showToast("フレンドの名前を入力してください");
+    const raw = input.value.trim();
+    if (!raw) {
+      showToast("名前を入力してください");
       return;
     }
+    const matchedAcc = state.accounts.find(
+      (a) => normalizeUsername(a.username) === normalizeUsername(raw) || a.displayName === raw
+    );
     const id = "f-" + Date.now();
-    state.friends.push({ id, name, online: true, blocked: false });
+    state.friends.push({
+      id,
+      displayName: matchedAcc ? matchedAcc.displayName : raw,
+      username: matchedAcc ? matchedAcc.username : raw,
+      online: true,
+      blocked: false
+    });
     state.messages["dm:" + id] = [];
     input.value = "";
     saveState();
     renderFriends();
-    showToast(`${name} をフレンドに追加しました`);
+    showToast(`${matchedAcc ? matchedAcc.displayName : raw} をフレンドに追加しました`);
   }
 
   function toggleBlockFriend(friendId) {
@@ -1864,27 +2077,21 @@
     saveState();
     renderFriends();
     renderComposerPermissions();
-    showToast(friend.blocked ? `${friend.name} をブロックしました` : `${friend.name} のブロックを解除しました`);
+    showToast(friend.blocked ? `${friend.displayName} をブロックしました` : `${friend.displayName} のブロックを解除しました`);
   }
 
   function deleteFriend(friendId) {
     const friend = state.friends.find((f) => f.id === friendId);
     if (!friend) return;
-    if (!confirm(`${friend.name} をフレンド一覧から削除しますか？`)) return;
-
+    if (!confirm(`${friend.displayName} をフレンドから削除しますか？`)) return;
     state.friends = state.friends.filter((f) => f.id !== friendId);
     delete state.messages["dm:" + friendId];
-
     if (state.activeTarget.type === "dm" && state.activeTarget.id === friendId) {
-      const fallbackGroup = state.groups[0];
-      state.activeTarget = fallbackGroup
-        ? { type: "group", id: fallbackGroup.id }
-        : { type: "board", id: "board-notice" };
+      state.activeTarget = state.groups[0] ? { type: "group", id: state.groups[0].id } : { type: "board", id: "board-main" };
     }
-
     saveState();
     renderAll();
-    showToast(`${friend.name} を削除しました`);
+    showToast(`${friend.displayName} を削除しました`);
   }
 
   function selectTarget(type, id) {
@@ -1906,16 +2113,15 @@
 
   function startReply(msgId) {
     if (state.activeTarget.type === "board" && !isUserAdmin()) {
-      showToast("掲示板は管理者のみ書き込みできます");
+      showToast("掲示板は管理者のみ書き込めます");
       return;
     }
     const list = state.messages[getThreadKey()] || [];
     const target = list.find((m) => m.id === msgId);
     if (!target) return;
-    replyingTo = { sender: target.sender, text: target.text };
-    const bar = document.getElementById("reply-bar");
-    document.getElementById("reply-preview-text").textContent = `返信先: ${target.sender} - ${target.text}`;
-    bar.classList.add("active");
+    replyingTo = { senderDisplayName: target.senderDisplayName, text: target.text };
+    document.getElementById("reply-preview-text").textContent = `返信先: ${target.senderDisplayName} - ${target.text}`;
+    document.getElementById("reply-bar").classList.add("active");
     document.getElementById("message-input").focus();
   }
 
@@ -1941,17 +2147,17 @@
     const list = state.messages[key] || [];
     const msg = list.find((m) => m.id === msgId);
     if (!msg) return;
-    state.pinned[key] = `${msg.sender}: ${msg.text || msg.media?.name || "メディア"}`;
+    state.pinned[key] = `${msg.senderDisplayName}: ${msg.text || msg.media?.name || "メディア"}`;
     saveState();
     renderPinnedBar();
-    showToast("メッセージをピン留めしました");
+    showToast("メッセージを固定しました");
   }
 
   function unpinMessage() {
     delete state.pinned[getThreadKey()];
     saveState();
     renderPinnedBar();
-    showToast("ピン留めを解除しました");
+    showToast("固定を解除しました");
   }
 
   function renderPinnedBar() {
@@ -1967,9 +2173,7 @@
   }
 
   function canWriteCurrentThread() {
-    if (state.activeTarget.type === "board") {
-      return isUserAdmin();
-    }
+    if (state.activeTarget.type === "board") return isUserAdmin();
     if (state.activeTarget.type === "dm") {
       const f = getActiveDmFriend();
       return !(f && f.blocked);
@@ -1993,17 +2197,12 @@
       showToast("現在の場所では送信できません");
       return;
     }
-
     const reader = new FileReader();
     reader.onload = () => {
       const caption = document.getElementById("message-input").value.trim();
       appendMessage({
         text: caption,
-        media: {
-          kind,
-          name: file.name,
-          url: String(reader.result || "")
-        }
+        media: { kind, name: file.name, url: String(reader.result || "") }
       });
       document.getElementById("message-input").value = "";
       showToast(kind === "image" ? "画像を送信しました" : kind === "video" ? "動画を送信しました" : "音声を送信しました");
@@ -2016,16 +2215,19 @@
     if (!state.messages[key]) state.messages[key] = [];
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const u = state.currentUser || { id: "GUEST", displayName: "ゲスト", username: "guest" };
 
     state.messages[key].push({
       id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-      sender: state.currentUser ? state.currentUser.name : "自分",
-      text: text || "",
+      senderId: u.id,
+      senderDisplayName: u.displayName,
+      senderUsername: u.username,
       time,
       isMe: true,
       reactions: {},
       replyTo: replyingTo,
-      media: media || null
+      media: media || null,
+      text: text || ""
     });
 
     cancelReply();
@@ -2046,23 +2248,55 @@
     input.value = "";
   }
 
-  function renderProfileFooter() {
-    const user = state.currentUser || { name: "ユーザー", id: "1000", bio: "", isGuest: true };
-    const adminFlag = isUserAdmin(user);
-    document.getElementById("my-name-display").textContent = user.name;
-    document.getElementById("my-tag-display").textContent = user.isGuest ? "ゲスト" : (adminFlag ? "管理者" : "一般");
+  function resolveUserProfile(senderId, senderUsername, fallbackDisplayName) {
+    if (state.currentUser && (state.currentUser.id === senderId || normalizeUsername(state.currentUser.username) === normalizeUsername(senderUsername))) {
+      return state.currentUser;
+    }
+    const acc = state.accounts.find(
+      (a) => a.id === senderId || normalizeUsername(a.username) === normalizeUsername(senderUsername)
+    );
+    if (acc) return acc;
+    return {
+      id: senderId || "unknown",
+      displayName: fallbackDisplayName || "ユーザー",
+      username: senderUsername || "unknown",
+      bio: "",
+      avatarData: "",
+      imageZoom: 100,
+      isAdmin: normalizeUsername(senderUsername) === ADMIN_USERNAME,
+      isGuest: senderId === "GUEST"
+    };
+  }
 
-    document.getElementById("account-info-box").innerHTML = `
-      <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(user.name)}</div>
-      <div style="font-size:0.74rem; color:var(--text-sub); margin-top:2px;">
-        ${user.isGuest ? "ゲストモード（端末保存なし）" : (adminFlag ? "役割: 管理者（端末保存済み）" : "役割: 一般（端末保存済み）")}
-      </div>
-      <div style="font-size:0.78rem; margin-top:6px;">
-        ${escapeHtml(user.bio || "ひとことメモ未設定")}
-      </div>
-    `;
+  function openProfileModal(senderId, senderUsername, fallbackDisplayName) {
+    const prof = resolveUserProfile(senderId, senderUsername, fallbackDisplayName);
+    const zoom = (prof.imageZoom || 100) / 100;
+    const initial = (prof.displayName || "U").slice(0, 1).toUpperCase();
+    document.getElementById("profile-modal-avatar").innerHTML = prof.avatarData
+      ? `<img src="${prof.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
+      : `<span>${escapeHtml(initial)}</span>`;
 
-    renderAvatarViews();
+    document.getElementById("pm-display-name").textContent = prof.displayName || "-";
+    document.getElementById("pm-username").textContent = prof.username || "-";
+    document.getElementById("pm-role").textContent = prof.isGuest ? "ゲスト" : (isUserAdmin(prof) ? "管理者" : "一般");
+    document.getElementById("pm-bio").textContent = prof.bio || "未設定";
+    document.getElementById("profile-modal").classList.add("active");
+  }
+
+  function closeProfileModal(e) {
+    if (e && e.target !== document.getElementById("profile-modal")) return;
+    document.getElementById("profile-modal").classList.remove("active");
+  }
+
+  function renderBottomAccountSummary() {
+    const summaryEl = document.getElementById("bottom-account-summary");
+    if (!state.currentUser) {
+      summaryEl.textContent = "未ログイン";
+      return;
+    }
+    const roleText = state.currentUser.isGuest ? "ゲスト" : (isUserAdmin() ? "管理者" : "一般");
+    summaryEl.textContent = `${state.currentUser.displayName} (@${state.currentUser.username}) / ${roleText}`;
+    renderAvatarPreview();
   }
 
   function renderAdminPanel() {
@@ -2070,24 +2304,24 @@
     const statusText = document.getElementById("mascot-status-text");
     if (statusText) {
       statusText.textContent = adminFlag
-        ? "あなたは管理者です。掲示板への投稿や管理者追加ができるよ。"
-        : "掲示板は管理者だけが書き込めるルールだよ。";
+        ? "あなたは管理者です。掲示板投稿や役割付与ができます。"
+        : "掲示板は管理者だけが書き込めるよ。";
     }
 
     const grantBox = document.getElementById("admin-grant-box");
     const sel = document.getElementById("admin-candidate-select");
     sel.innerHTML = "";
-    const candidates = state.accounts.filter((a) => !a.isAdmin && a.name !== PRIMARY_ADMIN_NAME);
+    const candidates = state.accounts.filter((a) => !a.isAdmin && normalizeUsername(a.username) !== ADMIN_USERNAME);
     if (candidates.length === 0) {
       const opt = document.createElement("option");
       opt.value = "";
-      opt.textContent = "追加できる一般メンバーがいません";
+      opt.textContent = "追加できるメンバーなし";
       sel.appendChild(opt);
     } else {
       candidates.forEach((c) => {
         const opt = document.createElement("option");
         opt.value = c.id;
-        opt.textContent = c.name;
+        opt.textContent = `${c.displayName} (@${c.username})`;
         sel.appendChild(opt);
       });
     }
@@ -2095,16 +2329,16 @@
 
     const list = document.getElementById("admin-member-list");
     list.innerHTML = "";
-    const admins = state.accounts.filter((a) => a.isAdmin || a.name === PRIMARY_ADMIN_NAME);
+    const admins = state.accounts.filter((a) => a.isAdmin || normalizeUsername(a.username) === ADMIN_USERNAME);
     admins.forEach((adm) => {
       const row = document.createElement("div");
       row.className = "friend-card";
+      const isPrimary = normalizeUsername(adm.username) === ADMIN_USERNAME;
+      const span = document.createElement("span");
+      span.textContent = `${adm.displayName} (@${adm.username})${isPrimary ? " [基本]" : ""}`;
+      row.appendChild(span);
 
-      const label = document.createElement("span");
-      label.textContent = `${adm.name}${adm.name === PRIMARY_ADMIN_NAME ? "（基本管理者）" : "（管理者）"}`;
-      row.appendChild(label);
-
-      if (adminFlag && adm.name !== PRIMARY_ADMIN_NAME) {
+      if (adminFlag && !isPrimary) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn btn-secondary btn-sm";
@@ -2112,7 +2346,6 @@
         btn.onclick = () => revokeAdminRole(adm.id);
         row.appendChild(btn);
       }
-
       list.appendChild(row);
     });
   }
@@ -2124,16 +2357,13 @@
       const div = document.createElement("div");
       const active = state.activeTarget.type === "board" && state.activeTarget.id === b.id;
       div.className = "channel-item" + (active ? " active" : "");
-
-      const nameSpan = document.createElement("span");
-      nameSpan.textContent = `[掲示板] ${b.name}`;
-      div.appendChild(nameSpan);
-
+      const span = document.createElement("span");
+      span.textContent = b.name;
       const badge = document.createElement("span");
       badge.className = "role-badge";
       badge.textContent = "管理者投稿";
+      div.appendChild(span);
       div.appendChild(badge);
-
       div.onclick = () => selectTarget("board", b.id);
       boardList.appendChild(div);
     });
@@ -2144,7 +2374,7 @@
       const div = document.createElement("div");
       const active = state.activeTarget.type === "group" && state.activeTarget.id === g.id;
       div.className = "channel-item" + (active ? " active" : "");
-      div.textContent = `[グループ] ${g.name}`;
+      div.textContent = g.name;
       div.onclick = () => selectTarget("group", g.id);
       groupList.appendChild(div);
     });
@@ -2154,10 +2384,9 @@
     const list = document.getElementById("friend-list");
     list.innerHTML = "";
     if (state.friends.length === 0) {
-      list.innerHTML = `<div style="font-size:0.8rem; color:var(--text-sub);">フレンドはまだいません。</div>`;
+      list.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub);">フレンドはまだいません。</div>`;
       return;
     }
-
     state.friends.forEach((f) => {
       const card = document.createElement("div");
       const isActiveDm = state.activeTarget.type === "dm" && state.activeTarget.id === f.id;
@@ -2173,8 +2402,7 @@
 
       const nameSpan = document.createElement("span");
       nameSpan.className = "friend-name-text";
-      const stateLabel = f.blocked ? " (ブロック中)" : (f.online ? " [DM]" : " [オフライン]");
-      nameSpan.textContent = f.name + stateLabel;
+      nameSpan.textContent = `${f.displayName} (@${f.username})${f.blocked ? " [ブロック]" : ""}`;
 
       selectBtn.appendChild(dot);
       selectBtn.appendChild(nameSpan);
@@ -2202,7 +2430,6 @@
 
       actions.appendChild(blockBtn);
       actions.appendChild(delBtn);
-
       card.appendChild(selectBtn);
       card.appendChild(actions);
       list.appendChild(card);
@@ -2227,7 +2454,7 @@
       boardNotice.classList.add("active");
       boardNotice.textContent = adminFlag
         ? "あなたは管理者です。掲示板に書き込めます。"
-        : "閲覧専用：掲示板は管理者（タカヒサおよび役割付与メンバー）のみ書き込み可能です。";
+        : "閲覧専用：掲示板は管理者（takahisa および役割付与メンバー）のみ書き込めます。";
       input.disabled = !adminFlag;
       sendBtn.disabled = !adminFlag;
       input.placeholder = adminFlag ? "掲示板に投稿する..." : "管理者のみ書き込めます";
@@ -2237,12 +2464,12 @@
     if (state.activeTarget.type === "dm") {
       const f = getActiveDmFriend();
       if (f) {
-        titleEl.textContent = `DM: ${f.name}` + (f.blocked ? "（ブロック中）" : "");
+        titleEl.textContent = `DM: ${f.displayName}` + (f.blocked ? "（ブロック中）" : "");
         banner.classList.toggle("active", !!f.blocked);
         unblockBtn.onclick = () => toggleBlockFriend(f.id);
         input.disabled = !!f.blocked;
         sendBtn.disabled = !!f.blocked;
-        input.placeholder = f.blocked ? "ブロック中のため送信できません" : `${f.name} にDMを送る...`;
+        input.placeholder = f.blocked ? "ブロック中のため送信できません" : `${f.displayName} にDMを送る...`;
         return;
       }
     }
@@ -2260,7 +2487,7 @@
     const query = (document.getElementById("message-search").value || "").trim().toLowerCase();
     const rawList = state.messages[getThreadKey()] || [];
     const list = query
-      ? rawList.filter((m) => (m.text || "").toLowerCase().includes(query) || (m.sender || "").toLowerCase().includes(query))
+      ? rawList.filter((m) => (m.text || "").toLowerCase().includes(query) || (m.senderDisplayName || "").toLowerCase().includes(query))
       : rawList;
 
     if (list.length === 0) {
@@ -2271,19 +2498,36 @@
     const writable = canWriteCurrentThread();
 
     list.forEach((m) => {
+      const prof = resolveUserProfile(m.senderId, m.senderUsername, m.senderDisplayName);
+      const zoom = (prof.imageZoom || 100) / 100;
+      const initial = (prof.displayName || "U").slice(0, 1).toUpperCase();
+
       const row = document.createElement("div");
       row.className = "msg-row " + (m.isMe ? "me" : "other");
 
+      const avatarBtn = document.createElement("button");
+      avatarBtn.type = "button";
+      avatarBtn.className = "chat-avatar-btn";
+      avatarBtn.title = `${prof.displayName} のプロフィールを見る`;
+      avatarBtn.innerHTML = prof.avatarData
+        ? `<img src="${prof.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
+        : `<span>${escapeHtml(initial)}</span>`;
+      avatarBtn.onclick = () => openProfileModal(m.senderId, m.senderUsername, m.senderDisplayName);
+      row.appendChild(avatarBtn);
+
+      const bodyCol = document.createElement("div");
+      bodyCol.className = "msg-body-col";
+
       const sender = document.createElement("div");
       sender.className = "msg-sender";
-      sender.textContent = m.sender;
-      row.appendChild(sender);
+      sender.textContent = `${prof.displayName} (@${prof.username})`;
+      bodyCol.appendChild(sender);
 
       if (m.replyTo) {
         const quote = document.createElement("div");
         quote.className = "msg-quote";
-        quote.textContent = `返信先: ${m.replyTo.sender} - ${m.replyTo.text}`;
-        row.appendChild(quote);
+        quote.textContent = `返信先: ${m.replyTo.senderDisplayName} - ${m.replyTo.text}`;
+        bodyCol.appendChild(quote);
       }
 
       const bubble = document.createElement("div");
@@ -2314,7 +2558,7 @@
           bubble.appendChild(aud);
         }
       }
-      row.appendChild(bubble);
+      bodyCol.appendChild(bubble);
 
       const reactions = m.reactions || {};
       const activeLabels = REACTION_LABELS.filter((lbl) => reactions[lbl]);
@@ -2329,7 +2573,7 @@
           chip.onclick = () => toggleReaction(m.id, lbl);
           rRow.appendChild(chip);
         });
-        row.appendChild(rRow);
+        bodyCol.appendChild(rRow);
       }
 
       const meta = document.createElement("div");
@@ -2365,7 +2609,8 @@
         meta.appendChild(eb);
       });
 
-      row.appendChild(meta);
+      bodyCol.appendChild(meta);
+      row.appendChild(bodyCol);
       area.appendChild(row);
     });
 
@@ -2373,7 +2618,7 @@
   }
 
   function renderAll() {
-    renderProfileFooter();
+    renderBottomAccountSummary();
     renderBoardsAndGroups();
     renderFriends();
     renderAdminPanel();
