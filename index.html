@@ -277,7 +277,6 @@
     display: flex;
   }
 
-  /* サイドバー1：項目を選ぶサイドバー（一番下にアカウント設定） */
   .sidebar-nav {
     width: 168px;
     background: var(--bg-menu-side);
@@ -339,7 +338,6 @@
     word-break: break-all;
   }
 
-  /* サイドバー2：内容を変えたり設定したりするサイドバー */
   .sidebar-content {
     width: 300px;
     background: var(--bg-content-side);
@@ -556,7 +554,6 @@
     display: block;
   }
 
-  /* メインチャット */
   .chat-main {
     flex: 1;
     display: flex;
@@ -824,6 +821,12 @@
     border-bottom-left-radius: 4px;
   }
 
+  .msg-edited-tag {
+    font-size: 0.68rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
   .msg-media-img {
     max-width: 240px;
     max-height: 220px;
@@ -873,6 +876,10 @@
   .msg-tool-btn:hover {
     background: var(--bg-input);
     color: var(--text-main);
+  }
+
+  .msg-tool-btn.danger:hover {
+    color: #ef4444;
   }
 
   .reaction-row {
@@ -935,7 +942,6 @@
     outline: none;
   }
 
-  /* プロフィール表示モーダル */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -957,7 +963,7 @@
     border-radius: 14px;
     padding: 18px;
     width: 100%;
-    max-width: 340px;
+    max-width: 360px;
     box-shadow: var(--shadow);
   }
 
@@ -1054,6 +1060,21 @@
   </div>
 </div>
 
+<!-- メッセージ編集モーダル -->
+<div class="modal-backdrop" id="edit-msg-modal" onclick="closeEditMessageModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.94rem;">メッセージを編集</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditMessageModal()">閉じる</button>
+    </div>
+    <div class="form-group">
+      <label>新しいメッセージ内容</label>
+      <input type="text" id="edit-msg-input" placeholder="内容を入力">
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" onclick="saveEditedMessage()">保存する</button>
+  </div>
+</div>
+
 <!-- ログイン・登録画面 -->
 <div id="login-screen">
   <div class="login-card">
@@ -1067,7 +1088,7 @@
       <div class="mascot-avatar" data-mascot-slot></div>
       <div class="mascot-speech">
         <div class="mascot-name">ぴょこ丸</div>
-        <div>表示名とユーザー名を決めて始めてね。管理者はユーザー名 takahisa だよ。</div>
+        <div>ユーザー名は英字と -_. だけ、パスワードは英字5文字以上＋数字にしてね。</div>
       </div>
     </div>
 
@@ -1083,12 +1104,12 @@
         <input type="text" id="reg-display-name" placeholder="例: ゆうた / タカヒサ">
       </div>
       <div class="form-group">
-        <label>ユーザー名（重複不可・管理者は takahisa）</label>
-        <input type="text" id="reg-username" placeholder="例: yuuta123 / takahisa">
+        <label>ユーザー名（半角英字と -_. のみ・管理者は takahisa）</label>
+        <input type="text" id="reg-username" placeholder="例: yuuta_01 / takahisa">
       </div>
       <div class="form-group">
-        <label>パスワード（4文字以上・管理者は takahisa0525）</label>
-        <input type="password" id="reg-password" placeholder="パスワードを入力">
+        <label>パスワード（半角英字5文字以上＋数字必須）</label>
+        <input type="password" id="reg-password" placeholder="例: abcde1">
       </div>
       <div class="form-group">
         <label>ひとことメモ（任意）</label>
@@ -1123,7 +1144,6 @@
 </div>
 
 <div id="app">
-  <!-- サイドバー1：項目を選ぶ（一番下にアカウント設定） -->
   <nav class="sidebar-nav" aria-label="項目サイドバー">
     <div class="nav-top-brand">
       <div class="logo-badge" data-logo-slot></div>
@@ -1143,7 +1163,6 @@
     </div>
   </nav>
 
-  <!-- サイドバー2：選んだ項目の内容や設定を変える -->
   <aside class="sidebar-content" id="sidebar-content">
     <div class="sidebar-content-inner">
       <div class="mascot-card">
@@ -1154,7 +1173,6 @@
         </div>
       </div>
 
-      <!-- 1. 掲示板・グループ -->
       <div id="panel-groups">
         <div class="panel-header">
           <h2>掲示板・グループ</h2>
@@ -1173,7 +1191,6 @@
         <div id="group-list"></div>
       </div>
 
-      <!-- 2. DM・フレンド -->
       <div id="panel-friends" style="display:none;">
         <div class="panel-header">
           <h2>DM・フレンド</h2>
@@ -1190,7 +1207,6 @@
         <div id="friend-list"></div>
       </div>
 
-      <!-- 3. 管理者・役割 -->
       <div id="panel-admin" style="display:none;">
         <div class="panel-header">
           <h2>管理者・役割</h2>
@@ -1213,7 +1229,6 @@
         <div id="admin-member-list"></div>
       </div>
 
-      <!-- 4. 模様・色・文字 -->
       <div id="panel-style" style="display:none;">
         <div class="panel-header">
           <h2>模様・色・文字</h2>
@@ -1239,7 +1254,6 @@
         </div>
       </div>
 
-      <!-- 5. アバター設定 -->
       <div id="panel-avatar" style="display:none;">
         <div class="panel-header">
           <h2>アバター設定</h2>
@@ -1260,7 +1274,6 @@
         </div>
       </div>
 
-      <!-- 6. アカウント設定（名前変更・パスワード変更・削除） -->
       <div id="panel-account" style="display:none;">
         <div class="panel-header">
           <h2>アカウント設定</h2>
@@ -1274,7 +1287,7 @@
             <input type="text" id="edit-display-name">
           </div>
           <div class="form-group">
-            <label>ユーザー名</label>
+            <label>ユーザー名（半角英字と -_. のみ）</label>
             <input type="text" id="edit-username">
           </div>
           <div class="form-group">
@@ -1287,8 +1300,8 @@
         <div class="section-box">
           <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">パスワード変更</div>
           <div class="form-group">
-            <label>新しいパスワード（4文字以上）</label>
-            <input type="password" id="edit-new-password" placeholder="新しいパスワード">
+            <label>新しいパスワード（英字5文字以上＋数字必須）</label>
+            <input type="password" id="edit-new-password" placeholder="例: abcde1">
           </div>
           <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="changeAccountPassword()">パスワードを変更</button>
         </div>
@@ -1301,7 +1314,6 @@
     </div>
   </aside>
 
-  <!-- メインチャットエリア -->
   <main class="chat-main">
     <header class="chat-header">
       <div class="header-left">
@@ -1365,7 +1377,7 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "tchat_two_sidebars_v7";
+  const STORAGE_KEY = "tchat_edit_delete_rules_v8";
   const ADMIN_USERNAME = "takahisa";
   const ADMIN_PASSWORD_DEFAULT = "takahisa0525";
   const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="gT" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="48%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="256" height="256" rx="48" fill="url(#gBg)"/><polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68" fill="#ffffff" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/><path d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z" fill="url(#gT)" stroke="#0f172a" stroke-width="6.5" stroke-linejoin="round"/></svg>`;
@@ -1405,6 +1417,7 @@
 
   let state = loadState();
   let replyingTo = null;
+  let editingMsgId = null;
   let toastTimer = null;
 
   let voiceStream = null;
@@ -1448,6 +1461,25 @@
 
   function normalizeUsername(u) {
     return String(u || "").trim().toLowerCase();
+  }
+
+  // ユーザー名：半角英字と -_. のみ
+  function isValidUsernameFormat(username) {
+    return /^[A-Za-z\-_.]+$/.test(String(username || "").trim());
+  }
+
+  // パスワード：半角英字5文字以上＋数字1文字以上を含む
+  function validatePasswordPolicy(password) {
+    const pw = String(password || "");
+    const letters = pw.match(/[A-Za-z]/g) || [];
+    const hasDigit = /\d/.test(pw);
+    if (letters.length < 5) {
+      return "パスワードには英字を5文字以上含めてください";
+    }
+    if (!hasDigit) {
+      return "パスワードには数字を1文字以上含めてください";
+    }
+    return "";
   }
 
   function isUserAdmin(user = state.currentUser) {
@@ -1536,23 +1568,27 @@
       showToast("表示名を入力してください");
       return;
     }
-    if (!username) {
-      showToast("ユーザー名を入力してください");
-      return;
-    }
-    if (password.length < 4) {
-      showToast("パスワードは4文字以上で決めてください");
+    if (!isValidUsernameFormat(username)) {
+      showToast("ユーザー名は半角英字と -_. だけが使えます");
       return;
     }
 
     const isAdmin = normalizeUsername(username) === ADMIN_USERNAME;
-    if (isAdmin && password !== ADMIN_PASSWORD_DEFAULT) {
-      showToast("管理者 takahisa のパスワードが異なります");
-      return;
-    }
-    if (!isAdmin && state.accounts.some((acc) => normalizeUsername(acc.username) === normalizeUsername(username))) {
-      showToast("そのユーザー名はすでに使われています");
-      return;
+    if (isAdmin) {
+      if (password !== ADMIN_PASSWORD_DEFAULT) {
+        showToast("管理者 takahisa のパスワードが異なります");
+        return;
+      }
+    } else {
+      const pwErr = validatePasswordPolicy(password);
+      if (pwErr) {
+        showToast(pwErr);
+        return;
+      }
+      if (state.accounts.some((acc) => normalizeUsername(acc.username) === normalizeUsername(username))) {
+        showToast("そのユーザー名はすでに使われています");
+        return;
+      }
     }
 
     let account;
@@ -1700,6 +1736,10 @@
       showToast("表示名とユーザー名を入力してください");
       return;
     }
+    if (!isValidUsernameFormat(userVal)) {
+      showToast("ユーザー名は半角英字と -_. だけが使えます");
+      return;
+    }
     if (normalizeUsername(state.currentUser.username) === ADMIN_USERNAME && normalizeUsername(userVal) !== ADMIN_USERNAME) {
       showToast("管理者のユーザー名 takahisa は変更できません");
       return;
@@ -1727,8 +1767,9 @@
       return;
     }
     const newPw = document.getElementById("edit-new-password").value;
-    if (newPw.length < 4) {
-      showToast("新しいパスワードは4文字以上にしてください");
+    const pwErr = validatePasswordPolicy(newPw);
+    if (pwErr) {
+      showToast(pwErr);
       return;
     }
     state.currentUser.password = newPw;
@@ -2119,8 +2160,8 @@
     const list = state.messages[getThreadKey()] || [];
     const target = list.find((m) => m.id === msgId);
     if (!target) return;
-    replyingTo = { senderDisplayName: target.senderDisplayName, text: target.text };
-    document.getElementById("reply-preview-text").textContent = `返信先: ${target.senderDisplayName} - ${target.text}`;
+    replyingTo = { senderDisplayName: target.senderDisplayName, text: target.text || target.media?.name || "" };
+    document.getElementById("reply-preview-text").textContent = `返信先: ${target.senderDisplayName} - ${replyingTo.text}`;
     document.getElementById("reply-bar").classList.add("active");
     document.getElementById("message-input").focus();
   }
@@ -2128,6 +2169,70 @@
   function cancelReply() {
     replyingTo = null;
     document.getElementById("reply-bar").classList.remove("active");
+  }
+
+  function isOwnMessage(msg) {
+    if (!state.currentUser) return false;
+    if (msg.senderId && msg.senderId === state.currentUser.id) return true;
+    if (msg.senderUsername && normalizeUsername(msg.senderUsername) === normalizeUsername(state.currentUser.username)) return true;
+    return Boolean(msg.isMe);
+  }
+
+  function openEditMessageModal(msgId) {
+    const list = state.messages[getThreadKey()] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg || !isOwnMessage(msg)) {
+      showToast("自分が送ったメッセージだけ編集できます");
+      return;
+    }
+    editingMsgId = msgId;
+    document.getElementById("edit-msg-input").value = msg.text || "";
+    document.getElementById("edit-msg-modal").classList.add("active");
+    document.getElementById("edit-msg-input").focus();
+  }
+
+  function closeEditMessageModal(e) {
+    if (e && e.target !== document.getElementById("edit-msg-modal")) return;
+    editingMsgId = null;
+    document.getElementById("edit-msg-modal").classList.remove("active");
+  }
+
+  function saveEditedMessage() {
+    if (!editingMsgId) return;
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === editingMsgId);
+    if (!msg || !isOwnMessage(msg)) return;
+
+    const newText = document.getElementById("edit-msg-input").value.trim();
+    if (!newText && !msg.media) {
+      showToast("メッセージ内容を入力してください");
+      return;
+    }
+
+    msg.text = newText;
+    msg.edited = true;
+    editingMsgId = null;
+    document.getElementById("edit-msg-modal").classList.remove("active");
+    saveState();
+    renderMessages();
+    showToast("メッセージを編集しました");
+  }
+
+  function deleteOwnMessage(msgId) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg || !isOwnMessage(msg)) {
+      showToast("自分が送ったメッセージだけ削除できます");
+      return;
+    }
+    if (!confirm("このメッセージを削除しますか？")) return;
+
+    state.messages[key] = list.filter((m) => m.id !== msgId);
+    saveState();
+    renderMessages();
+    showToast("メッセージを削除しました");
   }
 
   function toggleReaction(msgId, label) {
@@ -2224,6 +2329,7 @@
       senderUsername: u.username,
       time,
       isMe: true,
+      edited: false,
       reactions: {},
       replyTo: replyingTo,
       media: media || null,
@@ -2501,9 +2607,10 @@
       const prof = resolveUserProfile(m.senderId, m.senderUsername, m.senderDisplayName);
       const zoom = (prof.imageZoom || 100) / 100;
       const initial = (prof.displayName || "U").slice(0, 1).toUpperCase();
+      const ownMsg = isOwnMessage(m);
 
       const row = document.createElement("div");
-      row.className = "msg-row " + (m.isMe ? "me" : "other");
+      row.className = "msg-row " + (ownMsg ? "me" : "other");
 
       const avatarBtn = document.createElement("button");
       avatarBtn.type = "button";
@@ -2558,6 +2665,12 @@
           bubble.appendChild(aud);
         }
       }
+      if (m.edited) {
+        const ed = document.createElement("div");
+        ed.className = "msg-edited-tag";
+        ed.textContent = "（編集済み）";
+        bubble.appendChild(ed);
+      }
       bodyCol.appendChild(bubble);
 
       const reactions = m.reactions || {};
@@ -2591,6 +2704,22 @@
         repBtn.textContent = "返信";
         repBtn.onclick = () => startReply(m.id);
         meta.appendChild(repBtn);
+      }
+
+      if (ownMsg) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "msg-tool-btn";
+        editBtn.textContent = "編集";
+        editBtn.onclick = () => openEditMessageModal(m.id);
+        meta.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "msg-tool-btn danger";
+        delBtn.textContent = "削除";
+        delBtn.onclick = () => deleteOwnMessage(m.id);
+        meta.appendChild(delBtn);
       }
 
       const pinBtn = document.createElement("button");
