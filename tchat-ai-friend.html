@@ -1,0 +1,5743 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="T-chat">
+<meta name="theme-color" content="#1a73e8">
+<link id="dynamic-favicon" rel="icon" type="image/png" href="">
+<link id="dynamic-apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
+<link id="dynamic-manifest" rel="manifest" href="">
+<title>T-chat</title>
+<style>
+  :root,
+  .chat-main[data-theme="light"] {
+    --bg-main: #f4f6fa;
+    --bg-menu-side: #e9eef6;
+    --bg-content-side: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f0f3f8;
+    --text-main: #1f2329;
+    --text-sub: #646a73;
+    --border-color: #dee3ec;
+    --accent: #1a73e8;
+    --accent-soft: rgba(26, 115, 232, 0.12);
+    --msg-me-bg: #1a73e8;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #ffffff;
+    --msg-other-text: #1f2329;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --bg-main: #0b1224;
+    --bg-menu-side: #080d1a;
+    --bg-content-side: #131c31;
+    --bg-card: #1a253c;
+    --bg-input: #1e2a44;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --border-color: #263450;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --msg-me-bg: #3b82f6;
+    --msg-me-text: #ffffff;
+    --msg-other-bg: #1e293b;
+    --msg-other-text: #f1f5f9;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  label,
+  select,
+  a,
+  .channel-item,
+  .pattern-btn,
+  .chat-avatar-btn {
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a73e8;
+  }
+
+  .logo-badge.lg {
+    width: 64px;
+    height: 64px;
+    border-radius: 15px;
+    margin: 0 auto 8px;
+  }
+
+  .logo-badge svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .mascot-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  .mascot-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .mascot-speech {
+    font-size: 0.76rem;
+    line-height: 1.4;
+    color: var(--text-main);
+  }
+
+  .mascot-name {
+    font-weight: 700;
+    font-size: 0.74rem;
+    color: var(--accent);
+  }
+
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-main);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .login-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: var(--shadow);
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .login-card h1 {
+    font-size: 1.15rem;
+    margin-bottom: 4px;
+  }
+
+  .login-card p.sub {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .auth-tab {
+    min-height: 38px;
+    padding: 6px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .auth-tab.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .form-group {
+    margin-bottom: 10px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-sub);
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.88rem;
+  }
+
+  .guest-note {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  .btn-sm {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+    width: 100%;
+  }
+
+  .btn-secondary {
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+
+  .btn-danger {
+    background: #ef4444;
+    color: #ffffff;
+  }
+
+  #app {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #app.active {
+    display: flex;
+  }
+
+  .sidebar-nav {
+    width: 168px;
+    background: var(--bg-menu-side);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 6px;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .nav-top-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 10px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 4px;
+  }
+
+  .nav-top-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+
+  .nav-item-btn {
+    width: 100%;
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .nav-item-btn.active,
+  .nav-item-btn:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .nav-bottom-account {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-mini-user {
+    padding: 4px 6px;
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    line-height: 1.3;
+    word-break: break-all;
+  }
+
+  .sidebar-content {
+    width: 300px;
+    background: var(--bg-content-side);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: width 0.25s ease, opacity 0.2s ease;
+  }
+
+  .sidebar-content.collapsed {
+    width: 0;
+    border-right-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-content-inner {
+    width: 300px;
+    height: 100%;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 10px;
+  }
+
+  .panel-header h2 {
+    font-size: 0.94rem;
+    font-weight: 700;
+  }
+
+  .section-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin: 10px 0 6px;
+  }
+
+  .inline-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .inline-row input,
+  .inline-row select {
+    flex: 1;
+    min-height: 34px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.78rem;
+  }
+
+  .channel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+    background: var(--bg-input);
+  }
+
+  .channel-item.active {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .role-badge {
+    font-size: 0.66rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .friend-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+  }
+
+  .friend-card.active-dm {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .friend-select-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .friend-name-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .friend-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+
+  .status-dot.offline {
+    background: #94a3b8;
+  }
+
+  .status-dot.blocked {
+    background: #ef4444;
+  }
+
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .size-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .pattern-btn {
+    min-height: 34px;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 0.74rem;
+    text-align: center;
+  }
+
+  .pattern-btn.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .fixed-avatar-box {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border-color);
+    margin: 8px auto;
+  }
+
+  .fixed-avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    display: block;
+  }
+
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .chat-header {
+    min-height: 54px;
+    background: var(--bg-content-side);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .chat-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.74rem;
+    width: 120px;
+  }
+
+  .voice-panel {
+    display: none;
+    position: fixed;
+    left: 8px;
+    bottom: 8px;
+    width: 300px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    flex-direction: column;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    z-index: 1200;
+    font-size: 0.8rem;
+  }
+
+  .voice-panel.active {
+    display: flex;
+  }
+
+  .vp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  .vp-head strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .vp-head-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .vp-body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-top: 1px solid #334155;
+  }
+
+  .voice-panel.mini {
+    width: auto;
+    border-radius: 999px;
+  }
+
+  .voice-panel.mini .vp-body {
+    display: none;
+  }
+
+  .voice-panel.mini .vp-head strong {
+    max-width: 120px;
+  }
+
+  .vp-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .vp-row label {
+    font-size: 0.74rem;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+
+  .vp-row input[type="range"] {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .vp-note {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+
+  .vp-video {
+    display: none;
+    width: 100%;
+    max-height: 180px;
+    border-radius: 10px;
+    background: #000000;
+    object-fit: cover;
+  }
+
+  @media (max-width: 700px) {
+    .voice-panel {
+      left: 8px;
+      bottom: 8px;
+    }
+  }
+
+  .voice-meter {
+    width: 110px;
+    height: 10px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #334155;
+  }
+
+  .voice-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: #10b981;
+    transition: width 0.08s linear;
+  }
+
+  .board-notice {
+    display: none;
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border-color);
+    padding: 7px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .board-notice.active {
+    display: block;
+  }
+
+  .pinned-bar {
+    background: var(--accent-soft);
+    border-bottom: 1px solid var(--border-color);
+    padding: 7px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+
+  .pinned-bar.active {
+    display: flex;
+  }
+
+  .pinned-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .block-banner {
+    background: rgba(239, 68, 68, 0.12);
+    border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 8px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.78rem;
+  }
+
+  .block-banner.active {
+    display: flex;
+  }
+
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background-color: var(--bg-main);
+  }
+
+  .messages-area.font-sm .msg-bubble { font-size: 0.84rem; }
+  .messages-area.font-md .msg-bubble { font-size: 0.94rem; }
+  .messages-area.font-lg .msg-bubble { font-size: 1.06rem; }
+
+  .bg-plain { background-image: none; }
+  .bg-dots {
+    background-image: radial-gradient(rgba(130, 150, 180, 0.25) 2px, transparent 2px);
+    background-size: 22px 22px;
+  }
+  .bg-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 14px,
+      rgba(130, 150, 180, 0.14) 14px,
+      rgba(130, 150, 180, 0.14) 28px
+    );
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(130, 150, 180, 0.15) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(130, 150, 180, 0.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 82%;
+  }
+
+  .msg-row.me {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .msg-row.other {
+    align-self: flex-start;
+    flex-direction: row;
+  }
+
+  .chat-avatar-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.86rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 14px;
+  }
+
+  .chat-avatar-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    display: block;
+  }
+
+  .msg-body-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .msg-row.me .msg-body-col {
+    align-items: flex-end;
+  }
+
+  .msg-row.other .msg-body-col {
+    align-items: flex-start;
+  }
+
+  .msg-sender {
+    font-size: 0.72rem;
+    color: var(--text-sub);
+    margin-bottom: 3px;
+    padding: 0 4px;
+  }
+
+  .msg-quote {
+    font-size: 0.74rem;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(100, 116, 139, 0.16);
+    border-left: 3px solid var(--accent);
+    margin-bottom: 4px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    line-height: 1.45;
+    box-shadow: var(--shadow);
+    word-break: break-word;
+  }
+
+  .msg-row.me .msg-bubble {
+    background: var(--msg-me-bg);
+    color: var(--msg-me-text);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-row.other .msg-bubble {
+    background: var(--msg-other-bg);
+    color: var(--msg-other-text);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+  }
+
+  .msg-edited-tag {
+    font-size: 0.68rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+
+  .msg-media-img {
+    max-width: 240px;
+    max-height: 220px;
+    border-radius: 10px;
+    display: block;
+    margin-top: 6px;
+  }
+
+  .msg-media-video {
+    max-width: 260px;
+    max-height: 220px;
+    border-radius: 10px;
+    display: block;
+    margin-top: 6px;
+  }
+
+  .msg-media-audio {
+    width: 230px;
+    margin-top: 6px;
+    display: block;
+  }
+
+  .msg-meta-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    padding: 0 4px;
+    flex-wrap: wrap;
+  }
+
+  .msg-time {
+    font-size: 0.68rem;
+    color: var(--text-sub);
+  }
+
+  .msg-tool-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-sub);
+    font-size: 0.68rem;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .msg-tool-btn:hover {
+    background: var(--bg-input);
+    color: var(--text-main);
+  }
+
+  .msg-tool-btn.danger:hover {
+    color: #ef4444;
+  }
+
+  .reaction-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+
+  .reaction-chip {
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+  }
+
+  .reaction-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  .reply-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--bg-input);
+    border-top: 1px solid var(--border-color);
+    font-size: 0.78rem;
+  }
+
+  .reply-bar.active {
+    display: flex;
+  }
+
+  .input-area {
+    background: var(--bg-content-side);
+    border-top: 1px solid var(--border-color);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .input-area input[type="text"] {
+    flex: 1;
+    min-width: 140px;
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1500;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: var(--shadow);
+  }
+
+  .profile-row {
+    font-size: 0.82rem;
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 2000;
+    max-width: 90vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #toast.show {
+    opacity: 1;
+  }
+
+  /* アバターのフレーム */
+  .frame-gold { box-shadow: 0 0 0 3px #f5c542, 0 0 10px 2px rgba(245, 197, 66, 0.7); }
+  .frame-neon { box-shadow: 0 0 0 2px #22d3ee, 0 0 12px 3px rgba(34, 211, 238, 0.85); }
+  .frame-sakura { box-shadow: 0 0 0 3px #f9a8d4, 0 0 0 5px #ffffff, 0 0 10px 4px rgba(249, 168, 212, 0.7); }
+  .frame-rainbow { animation: frameRainbow 3s linear infinite; }
+  @keyframes frameRainbow {
+    0% { box-shadow: 0 0 0 3px #ef4444, 0 0 10px 2px #ef4444; }
+    20% { box-shadow: 0 0 0 3px #f59e0b, 0 0 10px 2px #f59e0b; }
+    40% { box-shadow: 0 0 0 3px #10b981, 0 0 10px 2px #10b981; }
+    60% { box-shadow: 0 0 0 3px #3b82f6, 0 0 10px 2px #3b82f6; }
+    80% { box-shadow: 0 0 0 3px #a855f7, 0 0 10px 2px #a855f7; }
+    100% { box-shadow: 0 0 0 3px #ef4444, 0 0 10px 2px #ef4444; }
+  }
+
+  /* 動く背景 */
+  .bg-anim-aurora {
+    background-image: linear-gradient(120deg, rgba(16, 185, 129, 0.35), rgba(59, 130, 246, 0.35), rgba(168, 85, 247, 0.35), rgba(16, 185, 129, 0.35));
+    background-size: 300% 300%;
+    animation: bgFlow 12s ease infinite;
+  }
+  .bg-anim-sunset {
+    background-image: linear-gradient(120deg, rgba(251, 146, 60, 0.35), rgba(236, 72, 153, 0.35), rgba(139, 92, 246, 0.35), rgba(251, 146, 60, 0.35));
+    background-size: 300% 300%;
+    animation: bgFlow 14s ease infinite;
+  }
+  .bg-anim-stars {
+    background-image: radial-gradient(rgba(250, 204, 21, 0.55) 2px, transparent 2px), radial-gradient(rgba(125, 211, 252, 0.5) 1.5px, transparent 1.5px);
+    background-size: 46px 46px, 70px 70px;
+    animation: bgStars 8s linear infinite;
+  }
+  @keyframes bgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes bgStars {
+    from { background-position: 0 0, 0 0; }
+    to { background-position: 46px 92px, -70px 140px; }
+  }
+
+  /* 強調・ファイル */
+  .hl-y, .hl-r {
+    color: #1f2329;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .hl-y { background: rgba(250, 204, 21, 0.75); }
+  .hl-r { background: rgba(248, 113, 113, 0.65); }
+  .msg-flash { animation: flashRow 1.6s ease; }
+  @keyframes flashRow {
+    0%, 60% { outline: 3px solid var(--accent); outline-offset: 4px; }
+    100% { outline: 3px solid transparent; outline-offset: 4px; }
+  }
+  .file-link {
+    display: inline-block;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    word-break: break-all;
+    margin-top: 4px;
+  }
+
+  /* 管理者限定：クラーケンのフレームと背景 */
+  .chat-avatar-btn.frame-squid,
+  .fixed-avatar-box.frame-squid {
+    overflow: visible;
+    position: relative;
+    isolation: isolate;
+    box-shadow: 0 0 0 2px #7f1d1d, 0 0 12px 3px rgba(220, 38, 38, 0.8);
+  }
+  .frame-squid img { border-radius: inherit; }
+  .frame-squid::before {
+    content: "";
+    position: absolute;
+    inset: -13px;
+    z-index: -1;
+    background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 72 C18 82 22 94 10 92 C4 91 4 84 10 84' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M42 74 C40 88 52 90 46 98' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M58 74 C60 88 48 90 54 98' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M70 72 C82 82 78 94 90 92 C96 91 96 84 90 84' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M26 50 C14 46 10 56 4 50' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M26 38 C14 30 8 38 4 28' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M74 50 C86 46 90 56 96 50' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M74 38 C86 30 92 38 96 28' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M34 26 C28 14 16 16 12 6' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M66 26 C72 14 84 16 88 6' stroke='%231a0505' stroke-width='9' /%3E%3Cpath d='M30 72 C18 82 22 94 10 92 C4 91 4 84 10 84' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M42 74 C40 88 52 90 46 98' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M58 74 C60 88 48 90 54 98' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M70 72 C82 82 78 94 90 92 C96 91 96 84 90 84' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M26 50 C14 46 10 56 4 50' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M26 38 C14 30 8 38 4 28' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M74 50 C86 46 90 56 96 50' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M74 38 C86 30 92 38 96 28' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M34 26 C28 14 16 16 12 6' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M66 26 C72 14 84 16 88 6' stroke='%23b91c1c' stroke-width='5.5' /%3E%3Cpath d='M30 72 C18 82 22 94 10 92 C4 91 4 84 10 84' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M42 74 C40 88 52 90 46 98' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M58 74 C60 88 48 90 54 98' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M70 72 C82 82 78 94 90 92 C96 91 96 84 90 84' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M26 50 C14 46 10 56 4 50' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M26 38 C14 30 8 38 4 28' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M74 50 C86 46 90 56 96 50' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M74 38 C86 30 92 38 96 28' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M34 26 C28 14 16 16 12 6' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3Cpath d='M66 26 C72 14 84 16 88 6' stroke='%23fecaca' stroke-width='1.6' stroke-dasharray='0.1 5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    pointer-events: none;
+    animation: squidSway 3s ease-in-out infinite;
+  }
+  @keyframes squidSway {
+    0%, 100% { transform: rotate(-3deg) scale(1); }
+    50% { transform: rotate(3deg) scale(1.05); }
+  }
+  .bg-anim-kraken {
+    background-image:
+      radial-gradient(rgba(125, 211, 252, 0.45) 2px, transparent 2.5px),
+      radial-gradient(rgba(125, 211, 252, 0.3) 1.5px, transparent 2px),
+      linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 75, 0.85), rgba(127, 29, 29, 0.8), rgba(15, 23, 42, 0.88));
+    background-size: 60px 90px, 95px 130px, 300% 300%;
+    animation: bgKraken 10s linear infinite;
+  }
+  @keyframes bgKraken {
+    0% { background-position: 0 0, 0 0, 0% 50%; }
+    50% { background-position: 0 -90px, 0 -130px, 100% 50%; }
+    100% { background-position: 0 -180px, 0 -260px, 0% 50%; }
+  }
+  .bg-anim-kraken .msg-sender,
+  .bg-anim-kraken .msg-time,
+  .bg-anim-kraken .msg-tool-btn { color: #cbd5e1; }
+
+  /* 管理者のメッセージに絡みつくクラーケン */
+  .msg-bubble.squid-bubble {
+    position: relative;
+    box-shadow: 0 0 0 2px #7f1d1d, 0 0 12px rgba(220, 38, 38, 0.55);
+  }
+  .msg-bubble.squid-bubble::before,
+  .msg-bubble.squid-bubble::after {
+    content: "";
+    position: absolute;
+    width: 48px;
+    height: 37px;
+    background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 46'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M54 40 C42 40 38 28 28 30 C18 32 22 16 10 14 C3 13 3 6 9 5' stroke='%231a0505' stroke-width='8' /%3E%3Cpath d='M44 41 C38 44 34 38 30 42' stroke='%231a0505' stroke-width='8' /%3E%3Cpath d='M54 40 C42 40 38 28 28 30 C18 32 22 16 10 14 C3 13 3 6 9 5' stroke='%23b91c1c' stroke-width='4.8' /%3E%3Cpath d='M44 41 C38 44 34 38 30 42' stroke='%23b91c1c' stroke-width='4.8' /%3E%3Cpath d='M54 40 C42 40 38 28 28 30 C18 32 22 16 10 14 C3 13 3 6 9 5' stroke='%23fecaca' stroke-width='1.5' stroke-dasharray='0.1 4.5'/%3E%3Cpath d='M44 41 C38 44 34 38 30 42' stroke='%23fecaca' stroke-width='1.5' stroke-dasharray='0.1 4.5'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .msg-bubble.squid-bubble::before {
+    left: -14px;
+    bottom: -6px;
+    transform-origin: 90% 90%;
+    animation: squidWiggleA 3.2s ease-in-out infinite;
+  }
+  .msg-bubble.squid-bubble::after {
+    right: -14px;
+    top: -5px;
+    transform: rotate(180deg);
+    transform-origin: 10% 10%;
+    animation: squidWiggleB 3.6s ease-in-out infinite;
+  }
+  @keyframes squidWiggleA {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes squidWiggleB {
+    0%, 100% { transform: rotate(176deg); }
+    50% { transform: rotate(186deg); }
+  }
+
+  /* T-point */
+  .points-big { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  .shop-swatch {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .shop-swatch-bg {
+    display: inline-block;
+    width: 44px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body data-theme="light">
+
+<template id="t-logo-svg-template">
+  <svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-label="青い爆発バブルのTロゴ">
+    <defs>
+      <linearGradient id="tchatSkyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8"/>
+        <stop offset="55%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+      <linearGradient id="tchatLetterGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#22d3ee"/>
+        <stop offset="48%" stop-color="#2563eb"/>
+        <stop offset="100%" stop-color="#1e3a8a"/>
+      </linearGradient>
+    </defs>
+    <rect width="256" height="256" rx="48" fill="url(#tchatSkyBg)"/>
+    <polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68" fill="#ffffff" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z" fill="url(#tchatLetterGrad)" stroke="#0f172a" stroke-width="6.5" stroke-linejoin="round"/>
+  </svg>
+</template>
+
+<template id="pyoko-char-template">
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="キャラクター ぴょこ丸">
+    <circle cx="32" cy="34" r="16" fill="#60a5fa" stroke="#1e293b" stroke-width="3"/>
+    <circle cx="88" cy="34" r="16" fill="#60a5fa" stroke="#1e293b" stroke-width="3"/>
+    <circle cx="32" cy="34" r="8" fill="#bfdbfe"/>
+    <circle cx="88" cy="34" r="8" fill="#bfdbfe"/>
+    <ellipse cx="60" cy="66" rx="38" ry="34" fill="#eff6ff" stroke="#1e293b" stroke-width="3.5"/>
+    <circle cx="46" cy="62" r="5" fill="#0f172a"/>
+    <circle cx="74" cy="62" r="5" fill="#0f172a"/>
+    <circle cx="44.5" cy="60.5" r="1.8" fill="#ffffff"/>
+    <circle cx="72.5" cy="60.5" r="1.8" fill="#ffffff"/>
+    <ellipse cx="35" cy="72" rx="6" ry="3.8" fill="#f9a8d4"/>
+    <ellipse cx="85" cy="72" rx="6" ry="3.8" fill="#f9a8d4"/>
+    <path d="M52 74 Q60 81 68 74" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+</template>
+
+<div id="toast" role="status" aria-live="polite">通知</div>
+
+<!-- プロフィール表示モーダル -->
+<div class="modal-backdrop" id="profile-modal" onclick="closeProfileModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.94rem;">プロフィール</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeProfileModal()">閉じる</button>
+    </div>
+    <div id="profile-modal-avatar" class="fixed-avatar-box"></div>
+    <div class="profile-row"><strong>表示名：</strong><span id="pm-display-name"></span></div>
+    <div class="profile-row"><strong>ユーザー名：</strong><span id="pm-username"></span></div>
+    <div class="profile-row"><strong>役割：</strong><span id="pm-role"></span></div>
+    <div class="profile-row"><strong>ひとことメモ：</strong><span id="pm-bio"></span></div>
+  </div>
+</div>
+
+<!-- メッセージ編集モーダル -->
+<div class="modal-backdrop" id="edit-msg-modal" onclick="closeEditMessageModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:0.94rem;">メッセージを編集</strong>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeEditMessageModal()">閉じる</button>
+    </div>
+    <div class="form-group">
+      <label>新しいメッセージ内容</label>
+      <input type="text" id="edit-msg-input" placeholder="内容を入力">
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" onclick="saveEditedMessage()">保存する</button>
+  </div>
+</div>
+
+<!-- ログイン・登録画面 -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-badge lg" data-logo-slot></div>
+      <h1>T-chat</h1>
+      <p class="sub">表示名とユーザー名でつながるチャット</p>
+    </div>
+
+    <div class="mascot-card">
+      <div class="mascot-avatar" data-mascot-slot></div>
+      <div class="mascot-speech">
+        <div class="mascot-name">ぴょこ丸</div>
+        <div>ユーザー名は英字と -_. だけ、パスワードは英字5文字以上＋数字にしてね。</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-register" onclick="switchAuthMode('register')">新規登録</button>
+      <button type="button" class="auth-tab" id="tab-login" onclick="switchAuthMode('login')">ログイン</button>
+      <button type="button" class="auth-tab" id="tab-guest" onclick="switchAuthMode('guest')">ゲスト</button>
+    </div>
+
+    <div id="auth-form-register">
+      <div class="form-group">
+        <label>表示名（チャットに表示される名前）</label>
+        <input type="text" id="reg-display-name" placeholder="例: ゆうた / タカヒサ">
+      </div>
+      <div class="form-group">
+        <label>ユーザー名（半角英字と -_. のみ・管理者は takahisa）</label>
+        <input type="text" id="reg-username" placeholder="例: yuuta_01 / takahisa">
+      </div>
+      <div class="form-group">
+        <label>パスワード（半角英字5文字以上＋数字必須）</label>
+        <input type="password" id="reg-password" placeholder="例: abcde1">
+      </div>
+      <div class="form-group">
+        <label>ひとことメモ（任意）</label>
+        <input type="text" id="reg-bio" placeholder="例: よろしく">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="completeRegistration()">登録して始める</button>
+    </div>
+
+    <div id="auth-form-login" style="display:none;">
+      <div class="form-group">
+        <label>ユーザー名</label>
+        <input type="text" id="login-username" placeholder="例: takahisa">
+      </div>
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" id="login-password" placeholder="パスワードを入力">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="loginWithPassword()">ログインする</button>
+    </div>
+
+    <div id="auth-form-guest" style="display:none;">
+      <div class="guest-note">
+        ゲストはその場かぎりの参加です。保存はされません。
+      </div>
+      <div class="form-group">
+        <label>ゲスト表示名</label>
+        <input type="text" id="guest-display-name" placeholder="例: ゲスト">
+      </div>
+      <button type="button" class="btn btn-primary" onclick="enterAsGuest()">ゲストとして始める</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <nav class="sidebar-nav" aria-label="項目サイドバー">
+    <div class="nav-top-brand">
+      <div class="logo-badge" data-logo-slot></div>
+      <div class="nav-top-title">T-chat</div>
+    </div>
+
+    <button type="button" class="nav-item-btn active" id="nav-groups" onclick="selectNavSection('groups')">掲示板・グループ</button>
+    <button type="button" class="nav-item-btn" id="nav-friends" onclick="selectNavSection('friends')">DM・フレンド</button>
+    <button type="button" class="nav-item-btn" id="nav-requests" onclick="selectNavSection('requests')">フレンド申請</button>
+    <button type="button" class="nav-item-btn" id="nav-users" onclick="selectNavSection('users')">利用者一覧</button>
+    <button type="button" class="nav-item-btn" id="nav-marks" onclick="selectNavSection('marks')">強調一覧</button>
+    <button type="button" class="nav-item-btn" id="nav-points" onclick="selectNavSection('points')">T-point</button>
+    <button type="button" class="nav-item-btn" id="nav-admin" onclick="selectNavSection('admin')">管理者・役割</button>
+    <button type="button" class="nav-item-btn" id="nav-style" onclick="selectNavSection('style')">色・文字</button>
+    <button type="button" class="nav-item-btn" id="nav-pattern" onclick="selectNavSection('pattern')">背景の模様</button>
+    <button type="button" class="nav-item-btn" id="nav-avatar" onclick="selectNavSection('avatar')">アバター設定</button>
+
+    <div class="nav-bottom-account">
+      <div class="nav-mini-user" id="bottom-account-summary">未ログイン</div>
+      <button type="button" class="nav-item-btn" id="nav-account" onclick="selectNavSection('account')">アカウント設定</button>
+      <button type="button" class="nav-item-btn" id="nav-security" onclick="selectNavSection('security')">パスワード・削除</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="logoutAccount()">ログアウト</button>
+    </div>
+  </nav>
+
+  <aside class="sidebar-content" id="sidebar-content">
+    <div class="sidebar-content-inner">
+      <div class="mascot-card">
+        <div class="mascot-avatar" data-mascot-slot></div>
+        <div class="mascot-speech">
+          <div class="mascot-name">ぴょこ丸</div>
+          <div id="mascot-status-text">掲示板は管理者だけが書き込めるよ。</div>
+        </div>
+      </div>
+
+      <div id="panel-groups">
+        <div class="panel-header">
+          <h2>掲示板・グループ</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="cloud-status-text" style="font-size:0.7rem; color:var(--text-sub); margin-bottom:8px;"></div>
+        <div class="section-box">
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">新しいグループ作成</div>
+          <div class="inline-row">
+            <input type="text" id="new-group-name" placeholder="グループ名">
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="createNewGroup()">作成</button>
+          </div>
+        </div>
+        <div class="section-title">掲示板（管理者のみ書き込み可）</div>
+        <div id="board-list"></div>
+        <div class="section-title">グループ</div>
+        <div id="group-list"></div>
+
+        <div id="group-manage" style="display:none;">
+          <div class="section-title">選択中のグループ：<span id="gm-name"></span></div>
+          <div class="section-box">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">メンバー（<span id="gm-count">0</span>人）</div>
+            <div id="gm-member-list" style="margin-top:6px;"></div>
+            <div class="inline-row" id="gm-add-row">
+              <select id="gm-friend-select"></select>
+              <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="addMemberToGroup()">追加</button>
+            </div>
+            <div id="gm-add-note" style="font-size:0.7rem; color:var(--text-sub); margin-top:4px;"></div>
+          </div>
+          <div class="section-box">
+            <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">このグループのテーマ</div>
+            <div class="section-title">カラーモード</div>
+            <div class="size-preset-grid" id="gm-theme-mode"></div>
+            <div class="section-title">メッセージの色</div>
+            <div class="pattern-grid" id="gm-theme-accent"></div>
+            <div class="section-title">背景の模様</div>
+            <div class="pattern-grid" id="gm-theme-pattern"></div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" id="gm-delete-btn" onclick="deleteSelectedGroup()">このグループを削除</button>
+        </div>
+      </div>
+
+      <div id="panel-friends" style="display:none;">
+        <div class="panel-header">
+          <h2>DM・フレンド</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="cloud-status-text" style="font-size:0.7rem; color:var(--text-sub); margin-bottom:8px;"></div>
+        <div class="section-box">
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub);">フレンドを追加（申請を送ります）</div>
+          <div class="inline-row">
+            <input type="text" id="new-friend-name" placeholder="表示名またはユーザー名">
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="addFriend()">追加</button>
+          </div>
+        </div>
+        <div class="section-title">フレンド一覧（ブロック・削除）</div>
+        <div id="friend-list"></div>
+      </div>
+
+      <div id="panel-requests" style="display:none;">
+        <div class="panel-header">
+          <h2>フレンド申請</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="cloud-status-text" style="font-size:0.7rem; color:var(--text-sub); margin-bottom:8px;"></div>
+        <div class="section-title">届いたフレンド申請</div>
+        <div id="friend-request-list"></div>
+        <div class="section-title">送った申請</div>
+        <div id="sent-request-list"></div>
+      </div>
+
+      <div id="panel-users" style="display:none;">
+        <div class="panel-header">
+          <h2>利用者一覧（登録済み）</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="cloud-status-text" style="font-size:0.7rem; color:var(--text-sub); margin-bottom:8px;"></div>
+        <div id="user-directory-list"></div>
+      </div>
+
+      <div id="panel-marks" style="display:none;">
+        <div class="panel-header">
+          <h2>強調一覧（このチャット）</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div style="font-size:0.72rem; color:var(--text-sub); line-height:1.5; margin-bottom:8px;">
+          メッセージの文字を選んで「強調」か「注意」を押すと、ここに集まります。押すとその場所へ移動します。
+        </div>
+        <div id="marks-list"></div>
+      </div>
+
+      <div id="panel-points" style="display:none;">
+        <div class="panel-header">
+          <h2>T-point</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div id="points-body"></div>
+      </div>
+
+      <div id="panel-admin" style="display:none;">
+        <div class="panel-header">
+          <h2>管理者・役割</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700;">基本管理者：takahisa</div>
+          <div style="font-size:0.72rem; color:var(--text-sub); margin-top:4px; line-height:1.45;">
+            管理者の役割を持つ人は掲示板への投稿と、ほかのメンバーへの管理者役割付与ができます。
+          </div>
+        </div>
+        <div class="section-box" id="admin-grant-box">
+          <div style="font-size:0.74rem; font-weight:700;">管理者に追加</div>
+          <div class="inline-row">
+            <select id="admin-candidate-select"></select>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" onclick="grantAdminRole()">付与</button>
+          </div>
+        </div>
+        <div class="section-title">管理者一覧</div>
+        <div id="admin-member-list"></div>
+        <div class="section-title">利用者の管理（管理者のみ）</div>
+        <div id="admin-user-manage"></div>
+      </div>
+
+      <div id="panel-style" style="display:none;">
+        <div class="panel-header">
+          <h2>模様・色・文字</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="section-title">カラーモード</div>
+        <div class="pattern-grid">
+          <button type="button" class="pattern-btn active" id="theme-light" onclick="setTheme('light')">ライト</button>
+          <button type="button" class="pattern-btn" id="theme-dark" onclick="setTheme('dark')">ダーク</button>
+        </div>
+        <div class="section-title">文字サイズ</div>
+        <div class="size-preset-grid">
+          <button type="button" class="pattern-btn" id="font-sm" onclick="setFontSize('font-sm')">小</button>
+          <button type="button" class="pattern-btn active" id="font-md" onclick="setFontSize('font-md')">中</button>
+          <button type="button" class="pattern-btn" id="font-lg" onclick="setFontSize('font-lg')">大</button>
+        </div>
+      </div>
+
+      <div id="panel-pattern" style="display:none;">
+        <div class="panel-header">
+          <h2>背景の模様</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="section-title">背景の模様</div>
+        <div class="pattern-grid">
+          <button type="button" class="pattern-btn active" id="pat-bg-plain" onclick="setPattern('bg-plain')">無地</button>
+          <button type="button" class="pattern-btn" id="pat-bg-dots" onclick="setPattern('bg-dots')">水玉</button>
+          <button type="button" class="pattern-btn" id="pat-bg-stripes" onclick="setPattern('bg-stripes')">ストライプ</button>
+          <button type="button" class="pattern-btn" id="pat-bg-grid" onclick="setPattern('bg-grid')">方眼</button>
+        </div>
+      </div>
+
+      <div id="panel-avatar" style="display:none;">
+        <div class="panel-header">
+          <h2>アバター設定</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="section-box">
+          <div style="font-size:0.74rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">画像を選ぶ</div>
+          <input type="file" id="profile-image-file" accept="image/*" style="font-size:0.74rem; width:100%;" onchange="handleProfileImageSelect(event)">
+          <div class="section-title">中の画像サイズ（枠は固定）：<span id="image-zoom-label">100%</span></div>
+          <input type="range" id="image-zoom-range" min="50" max="180" step="5" value="100" style="width:100%;" oninput="setInnerImageZoom(this.value)">
+          <div class="size-preset-grid">
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(75)">小さめ</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(100)">標準</button>
+            <button type="button" class="pattern-btn" onclick="setInnerImageZoom(140)">拡大</button>
+          </div>
+          <div id="profile-preview-frame" class="fixed-avatar-box">T</div>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:4px;" onclick="clearProfileImage()">初期アイコンに戻す</button>
+        </div>
+      </div>
+
+      <div id="panel-account" style="display:none;">
+        <div class="panel-header">
+          <h2>アカウント設定</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">表示名・ユーザー名の変更</div>
+          <div class="form-group">
+            <label>表示名</label>
+            <input type="text" id="edit-display-name">
+          </div>
+          <div class="form-group">
+            <label>ユーザー名（半角英字と -_. のみ）</label>
+            <input type="text" id="edit-username">
+          </div>
+          <div class="form-group">
+            <label>ひとことメモ</label>
+            <input type="text" id="edit-bio">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveAccountNames()">名前を保存</button>
+        </div>
+
+      </div>
+
+      <div id="panel-security" style="display:none;">
+        <div class="panel-header">
+          <h2>パスワード・削除</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleContentSidebar(true)">隠す</button>
+        </div>
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; margin-bottom:6px;">パスワード変更</div>
+          <div class="form-group">
+            <label>新しいパスワード（英字5文字以上＋数字必須）</label>
+            <input type="password" id="edit-new-password" placeholder="例: abcde1">
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="changeAccountPassword()">パスワードを変更</button>
+        </div>
+
+        <div class="section-box">
+          <div style="font-size:0.76rem; font-weight:700; color:#ef4444; margin-bottom:6px;">アカウント削除</div>
+          <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="deleteCurrentAccount()">このアカウントを削除</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chat-main">
+    <header class="chat-header">
+      <div class="header-left">
+        <button type="button" class="btn btn-secondary btn-sm" id="toggle-content-btn" onclick="toggleContentSidebar()">設定サイドバー開閉</button>
+        <div class="chat-title" id="current-chat-title">掲示板</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleVoicePanel()">ボイス通話</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openGoogle()">Google</button>
+        <input type="search" class="search-input" id="message-search" placeholder="検索..." oninput="renderMessages()">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleThemeQuick()">色切替</button>
+      </div>
+    </header>
+
+    <div class="voice-panel" id="voice-panel">
+      <div class="vp-head">
+        <strong id="voice-status-label">ボイス通話：待機中</strong>
+        <div class="vp-head-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="voice-mute-btn" onclick="toggleMuteVoice()" disabled>マイク切</button>
+          <button type="button" class="btn btn-danger btn-sm" id="voice-leave-btn" onclick="leaveVoiceCall()" disabled>退出</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="voice-size-btn" onclick="toggleVoiceSize()">小さく</button>
+        </div>
+      </div>
+      <div class="vp-body">
+        <div class="vp-row">
+          <div class="voice-meter" style="flex:1; width:auto;">
+            <div class="voice-meter-fill" id="voice-meter-fill"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="voice-join-btn" onclick="joinVoiceCall()">通話に参加</button>
+        </div>
+        <div class="vp-row">
+          <label for="vol-mic">マイク音量</label>
+          <input type="range" id="vol-mic" min="0" max="200" step="5" value="100" oninput="setVoiceVolume('mic', this.value)">
+          <span id="vol-mic-label">100%</span>
+        </div>
+        <div class="vp-row">
+          <label for="vol-spk">出力音量</label>
+          <input type="range" id="vol-spk" min="0" max="100" step="5" value="100" oninput="setVoiceVolume('spk', this.value)">
+          <span id="vol-spk-label">100%</span>
+        </div>
+        <div class="vp-row">
+          <label style="display:flex; align-items:center; gap:6px;">
+            <input type="checkbox" id="vol-monitor" onchange="toggleVoiceMonitor(this.checked)">
+            自分の声を聞く（ハウリング注意）
+          </label>
+        </div>
+        <video id="voice-video" class="vp-video" autoplay playsinline muted></video>
+        <div class="vp-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="cam-toggle-btn" onclick="toggleCamera()">カメラ ON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cam-flip-btn" onclick="flipCamera()">前後切替（前）</button>
+        </div>
+        <div class="vp-note">通話とカメラは今のところこの端末の中だけで動きます（ほかの人には届きません）。</div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeVoiceWindow()">閉じる</button>
+      </div>
+    </div>
+
+    <div class="board-notice" id="board-notice"></div>
+
+    <div class="pinned-bar" id="pinned-bar">
+      <span class="pinned-text" id="pinned-text"></span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="unpinMessage()">解除</button>
+    </div>
+
+    <div class="block-banner" id="block-banner">
+      <span>このフレンドはブロック中です。</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="banner-unblock-btn">ブロック解除</button>
+    </div>
+
+    <div class="messages-area bg-plain font-md" id="messages-area"></div>
+
+    <div class="reply-bar" id="reply-bar">
+      <span id="reply-preview-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="cancelReply()">解除</button>
+    </div>
+
+    <form class="input-area" onsubmit="sendMessage(event)">
+      <input type="file" id="media-image-input" accept="image/*" style="display:none;" onchange="handleMediaFile(event, 'image')">
+      <input type="file" id="media-video-input" accept="video/*" style="display:none;" onchange="handleMediaFile(event, 'video')">
+      <input type="file" id="media-audio-input" accept="audio/*" style="display:none;" onchange="handleMediaFile(event, 'audio')">
+
+      <button type="button" class="btn btn-secondary btn-sm" onclick="triggerMediaPicker('media-image-input')">画像</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="triggerMediaPicker('media-video-input')">動画</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="triggerMediaPicker('media-audio-input')">音声</button>
+      <input type="file" id="media-file-input" style="display:none;" onchange="handleMediaFile(event, 'file')">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="triggerMediaPicker('media-file-input')">ファイル</button>
+
+      <input type="text" id="message-input" placeholder="メッセージを入力..." autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm" id="send-message-btn" style="width:auto; padding:0 16px;">送信</button>
+    </form>
+  </main>
+</div>
+
+<script>
+  const STORAGE_KEY = "tchat_edit_delete_rules_v8";
+  const ADMIN_USERNAME = "takahisa";
+  const ADMIN_PASSWORD_DEFAULT = "takahisa0525";
+  const LOGO_SVG_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><linearGradient id="gT" x1="15%" y1="5%" x2="85%" y2="95%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="48%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="256" height="256" rx="48" fill="url(#gBg)"/><polygon points="48,22 72,56 44,64" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="212,24 204,54 232,48" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="224,202 196,194 208,224" fill="#ffffff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="56,204 82,196 68,230" fill="#7dd3fc" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><polygon points="126,22 152,66 196,42 182,88 228,100 190,134 222,172 174,174 178,224 132,192 94,228 84,178 34,188 64,144 22,120 68,96 48,52 96,68" fill="#ffffff" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/><path d="M72 72 H186 L178 104 H145 L134 192 H101 L112 104 H66 Z" fill="url(#gT)" stroke="#0f172a" stroke-width="6.5" stroke-linejoin="round"/></svg>`;
+  const REACTION_LABELS = ["賛成", "了解", "注目", "拍手"];
+
+  const defaultState = {
+    currentUser: null,
+    accounts: [
+      {
+        id: "admin-takahisa",
+        displayName: "タカヒサ",
+        username: ADMIN_USERNAME,
+        password: ADMIN_PASSWORD_DEFAULT,
+        bio: "管理者",
+        avatarData: "",
+        imageZoom: 100,
+        isAdmin: true,
+        isGuest: false
+      }
+    ],
+    boards: [
+      { id: "board-main", name: "お知らせ掲示板" }
+    ],
+    groups: [
+      { id: "group-main", name: "メインチャット", isDefault: true }
+    ],
+    friends: [],
+    friendsOwner: "",
+    blocked: {},
+    seen: {},
+    activeTarget: { type: "board", id: "board-main" },
+    contentSidebarOpen: true,
+    voice: { mic: 100, spk: 100 },
+    activeNavSection: "groups",
+    theme: "light",
+    fontSize: "font-md",
+    pattern: "bg-plain",
+    pinned: {},
+    messages: {}
+  };
+
+  let state = loadState();
+  let replyingTo = null;
+  let editingMsgId = null;
+  let toastTimer = null;
+
+  let voiceStream = null;
+  let voiceAudioCtx = null;
+  let voiceAnalyser = null;
+  let voiceMeterRaf = null;
+  let voiceMuted = false;
+  let voiceJoined = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      if (!parsed.accounts.some((a) => normalizeUsername(a.username) === ADMIN_USERNAME)) {
+        parsed.accounts.unshift({
+          id: "admin-takahisa",
+          displayName: "タカヒサ",
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD_DEFAULT,
+          bio: "管理者",
+          avatarData: "",
+          imageZoom: 100,
+          isAdmin: true,
+          isGuest: false
+        });
+      }
+      if (!parsed.blocked || typeof parsed.blocked !== "object") parsed.blocked = {};
+      if (!parsed.seen || typeof parsed.seen !== "object") parsed.seen = {};
+      if (!Array.isArray(parsed.groups)) parsed.groups = structuredClone(defaultState.groups);
+      parsed.groups.forEach((g) => {
+        if (g.id === "group-main") g.isDefault = true;
+      });
+      return parsed;
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      showToast("保存容量の上限に近づいています");
+    }
+  }
+
+  let saveSoonTimer = null;
+  function saveStateSoon() {
+    if (saveSoonTimer) return;
+    saveSoonTimer = setTimeout(() => {
+      saveSoonTimer = null;
+      saveState();
+    }, 500);
+  }
+
+  function normalizeUsername(u) {
+    return String(u || "").trim().toLowerCase();
+  }
+
+  // ユーザー名：半角英字と -_. のみ
+  function isValidUsernameFormat(username) {
+    return /^[A-Za-z\-_.]+$/.test(String(username || "").trim());
+  }
+
+  // パスワード：半角英字5文字以上＋数字1文字以上を含む
+  function validatePasswordPolicy(password) {
+    const pw = String(password || "");
+    const letters = pw.match(/[A-Za-z]/g) || [];
+    const hasDigit = /\d/.test(pw);
+    if (letters.length < 5) {
+      return "パスワードには英字を5文字以上含めてください";
+    }
+    if (!hasDigit) {
+      return "パスワードには数字を1文字以上含めてください";
+    }
+    return "";
+  }
+
+  function isUserAdmin(user = state.currentUser) {
+    if (!user || user.isGuest) return false;
+    if (normalizeUsername(user.username) === ADMIN_USERNAME) return true;
+    const acc = state.accounts.find((a) => a.id === user.id || normalizeUsername(a.username) === normalizeUsername(user.username));
+    return Boolean(acc && acc.isAdmin);
+  }
+
+  function isAdminUsername(username) {
+    const n = normalizeUsername(username);
+    if (!n) return false;
+    if (n === ADMIN_USERNAME) return true;
+    const acc = state.accounts.find((a) => normalizeUsername(a.username) === n);
+    return Boolean(acc && acc.isAdmin);
+  }
+
+  function setHomeScreenIconFromSvgMarkup(svgMarkup) {
+    const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const pngDataUrl = canvas.toDataURL("image/png");
+
+        const fav = document.getElementById("dynamic-favicon");
+        const apple = document.getElementById("dynamic-apple-icon");
+        const manifestEl = document.getElementById("dynamic-manifest");
+        if (fav) fav.href = pngDataUrl;
+        if (apple) apple.href = pngDataUrl;
+        if (manifestEl) {
+          const manifestObj = {
+            name: "T-chat",
+            short_name: "T-chat",
+            start_url: ".",
+            display: "standalone",
+            background_color: "#2563eb",
+            theme_color: "#1a73e8",
+            icons: [{ src: pngDataUrl, sizes: "180x180", type: "image/png" }]
+          };
+          manifestEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      } catch {}
+    };
+    img.src = svgUrl;
+  }
+
+  function applyAssets() {
+    setHomeScreenIconFromSvgMarkup(LOGO_SVG_MARKUP);
+    const logoTpl = document.getElementById("t-logo-svg-template");
+    document.querySelectorAll("[data-logo-slot]").forEach((slot) => {
+      slot.innerHTML = "";
+      slot.appendChild(logoTpl.content.cloneNode(true));
+    });
+    const mascotTpl = document.getElementById("pyoko-char-template");
+    document.querySelectorAll("[data-mascot-slot]").forEach((slot) => {
+      slot.innerHTML = "";
+      slot.appendChild(mascotTpl.content.cloneNode(true));
+    });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2400);
+  }
+
+  /* ======================================================================
+     SHA-256（パスワードを平文のままサーバーへ送らないため）
+     ====================================================================== */
+  function sha256Hex(str) {
+    const rrot = (v, a) => (v >>> a) | (v << (32 - a));
+    const u = unescape(encodeURIComponent(String(str)));
+    const bytes = [];
+    for (let i = 0; i < u.length; i++) bytes.push(u.charCodeAt(i));
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 4294967296);
+    const lo = bitLen >>> 0;
+    for (let i = 3; i >= 0; i--) bytes.push((hi >>> (i * 8)) & 255);
+    for (let i = 3; i >= 0; i--) bytes.push((lo >>> (i * 8)) & 255);
+
+    const K = [];
+    const H = [];
+    let cnt = 0;
+    for (let c = 2; cnt < 64; c++) {
+      let prime = true;
+      for (let d = 2; d * d <= c; d++) {
+        if (c % d === 0) { prime = false; break; }
+      }
+      if (prime) {
+        if (cnt < 8) H[cnt] = (Math.sqrt(c) % 1 * 4294967296) | 0;
+        K[cnt] = (Math.pow(c, 1 / 3) % 1 * 4294967296) | 0;
+        cnt++;
+      }
+    }
+
+    for (let off = 0; off < bytes.length; off += 64) {
+      const w = new Array(64);
+      for (let i = 0; i < 16; i++) {
+        w[i] = (bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3];
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rrot(w[i - 15], 7) ^ rrot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rrot(w[i - 2], 17) ^ rrot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+  }
+
+  function hashPw(accountId, password) {
+    return sha256Hex("tchat-v1:" + accountId + ":" + password);
+  }
+
+  function checkPassword(acc, password) {
+    if (!acc) return false;
+    if (acc.passHash) return acc.passHash === hashPw(acc.id, password);
+    if (acc.password) return acc.password === password;
+    return false;
+  }
+
+  /* ======================================================================
+     外部サーバー同期（登録・設定不要の公開MQTTサーバーを利用）
+     ====================================================================== */
+  const CLOUD_PREFIX = "tchat-takahisa-k7q2x9/v1/";
+  // 自分のサーバーを使う場合は、ここに wss://（サーバーのアドレス）/ws を入れる。
+  // server.js から配信したときは自動で入るので、何もしなくて大丈夫です。
+  let CUSTOM_SERVER_URL = "";
+  function resolveServerUrl() {
+    try {
+      const m = location.hash.match(/server=([^&]*)/);
+      if (m) {
+        const v = decodeURIComponent(m[1]);
+        if (v === "off" || v === "") localStorage.removeItem("tchat_server_url");
+        else localStorage.setItem("tchat_server_url", v);
+      }
+    } catch (e) {}
+    let v = CUSTOM_SERVER_URL;
+    if (!v) {
+      try { v = localStorage.getItem("tchat_server_url") || ""; } catch (e) {}
+    }
+    return /^wss?:\/\//.test(v) ? v : "";
+  }
+  const SERVER_URL = resolveServerUrl();
+  const PUBLIC_BROKERS = [
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://test.mosquitto.org:8081/",
+    "wss://mqtt.eclipseprojects.io:443/mqtt"
+  ];
+  const BROKERS = SERVER_URL ? ["custom:" + SERVER_URL] : PUBLIC_BROKERS;
+  let cloudLastError = "";
+  let cloudRetryTimer = null;
+  const cloud = { users: {}, reqs: {}, friends: {}, groups: {}, gthemes: {}, presence: {} };
+  let cloudStartAt = Date.now();
+  let cloudSyncTimer = null;
+  let cloudConnected = false;
+  let cloudReady = false;
+  let cloudFailed = false;
+  let cloudEverConnected = false;
+  let cloudFailCount = 0;
+  let brokerIdx = 0;
+  const cloudClientId = "tc_" + Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-4);
+  const dirtyThreads = new Set();
+
+  function myId() {
+    return state.currentUser && !state.currentUser.isGuest ? state.currentUser.id : "";
+  }
+
+  function pairKey(a, b) {
+    return [a, b].sort().join("~");
+  }
+
+  function msgTs(m) {
+    if (m.ts) return m.ts;
+    const n = Number(String(m.id || "").split("-")[1]);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function msgTopic(thread, id) {
+    return "msgs/" + String(thread).replace(/[^A-Za-z0-9~_-]/g, "_") + "/" + id;
+  }
+
+  /* 複数のサーバーに同時につなぎ、どれか1つでも通じれば同期できるようにする */
+  const mqs = {};
+  const brokerState = {};
+  const pendingPuts = {};
+  const mq = { publish: (topic, payload, opts, cb) => mqPublish(topic, payload, opts, cb) };
+
+  function liveClients() {
+    return Object.keys(mqs).map((k) => mqs[k]).filter((c) => c && c.connected);
+  }
+
+  function mqPublish(topic, payload, opts, cb) {
+    const live = liveClients();
+    if (live.length === 0) {
+      if (cb) cb(new Error("offline"));
+      return false;
+    }
+    let done = false;
+    live.forEach((c) => {
+      try {
+        c.publish(topic, payload, opts, (err) => {
+          if (!err && !done) {
+            done = true;
+            if (cb) cb(null);
+          }
+        });
+      } catch (e) {}
+    });
+    return true;
+  }
+
+  function cloudPut(sub, obj, cb) {
+    const topic = CLOUD_PREFIX + sub;
+    const payload = JSON.stringify(obj);
+    if (!mqPublish(topic, payload, { qos: 1, retain: true }, cb)) pendingPuts[topic] = payload;
+  }
+
+  function cloudClear(sub) {
+    const topic = CLOUD_PREFIX + sub;
+    if (!mqPublish(topic, "", { qos: 1, retain: true })) pendingPuts[topic] = "";
+  }
+
+  // つながったサーバーへ、この端末が持っている自分関係のデータを送り直す
+  function pushSnapshot(client) {
+    const put = (topic, payload) => {
+      try { client.publish(topic, payload, { qos: 1, retain: true }); } catch (e) {}
+    };
+    Object.keys(pendingPuts).forEach((t) => put(t, pendingPuts[t]));
+    Object.keys(pendingPuts).forEach((t) => { delete pendingPuts[t]; });
+    const me = myId();
+    if (!me) return;
+    const putObj = (sub, obj) => put(CLOUD_PREFIX + sub, JSON.stringify(obj));
+    if (cloud.users[me]) putObj("users/" + me, cloud.users[me]);
+    Object.keys(cloud.reqs).forEach((k) => {
+      const r = cloud.reqs[k];
+      if (r && (r.from === me || r.to === me)) putObj("reqs/" + k, r);
+    });
+    Object.keys(cloud.friends).forEach((k) => {
+      const f = cloud.friends[k];
+      if (f && (f.a === me || f.b === me)) putObj("friends/" + k, f);
+    });
+    Object.keys(cloud.groups).forEach((id) => {
+      const g = cloud.groups[id];
+      if (g && (g.owner === me || g.deleted)) putObj("groups/" + id, g);
+      const th = cloud.gthemes[id];
+      if (g && th && g.owner === me) putObj("gthemes/" + id, th);
+    });
+    if (isUserAdmin()) {
+      Object.keys(cloud.admins).forEach((id) => {
+        if (cloud.admins[id]) putObj("admins/" + id, cloud.admins[id]);
+      });
+    }
+    const mine = [];
+    Object.keys(state.messages).forEach((th) => {
+      if (th.startsWith("dm:f-")) return;
+      if (th.startsWith("group:") && !state.groups.some((g) => "group:" + g.id === th)) return;
+      (state.messages[th] || []).forEach((m) => {
+        if (m.senderId === me && !m.media) mine.push({ th, m });
+      });
+    });
+    mine.sort((a, b) => msgTs(a.m) - msgTs(b.m));
+    mine.slice(-300).forEach(({ th, m }) => {
+      const rec = { ...m, thread: th };
+      delete rec.isMe;
+      delete rec.synced;
+      delete rec.localOnly;
+      delete rec.media;
+      rec.hl = m.hl || [];
+      putObj(msgTopic(th, m.id), rec);
+      m.synced = true;
+    });
+  }
+
+  function refreshCloudFlags() {
+    cloudConnected = liveClients().length > 0;
+    cloudFailed = !cloudConnected && Date.now() - cloudStartAt > 10000;
+    updateCloudStatus();
+  }
+
+  /* 自分のサーバー（server.js）とつなぐための小さな通信部品 */
+  class TchatWsClient {
+    constructor(url) {
+      this.url = url;
+      this.connected = false;
+      this.reconnecting = false;
+      this.h = {};
+      this.seq = 0;
+      this.acks = {};
+      this.reqs = {};
+      this.ended = false;
+      this.retry = 1500;
+      this.ws = null;
+      this.lastRx = 0;
+      setTimeout(() => this._open(), 0);
+    }
+    on(ev, f) {
+      (this.h[ev] = this.h[ev] || []).push(f);
+      return this;
+    }
+    _emit(ev, ...a) {
+      (this.h[ev] || []).forEach((f) => {
+        try { f(...a); } catch (e) {}
+      });
+    }
+    _open() {
+      if (this.ended || this.ws) return;
+      this.reconnecting = true;
+      let ws;
+      try {
+        ws = new WebSocket(this.url);
+      } catch (e) {
+        this._emit("error", e);
+        this._schedule();
+        return;
+      }
+      this.ws = ws;
+      const openTimer = setTimeout(() => {
+        if (this.ws === ws && !this.connected) {
+          try { ws.close(); } catch (e) {}
+        }
+      }, 9000);
+      ws.onopen = () => {
+        clearTimeout(openTimer);
+        this.connected = true;
+        this.reconnecting = false;
+        this.retry = 1500;
+        this.lastRx = Date.now();
+        this.hb = setInterval(() => {
+          if (Date.now() - this.lastRx > 60000) {
+            try { ws.close(); } catch (e) {}
+            return;
+          }
+          this.send({ t: "ping" });
+        }, 20000);
+        this._emit("connect");
+      };
+      ws.onmessage = (e) => {
+        this.lastRx = Date.now();
+        let d;
+        try { d = JSON.parse(e.data); } catch (x) { return; }
+        if (d.t === "msg") {
+          this._emit("message", d.topic, { toString: () => d.payload });
+        } else if (d.t === "ack") {
+          const cb = this.acks[d.id];
+          if (cb) {
+            delete this.acks[d.id];
+            cb(null);
+          }
+        } else if (d.t === "res") {
+          const r = this.reqs[d.rid];
+          if (r) {
+            delete this.reqs[d.rid];
+            clearTimeout(r.timer);
+            r.resolve(d);
+          }
+        }
+      };
+      ws.onerror = () => {
+        this._emit("error", new Error("接続できません"));
+      };
+      ws.onclose = () => {
+        clearTimeout(openTimer);
+        clearInterval(this.hb);
+        this.connected = false;
+        this.ws = null;
+        Object.keys(this.acks).forEach((k) => {
+          const cb = this.acks[k];
+          delete this.acks[k];
+          cb(new Error("closed"));
+        });
+        Object.keys(this.reqs).forEach((k) => {
+          const r = this.reqs[k];
+          delete this.reqs[k];
+          clearTimeout(r.timer);
+          r.reject(new Error("closed"));
+        });
+        this._emit("close");
+        this._schedule();
+      };
+    }
+    _schedule() {
+      if (this.ended) return;
+      this.reconnecting = true;
+      const ms = this.retry;
+      this.retry = Math.min(15000, this.retry * 1.7);
+      setTimeout(() => this._open(), ms);
+    }
+    send(o) {
+      if (!this.connected || !this.ws) return false;
+      try {
+        this.ws.send(JSON.stringify(o));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    publish(topic, payload, opts, cb) {
+      const id = ++this.seq;
+      if (cb) this.acks[id] = cb;
+      const ok = this.send({ t: "pub", id, topic, payload, retain: !!(opts && opts.retain) });
+      if (!ok && cb) {
+        delete this.acks[id];
+        cb(new Error("offline"));
+      }
+    }
+    subscribe(topic, opts, cb) {
+      this.send({ t: "sub", prefix: String(topic).replace(/#$/, "") });
+      if (typeof opts === "function") opts(null);
+      else if (cb) cb(null);
+    }
+    unsubscribe(topic, cb) {
+      this.send({ t: "unsub", prefix: String(topic).replace(/#$/, "") });
+      if (cb) cb();
+    }
+    request(msg, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        const rid = "r" + ++this.seq;
+        const timer = setTimeout(() => {
+          delete this.reqs[rid];
+          reject(new Error("timeout"));
+        }, timeoutMs || 6000);
+        this.reqs[rid] = { resolve, reject, timer };
+        if (!this.send({ ...msg, rid })) {
+          delete this.reqs[rid];
+          clearTimeout(timer);
+          reject(new Error("offline"));
+        }
+      });
+    }
+    reconnect() {
+      if (!this.ws) {
+        this.retry = 1500;
+        this._open();
+      }
+    }
+    end() {
+      this.ended = true;
+      try { if (this.ws) this.ws.close(); } catch (e) {}
+    }
+  }
+
+  function customClient() {
+    return liveClients().find((c) => typeof c.request === "function") || null;
+  }
+
+  // ユーザー名の予約（自分のサーバーでは、同時に同じ名前で登録されるのをサーバーが防ぐ）
+  async function claimUsername(name, id) {
+    const c = customClient();
+    if (!c) return { ok: true };
+    try {
+      const r = await c.request({ t: "claim", name, id }, 6000);
+      return { ok: !!r.ok, taken: !r.ok };
+    } catch (e) {
+      return { ok: false, taken: false };
+    }
+  }
+
+  function releaseUsername(name, id) {
+    const c = customClient();
+    if (c) c.send({ t: "release", name, id });
+  }
+
+  function sleepMs(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  // アカウントを作る・探すときは、必ずサーバーとつながってから進める
+  async function ensureServerConnected() {
+    if (cloudConnected && cloudReady) return true;
+    showToast("サーバーに接続しています…");
+    if (!cloudConnected) reviveBrokers();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 12000) {
+      if (cloudConnected && cloudReady) return true;
+      await sleepMs(250);
+    }
+    showToast("サーバーに接続できないため、先に進めません。通信環境を確認してください");
+    return false;
+  }
+
+  function brokerHost(i) {
+    try { return new URL(BROKERS[i].replace("custom:", "").replace(/^ws(s?):/, "http$1:")).host; } catch (e) { return "server" + i; }
+  }
+
+  function updateCloudStatus() {
+    const n = liveClients().length;
+    let text;
+    if (n > 0 && cloudReady) text = `サーバー：接続中（${n}/${BROKERS.length}か所・全端末と自動で同期されます）`;
+    else if (n > 0) text = "サーバー：同期しています…";
+    else if (cloudFailed) {
+      const detail = Object.keys(brokerState).map((i) => brokerHost(i) + ": " + (brokerState[i].err || "応答なし")).join(" / ");
+      text = "サーバー：接続できません（この端末のみで動作中。自動で再試行中・タップで今すぐ再接続）。VPNや学校・会社のネットが通信を止めている場合があります。 [" + detail + "]";
+    } else text = "サーバー：接続しています…";
+    document.querySelectorAll(".cloud-status-text").forEach((el) => {
+      el.textContent = text;
+      el.style.cursor = "pointer";
+      el.onclick = () => reviveBrokers();
+    });
+  }
+
+  const MQTT_LIB_URLS = [
+    "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js",
+    "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"
+  ];
+  let mqttLibIdx = 0;
+
+  function reviveBrokers() {
+    if (typeof mqtt === "undefined" && !SERVER_URL) {
+      connectCloud();
+      return;
+    }
+    BROKERS.forEach((u, i) => {
+      if (!mqs[i]) startBroker(i);
+      else if (!mqs[i].connected && !mqs[i].reconnecting) {
+        try { mqs[i].reconnect(); } catch (e) {}
+      }
+    });
+    cloudStartAt = Date.now();
+    updateCloudStatus();
+  }
+
+  function startBroker(idx) {
+    if (mqs[idx]) return;
+    let client;
+    try {
+      client = BROKERS[idx].indexOf("custom:") === 0
+        ? new TchatWsClient(BROKERS[idx].slice(7))
+        : mqtt.connect(BROKERS[idx], {
+          clientId: cloudClientId + "_" + idx,
+          clean: true,
+          keepalive: 30,
+          connectTimeout: 8000,
+          reconnectPeriod: 5000
+        });
+    } catch (e) {
+      brokerState[idx] = { ok: false, err: String((e && e.message) || e) };
+      updateCloudStatus();
+      return;
+    }
+    mqs[idx] = client;
+    brokerState[idx] = { ok: false, err: "" };
+
+    client.on("connect", () => {
+      brokerState[idx].ok = true;
+      brokerState[idx].err = "";
+      cloudEverConnected = true;
+      refreshCloudFlags();
+      client.subscribe(CLOUD_PREFIX + "#", { qos: 1 }, (err) => {
+        if (err) {
+          brokerState[idx].err = "購読できません";
+          updateCloudStatus();
+          return;
+        }
+        pushSnapshot(client);
+        // 自分宛ての合図が戻ってくれば、それ以前の保存データは届いている
+        client.publish(CLOUD_PREFIX + "sync/" + cloudClientId + "_" + idx, "1", { qos: 1 });
+      });
+      setTimeout(() => {
+        if (!cloudReady && cloudConnected) {
+          cloudReady = true;
+          onCloudReady();
+        }
+      }, 6000);
+    });
+
+    client.on("message", (topic, payload) => {
+      try {
+        handleCloudMessage(topic, payload.toString());
+      } catch (e) {}
+    });
+
+    client.on("close", () => {
+      brokerState[idx].ok = false;
+      refreshCloudFlags();
+    });
+
+    client.on("error", (e) => {
+      brokerState[idx].err = String((e && e.message) || e || "");
+      updateCloudStatus();
+    });
+  }
+
+  function connectCloud() {
+    if (typeof mqtt === "undefined" && !SERVER_URL) {
+      if (mqttLibIdx < MQTT_LIB_URLS.length) {
+        const sc = document.createElement("script");
+        sc.src = MQTT_LIB_URLS[mqttLibIdx++];
+        sc.onload = connectCloud;
+        sc.onerror = () => {
+          cloudLastError = "通信ライブラリを読み込めません";
+          connectCloud();
+        };
+        document.head.appendChild(sc);
+      } else {
+        mqttLibIdx = 0;
+        Object.keys(brokerState).length || BROKERS.forEach((u, i) => { brokerState[i] = { ok: false, err: "通信ライブラリを読み込めません" }; });
+        cloudFailed = true;
+        updateCloudStatus();
+        setTimeout(connectCloud, 10000);
+      }
+      return;
+    }
+    cloudStartAt = Date.now();
+    BROKERS.forEach((u, i) => startBroker(i));
+    setTimeout(refreshCloudFlags, 10500);
+  }
+
+  window.addEventListener("online", () => reviveBrokers());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !cloudConnected) reviveBrokers();
+  });
+
+  function resubscribeCloud() {
+    liveClients().forEach((c) => {
+      try {
+        c.unsubscribe(CLOUD_PREFIX + "#", () => {
+          c.subscribe(CLOUD_PREFIX + "#", { qos: 1 });
+        });
+      } catch (e) {}
+    });
+  }
+
+  function onCloudReady() {
+    updateCloudStatus();
+    // 他端末で削除されたグループなどの掃除
+    const me = state.currentUser;
+    state.groups = state.groups.filter((g) => {
+      if (g.isDefault) return true;
+      if (cloud.groups[g.id] && cloud.groups[g.id].deleted) return false;
+      return true;
+    });
+    if (me && !me.isGuest) {
+      syncLocalToCloud();
+      rebuildFriendsFromCloud();
+    }
+    scheduleCloudRender(true);
+  }
+
+  // この端末にだけあるデータをサーバーへ送る
+  function syncLocalToCloud() {
+    const me = state.currentUser;
+    if (!me || me.isGuest || !mq) return;
+    if (!cloud.users[me.id]) publishMyAccount();
+
+    state.groups.forEach((g) => {
+      if (g.isDefault) return;
+      if (!g.owner) {
+        g.owner = me.id;
+        g.members = [me.id];
+      }
+      if (g.owner === me.id && !cloud.groups[g.id]) publishGroup(g);
+    });
+
+    state.friends.forEach((f) => {
+      if (String(f.id).startsWith("f-")) return;
+      const key = pairKey(me.id, f.id);
+      if (!cloud.friends[key]) publishFriendship(me.id, f.id, me.id);
+    });
+
+    Object.keys(state.messages).forEach((th) => {
+      if (th.startsWith("dm:f-")) return;
+      if (th.startsWith("group:") && !state.groups.some((g) => "group:" + g.id === th)) return;
+      (state.messages[th] || []).forEach((m) => {
+        if (!m.synced && !m.media && m.senderId === me.id) publishMessage(th, m);
+      });
+    });
+
+    state.accounts.forEach((a) => {
+      if (a.isAdmin && a.id !== "admin-takahisa" && isUserAdmin() && !(cloud.admins && cloud.admins[a.id])) {
+        publishAdminFlag(a.id, true);
+      }
+    });
+    saveStateSoon();
+  }
+  cloud.admins = {};
+
+  function publishMyAccount() {
+    const u = state.currentUser;
+    if (!u || u.isGuest) return;
+    u.ts = Date.now();
+    const rec = {
+      id: u.id,
+      displayName: u.displayName,
+      username: u.username,
+      bio: u.bio || "",
+      avatarData: u.avatarData || "",
+      imageZoom: u.imageZoom || 100,
+      passHash: u.passHash || "",
+      earned: u.earned || 0,
+      spent: u.spent || 0,
+      inv: u.inv || [],
+      equip: u.equip || {},
+      ts: u.ts
+    };
+    cloud.users[u.id] = rec;
+    cloudPut("users/" + u.id, rec);
+  }
+
+  let publishMySoonTimer = null;
+  function publishMyAccountSoon() {
+    clearTimeout(publishMySoonTimer);
+    publishMySoonTimer = setTimeout(publishMyAccount, 700);
+  }
+
+  function publishPresence(online) {
+    const id = myId();
+    if (!id || !mq || !cloudConnected) return;
+    try {
+      mq.publish(CLOUD_PREFIX + "presence/" + id, JSON.stringify({ ts: online ? Date.now() : 0 }), { qos: 0, retain: true });
+    } catch (e) {}
+  }
+
+  function isOnline(id) {
+    const p = cloud.presence[id];
+    return Boolean(p && p.ts && Date.now() - p.ts < 90000);
+  }
+
+  function publishGroup(g) {
+    if (!g || g.isDefault) return;
+    const rec = {
+      id: g.id,
+      name: g.name,
+      owner: g.owner || "",
+      members: g.members || [],
+      ts: Date.now()
+    };
+    g.ts = rec.ts;
+    cloud.groups[g.id] = rec;
+    cloudPut("groups/" + g.id, rec);
+  }
+
+  function publishGroupTheme(g) {
+    if (!g) return;
+    const rec = { id: g.id, theme: g.theme || {}, ts: Date.now() };
+    g.themeTs = rec.ts;
+    cloud.gthemes[g.id] = rec;
+    cloudPut("gthemes/" + g.id, rec);
+  }
+
+  function publishFriendship(a, b, by) {
+    const key = pairKey(a, b);
+    const parts = key.split("~");
+    const rec = { a: parts[0], b: parts[1], by: by || a, ts: Date.now() };
+    cloud.friends[key] = rec;
+    cloudPut("friends/" + key, rec);
+  }
+
+  function publishAdminFlag(id, granted) {
+    const rec = { id, granted: Boolean(granted), by: myId(), ts: Date.now() };
+    cloud.admins[id] = granted ? rec : undefined;
+    if (!granted) delete cloud.admins[id];
+    cloudPut("admins/" + id, rec);
+  }
+
+  function publishMessage(thread, m) {
+    const me = state.currentUser;
+    if (!me || me.isGuest || !mq) return;
+    if (m.media) { m.localOnly = true; return; }
+    if (String(thread).startsWith("dm:f-")) return;
+    const rec = { ...m, thread };
+    delete rec.isMe;
+    delete rec.synced;
+    delete rec.localOnly;
+    delete rec.media;
+    rec.hl = m.hl || [];
+    cloudPut(msgTopic(thread, m.id), rec, (err) => {
+      if (!err) {
+        m.synced = true;
+        saveStateSoon();
+      }
+    });
+  }
+
+  function handleCloudMessage(topic, text) {
+    if (topic.indexOf(CLOUD_PREFIX) !== 0) return;
+    const rest = topic.slice(CLOUD_PREFIX.length).split("/");
+    const kind = rest[0];
+    let obj = null;
+    if (text) {
+      try { obj = JSON.parse(text); } catch (e) { return; }
+    }
+
+    switch (kind) {
+      case "sync":
+        if (String(rest[1] || "").indexOf(cloudClientId) === 0 && !cloudReady && !cloudSyncTimer) {
+          cloudSyncTimer = setTimeout(() => {
+            if (!cloudReady) {
+              cloudReady = true;
+              onCloudReady();
+            }
+          }, 1200);
+        }
+        return;
+      case "users":
+        cloudUserUpdate(rest[1], obj);
+        break;
+      case "admins":
+        cloudAdminUpdate(rest[1], obj);
+        break;
+      case "presence":
+        if (obj) cloud.presence[rest[1]] = obj; else delete cloud.presence[rest[1]];
+        schedulePresenceRender();
+        return;
+      case "reqs":
+        cloudReqUpdate(rest[1], rest[2], obj);
+        break;
+      case "friends":
+        cloudFriendUpdate(rest[1], obj);
+        break;
+      case "groups":
+        cloudGroupUpdate(rest[1], obj);
+        break;
+      case "gthemes":
+        cloudGroupThemeUpdate(rest[1], obj);
+        break;
+      case "msgs":
+        cloudMessageUpdate(rest[2], obj);
+        break;
+      default:
+        return;
+    }
+    scheduleCloudRender();
+  }
+
+  function upsertAccount(rec) {
+    const idx = state.accounts.findIndex((a) => a.id === rec.id);
+    const base = idx >= 0 ? state.accounts[idx] : { isAdmin: false, isGuest: false };
+    const merged = {
+      ...base,
+      id: rec.id,
+      displayName: rec.displayName,
+      username: rec.username,
+      bio: rec.bio || "",
+      avatarData: rec.avatarData || "",
+      imageZoom: rec.imageZoom || 100,
+      isGuest: false
+    };
+    if (rec.passHash) {
+      merged.passHash = rec.passHash;
+      delete merged.password;
+    }
+    merged.earned = Math.max(base.earned || 0, rec.earned || 0);
+    merged.spent = Math.max(base.spent || 0, rec.spent || 0);
+    merged.inv = Array.from(new Set([...(base.inv || []), ...(rec.inv || [])]));
+    merged.equip = rec.equip || base.equip || {};
+    if (rec.id === "admin-takahisa") merged.isAdmin = true;
+    if (idx >= 0) state.accounts[idx] = merged; else state.accounts.push(merged);
+
+    const cu = state.currentUser;
+    if (cu && !cu.isGuest && cu.id === rec.id) {
+      cu.earned = Math.max(cu.earned || 0, rec.earned || 0);
+      cu.spent = Math.max(cu.spent || 0, rec.spent || 0);
+      cu.inv = Array.from(new Set([...(cu.inv || []), ...(rec.inv || [])]));
+    }
+    if (cu && !cu.isGuest && cu.id === rec.id && (rec.ts || 0) > (cu.ts || 0)) {
+      cu.equip = rec.equip || cu.equip || {};
+      cu.displayName = rec.displayName;
+      cu.username = rec.username;
+      cu.bio = rec.bio || "";
+      cu.avatarData = rec.avatarData || "";
+      cu.imageZoom = rec.imageZoom || 100;
+      if (rec.passHash) { cu.passHash = rec.passHash; delete cu.password; }
+      cu.ts = rec.ts;
+    }
+  }
+
+  function cloudUserUpdate(id, obj) {
+    if (!obj) { delete cloud.users[id]; return; }
+    if (obj.deleted) {
+      delete cloud.users[id];
+      if (!(state.currentUser && state.currentUser.id === id) && id !== "admin-takahisa") {
+        state.accounts = state.accounts.filter((a) => a.id !== id);
+      }
+      if (state.currentUser && !state.currentUser.isGuest && state.currentUser.id === id && id !== "admin-takahisa") {
+        state.accounts = state.accounts.filter((a) => a.id !== id);
+        showToast("このアカウントは削除されました");
+        logoutAccount();
+      }
+      return;
+    }
+    cloud.users[id] = obj;
+    upsertAccount(obj);
+    saveStateSoon();
+  }
+
+  function cloudAdminUpdate(id, obj) {
+    if (!obj) { delete cloud.admins[id]; return; }
+    const acc = state.accounts.find((a) => a.id === id);
+    if (obj.granted) {
+      cloud.admins[id] = obj;
+      if (acc) acc.isAdmin = true;
+      if (state.currentUser && state.currentUser.id === id) state.currentUser.isAdmin = true;
+    } else {
+      delete cloud.admins[id];
+      if (acc && acc.id !== "admin-takahisa") acc.isAdmin = false;
+      if (state.currentUser && state.currentUser.id === id && id !== "admin-takahisa") state.currentUser.isAdmin = false;
+    }
+    saveStateSoon();
+  }
+
+  function cloudReqUpdate(to, from, obj) {
+    const key = to + "/" + from;
+    if (!obj) { delete cloud.reqs[key]; return; }
+    cloud.reqs[key] = obj;
+    notifyAboutRequest(obj);
+  }
+
+  function userLabel(id) {
+    const u = userById(id);
+    return u ? u.displayName : "利用者";
+  }
+
+  function notifyAboutRequest(r) {
+    const me = myId();
+    if (!me) return;
+    if (r.to === me && r.status === "pending") {
+      const k = "req:" + r.from + ":" + r.ts;
+      if (!state.seen[k]) {
+        state.seen[k] = 1;
+        saveStateSoon();
+        sendNotification("フレンド申請", `${userLabel(r.from)} さんからフレンド申請が届きました`);
+      }
+    }
+    if (r.from === me && r.status === "rejected") {
+      const k = "rej:" + r.to + ":" + r.ts;
+      if (!state.seen[k]) {
+        state.seen[k] = 1;
+        saveStateSoon();
+        sendNotification("フレンド申請", `${userLabel(r.to)} さんが申請を見送りました`);
+      }
+    }
+  }
+
+  function cloudFriendUpdate(key, obj) {
+    if (!obj) { delete cloud.friends[key]; return; }
+    cloud.friends[key] = obj;
+    const me = myId();
+    if (me && !obj.deleted && obj.by === me && (obj.a === me || obj.b === me) && Date.now() - (obj.ts || 0) < 7 * 86400000) {
+      const other = obj.a === me ? obj.b : obj.a;
+      const k = "acc:" + key + ":" + obj.ts;
+      if (!state.seen[k]) {
+        state.seen[k] = 1;
+        saveStateSoon();
+        sendNotification("フレンド", `${userLabel(other)} さんが申請を承認しました`);
+      }
+    }
+  }
+
+  function cloudGroupUpdate(id, obj) {
+    if (!obj || id === "group-main") return;
+    cloud.groups[id] = obj;
+    if (obj.deleted) {
+      removeGroupLocal(id);
+      return;
+    }
+    let g = state.groups.find((x) => x.id === id);
+    if (!g) {
+      g = { id };
+      state.groups.push(g);
+    } else if ((g.ts || 0) > (obj.ts || 0)) {
+      return;
+    }
+    g.name = obj.name;
+    g.owner = obj.owner || "";
+    g.members = Array.isArray(obj.members) ? obj.members : [];
+    g.ts = obj.ts;
+    const th = cloud.gthemes[id];
+    if (th && (th.ts || 0) > (g.themeTs || 0)) {
+      g.theme = th.theme || {};
+      g.themeTs = th.ts;
+    }
+    saveStateSoon();
+  }
+
+  function cloudGroupThemeUpdate(id, obj) {
+    if (!obj) { delete cloud.gthemes[id]; return; }
+    cloud.gthemes[id] = obj;
+    const g = state.groups.find((x) => x.id === id);
+    if (g && (obj.ts || 0) >= (g.themeTs || 0)) {
+      g.theme = obj.theme || {};
+      g.themeTs = obj.ts;
+      saveStateSoon();
+    }
+  }
+
+  function removeGroupLocal(id) {
+    state.groups = state.groups.filter((g) => g.id !== id);
+    delete state.messages["group:" + id];
+    delete state.pinned["group:" + id];
+    saveStateSoon();
+  }
+
+  function removeMessageById(id) {
+    Object.keys(state.messages).forEach((th) => {
+      const list = state.messages[th];
+      if (!Array.isArray(list)) return;
+      const i = list.findIndex((m) => m.id === id);
+      if (i >= 0) {
+        list.splice(i, 1);
+        dirtyThreads.add(th);
+      }
+    });
+    saveStateSoon();
+  }
+
+  function cloudMessageUpdate(id, obj) {
+    if (!obj) { removeMessageById(id); return; }
+    const th = obj.thread;
+    if (!th) return;
+    if (th.indexOf("dm:") === 0) {
+      const me = myId();
+      if (!me || th.slice(3).split("~").indexOf(me) < 0) return;
+    }
+    if (!state.messages[th]) state.messages[th] = [];
+    const list = state.messages[th];
+    const m = { ...obj };
+    delete m.thread;
+    m.isMe = false;
+    m.synced = true;
+    const i = list.findIndex((x) => x.id === m.id);
+    if (i >= 0) list[i] = { ...list[i], ...m, isMe: list[i].isMe, media: list[i].media };
+    else list.push(m);
+    list.sort((a, b) => msgTs(a) - msgTs(b));
+    dirtyThreads.add(th);
+    saveStateSoon();
+  }
+
+  /* ---- 画面更新（まとめて） ---- */
+  let cloudRenderTimer = null;
+  function scheduleCloudRender(force) {
+    if (cloudRenderTimer) return;
+    cloudRenderTimer = setTimeout(() => {
+      cloudRenderTimer = null;
+      flushCloudRender(force);
+    }, 150);
+  }
+
+  function flushCloudRender() {
+    if (!state.currentUser || !document.getElementById("app").classList.contains("active")) {
+      dirtyThreads.clear();
+      return;
+    }
+    rebuildFriendsFromCloud();
+    ensureActiveTargetValid();
+    renderBottomAccountSummary();
+    renderBoardsAndGroups();
+    renderFriends();
+    renderAdminPanel();
+    renderGroupManager();
+    renderComposerPermissions();
+    applyGroupTheme();
+    if (dirtyThreads.has(getThreadKey())) {
+      renderMessages();
+      renderMarksList();
+    }
+    renderPointsPanel();
+    dirtyThreads.clear();
+  }
+
+  let presenceRenderTimer = null;
+  function schedulePresenceRender() {
+    if (presenceRenderTimer) return;
+    presenceRenderTimer = setTimeout(() => {
+      presenceRenderTimer = null;
+      if (!state.currentUser) return;
+      rebuildFriendsFromCloud();
+      renderFriends();
+    }, 600);
+  }
+
+  /* ---- ユーザー検索ヘルパー ---- */
+  function userById(id) {
+    if (!id) return null;
+    if (cloud.users[id]) return cloud.users[id];
+    const acc = state.accounts.find((a) => a.id === id);
+    if (acc) return acc;
+    if (state.currentUser && state.currentUser.id === id) return state.currentUser;
+    return null;
+  }
+
+  function findUserByUsername(name) {
+    const n = normalizeUsername(name);
+    if (!n) return null;
+    const c = Object.values(cloud.users).find((u) => u && !u.deleted && normalizeUsername(u.username) === n);
+    if (c) return c;
+    return state.accounts.find((a) => normalizeUsername(a.username) === n) || null;
+  }
+
+  function allUsers() {
+    const map = {};
+    state.accounts.forEach((a) => { if (a && !a.isGuest) map[a.id] = a; });
+    Object.values(cloud.users).forEach((u) => { if (u && !u.deleted) map[u.id] = { ...(map[u.id] || {}), ...u }; });
+    return Object.values(map).sort((a, b) => String(a.displayName).localeCompare(String(b.displayName), "ja"));
+  }
+
+  function downscaleImage(dataUrl, maxSide, cb) {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const s = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * s));
+        c.height = Math.max(1, Math.round(img.height * s));
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL("image/jpeg", 0.82));
+      } catch (e) {
+        cb(dataUrl);
+      }
+    };
+    img.onerror = () => cb(dataUrl);
+    img.src = dataUrl;
+  }
+
+  /* ======================================================================
+     認証
+     ====================================================================== */
+  function switchAuthMode(mode) {
+    ["register", "login", "guest"].forEach((m) => {
+      document.getElementById("tab-" + m).classList.toggle("active", m === mode);
+      document.getElementById("auth-form-" + m).style.display = m === mode ? "block" : "none";
+    });
+  }
+
+  function completeRegistrationCore() {
+    const dispInput = document.getElementById("reg-display-name");
+    const userInput = document.getElementById("reg-username");
+    const pwInput = document.getElementById("reg-password");
+    const bioInput = document.getElementById("reg-bio");
+
+    const displayName = dispInput.value.trim();
+    const username = userInput.value.trim();
+    const password = pwInput.value;
+
+    if (!displayName) {
+      showToast("表示名を入力してください");
+      return;
+    }
+    if (!isValidUsernameFormat(username)) {
+      showToast("ユーザー名は半角英字と -_. だけが使えます");
+      return;
+    }
+    const isAdmin = normalizeUsername(username) === ADMIN_USERNAME;
+    if (isAdmin) {
+      if (password !== ADMIN_PASSWORD_DEFAULT) {
+        showToast("管理者 takahisa のパスワードが異なります");
+        return;
+      }
+    } else {
+      const pwErr = validatePasswordPolicy(password);
+      if (pwErr) {
+        showToast(pwErr);
+        return;
+      }
+      if (findUserByUsername(username)) {
+        showToast("そのユーザー名はすでに使われています");
+        return;
+      }
+    }
+
+    let account;
+    if (isAdmin) {
+      account = state.accounts.find((a) => normalizeUsername(a.username) === ADMIN_USERNAME);
+      account.displayName = displayName;
+      account.password = ADMIN_PASSWORD_DEFAULT;
+      account.passHash = hashPw(account.id, ADMIN_PASSWORD_DEFAULT);
+      account.bio = bioInput.value.trim() || account.bio || "管理者";
+      account.isAdmin = true;
+    } else {
+      const newId = pendingRegId || ("u-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6));
+      account = {
+        id: newId,
+        displayName,
+        username,
+        passHash: hashPw(newId, password),
+        bio: bioInput.value.trim() || "",
+        avatarData: "",
+        imageZoom: 100,
+        isAdmin: false,
+        isGuest: false
+      };
+      state.accounts.push(account);
+    }
+
+    state.currentUser = { ...account };
+    delete state.currentUser.password;
+    dispInput.value = "";
+    userInput.value = "";
+    pwInput.value = "";
+    bioInput.value = "";
+
+    publishMyAccount();
+    saveState();
+    enterApp();
+    showToast(isAdmin ? "管理者としてログインしました" : `${displayName} さんを登録しました`);
+  }
+
+  let pendingRegId = "";
+  let registering = false;
+
+  async function completeRegistration() {
+    if (registering) return;
+    const displayName = document.getElementById("reg-display-name").value.trim();
+    const username = document.getElementById("reg-username").value.trim();
+    const password = document.getElementById("reg-password").value;
+    if (!displayName) {
+      showToast("表示名を入力してください");
+      return;
+    }
+    if (!isValidUsernameFormat(username)) {
+      showToast("ユーザー名は半角英字と -_. だけが使えます");
+      return;
+    }
+    const isAdmin = normalizeUsername(username) === ADMIN_USERNAME;
+    if (isAdmin) {
+      if (password !== ADMIN_PASSWORD_DEFAULT) {
+        showToast("管理者 takahisa のパスワードが異なります");
+        return;
+      }
+    } else {
+      const pwErr = validatePasswordPolicy(password);
+      if (pwErr) {
+        showToast(pwErr);
+        return;
+      }
+    }
+    registering = true;
+    try {
+      if (!(await ensureServerConnected())) return;
+      if (!isAdmin && findUserByUsername(username)) {
+        showToast("そのユーザー名はすでに使われています");
+        return;
+      }
+      pendingRegId = isAdmin ? "admin-takahisa" : "u-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      const r = await claimUsername(username, pendingRegId);
+      if (!r.ok) {
+        showToast(r.taken ? "そのユーザー名はすでに使われています" : "サーバーで確認できませんでした。もう一度お試しください");
+        return;
+      }
+      completeRegistrationCore();
+      if (!isAdmin && !(state.currentUser && state.currentUser.id === pendingRegId)) {
+        releaseUsername(username, pendingRegId);
+      }
+    } finally {
+      registering = false;
+      pendingRegId = "";
+    }
+  }
+
+  async function loginWithPassword() {
+    const typed = document.getElementById("login-username").value.trim();
+    if (typed && normalizeUsername(typed) !== ADMIN_USERNAME && !findUserByUsername(typed)) {
+      if (!(await ensureServerConnected())) return;
+    }
+    loginWithPasswordCore();
+  }
+
+  function loginWithPasswordCore() {
+    const userInput = document.getElementById("login-username");
+    const pwInput = document.getElementById("login-password");
+    const username = userInput.value.trim();
+    const password = pwInput.value;
+
+    if (!username) {
+      showToast("ユーザー名を入力してください");
+      return;
+    }
+
+    if (normalizeUsername(username) === ADMIN_USERNAME) {
+      if (password !== ADMIN_PASSWORD_DEFAULT) {
+        showToast("管理者のパスワードが違います");
+        return;
+      }
+      let adminAcc = state.accounts.find((a) => normalizeUsername(a.username) === ADMIN_USERNAME);
+      if (!adminAcc) {
+        adminAcc = {
+          id: "admin-takahisa",
+          displayName: "タカヒサ",
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD_DEFAULT,
+          bio: "管理者",
+          avatarData: "",
+          imageZoom: 100,
+          isAdmin: true,
+          isGuest: false
+        };
+        state.accounts.unshift(adminAcc);
+      }
+      adminAcc.isAdmin = true;
+      adminAcc.passHash = hashPw(adminAcc.id, ADMIN_PASSWORD_DEFAULT);
+      state.currentUser = { ...adminAcc, isGuest: false };
+      pwInput.value = "";
+      saveState();
+      enterApp();
+      showToast("管理者 takahisa でログインしました");
+      return;
+    }
+
+    const found = findUserByUsername(username);
+    if (!found) {
+      showToast(!cloudReady && !cloudFailed ? "サーバーに接続中です。数秒後にもう一度押してください" : "そのユーザー名は見つかりません");
+      return;
+    }
+    if (!checkPassword(found, password)) {
+      showToast("パスワードが違います");
+      return;
+    }
+
+    let acc = state.accounts.find((a) => a.id === found.id);
+    if (!acc) {
+      acc = { ...found, isAdmin: false, isGuest: false };
+      state.accounts.push(acc);
+    }
+    if (!acc.passHash) {
+      acc.passHash = hashPw(acc.id, password);
+    }
+    delete acc.password;
+    state.currentUser = { ...acc, isGuest: false };
+    delete state.currentUser.password;
+    pwInput.value = "";
+    saveState();
+    enterApp();
+    showToast(`${found.displayName} さんでログインしました`);
+  }
+
+  function enterAsGuest() {
+    const displayName = document.getElementById("guest-display-name").value.trim() || "ゲスト";
+    state.currentUser = {
+      id: "GUEST",
+      displayName,
+      username: "guest",
+      bio: "ゲスト参加",
+      avatarData: "",
+      imageZoom: 100,
+      isAdmin: false,
+      isGuest: true
+    };
+    enterApp();
+    showToast(`${displayName} としてゲスト参加中`);
+  }
+
+  function logoutAccount() {
+    publishPresence(false);
+    leaveVoiceCall();
+    state.currentUser = null;
+    saveState();
+    document.getElementById("app").classList.remove("active");
+    document.getElementById("login-screen").style.display = "flex";
+    showToast("ログアウトしました");
+  }
+
+  function enterApp() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").classList.add("active");
+
+    const ownerKey = state.currentUser ? state.currentUser.id : "";
+    if (state.friendsOwner !== ownerKey) {
+      state.friends = state.friends.filter((f) => String(f.id).startsWith("f-"));
+      state.friendsOwner = ownerKey;
+    }
+
+    applyStyleSettings();
+    applyContentSidebarState();
+    selectNavSection(state.activeNavSection || "groups");
+    updateCloudStatus();
+    if (state.currentUser && !state.currentUser.isGuest) {
+      publishPresence(true);
+      if (cloudReady) {
+        syncLocalToCloud();
+        resubscribeCloud();
+      }
+    } else if (cloudReady) {
+      resubscribeCloud();
+    }
+    rebuildFriendsFromCloud();
+    renderAll();
+    try {
+      if ("Notification" in window && Notification.permission === "default") requestNotifyPermission();
+    } catch (e) {}
+  }
+
+  function syncUserToAccounts() {
+    if (!state.currentUser || state.currentUser.isGuest) return;
+    const idx = state.accounts.findIndex((a) => a.id === state.currentUser.id);
+    if (idx !== -1) {
+      state.accounts[idx] = { ...state.accounts[idx], ...state.currentUser };
+      if (state.accounts[idx].passHash) delete state.accounts[idx].password;
+    }
+  }
+
+  async function saveAccountNames() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストはアカウント変更できません");
+      return;
+    }
+    const dispVal = document.getElementById("edit-display-name").value.trim();
+    const userVal = document.getElementById("edit-username").value.trim();
+    const bioVal = document.getElementById("edit-bio").value.trim();
+
+    if (!dispVal || !userVal) {
+      showToast("表示名とユーザー名を入力してください");
+      return;
+    }
+    if (!isValidUsernameFormat(userVal)) {
+      showToast("ユーザー名は半角英字と -_. だけが使えます");
+      return;
+    }
+    if (normalizeUsername(state.currentUser.username) === ADMIN_USERNAME && normalizeUsername(userVal) !== ADMIN_USERNAME) {
+      showToast("管理者のユーザー名 takahisa は変更できません");
+      return;
+    }
+    const duplicate =
+      state.accounts.some((a) => a.id !== state.currentUser.id && normalizeUsername(a.username) === normalizeUsername(userVal)) ||
+      Object.values(cloud.users).some((u) => u && !u.deleted && u.id !== state.currentUser.id && normalizeUsername(u.username) === normalizeUsername(userVal));
+    if (duplicate) {
+      showToast("そのユーザー名はすでに使われています");
+      return;
+    }
+
+    if (normalizeUsername(userVal) !== normalizeUsername(state.currentUser.username)) {
+      const oldName = state.currentUser.username;
+      const r = await claimUsername(userVal, state.currentUser.id);
+      if (!r.ok) {
+        showToast(r.taken ? "そのユーザー名はすでに使われています" : "サーバーで確認できませんでした");
+        return;
+      }
+      releaseUsername(oldName, state.currentUser.id);
+    }
+    state.currentUser.displayName = dispVal;
+    state.currentUser.username = userVal;
+    state.currentUser.bio = bioVal;
+    syncUserToAccounts();
+    publishMyAccount();
+    saveState();
+    renderAll();
+    showToast("アカウント情報を保存しました");
+  }
+
+  function changeAccountPassword() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストはパスワード変更できません");
+      return;
+    }
+    const newPw = document.getElementById("edit-new-password").value;
+    const pwErr = validatePasswordPolicy(newPw);
+    if (pwErr) {
+      showToast(pwErr);
+      return;
+    }
+    state.currentUser.passHash = hashPw(state.currentUser.id, newPw);
+    delete state.currentUser.password;
+    syncUserToAccounts();
+    publishMyAccount();
+    document.getElementById("edit-new-password").value = "";
+    saveState();
+    showToast("パスワードを変更しました");
+  }
+
+  function deleteCurrentAccount() {
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストアカウントは削除できません");
+      return;
+    }
+    if (normalizeUsername(state.currentUser.username) === ADMIN_USERNAME) {
+      showToast("管理者アカウントは削除できません");
+      return;
+    }
+    if (!confirm("このアカウントを削除しますか？")) return;
+
+    const me = state.currentUser.id;
+    releaseUsername(state.currentUser.username, me);
+    Object.keys(cloud.friends).forEach((key) => {
+      const fr = cloud.friends[key];
+      if (fr && !fr.deleted && (fr.a === me || fr.b === me)) {
+        const rec = { a: fr.a, b: fr.b, deleted: true, ts: Date.now() };
+        cloud.friends[key] = rec;
+        cloudPut("friends/" + key, rec);
+      }
+    });
+    cloudPut("users/" + me, { id: me, deleted: true, ts: Date.now() });
+    delete cloud.users[me];
+    publishPresence(false);
+    state.accounts = state.accounts.filter((a) => a.id !== me);
+    logoutAccount();
+    showToast("アカウントを削除しました");
+  }
+
+  function grantAdminRole() {
+    if (!isUserAdmin()) {
+      showToast("管理者のみ役割を付与できます");
+      return;
+    }
+    const sel = document.getElementById("admin-candidate-select");
+    const targetId = sel.value;
+    if (!targetId) return;
+    const acc = state.accounts.find((a) => a.id === targetId);
+    if (!acc) return;
+    acc.isAdmin = true;
+    if (state.currentUser && state.currentUser.id === acc.id) {
+      state.currentUser.isAdmin = true;
+    }
+    publishAdminFlag(acc.id, true);
+    saveState();
+    renderAdminPanel();
+    renderComposerPermissions();
+    showToast(`${acc.displayName}（@${acc.username}）に管理者役割を付与しました`);
+  }
+
+  function revokeAdminRole(accountId) {
+    if (!isUserAdmin()) {
+      showToast("管理者のみ操作できます");
+      return;
+    }
+    const acc = state.accounts.find((a) => a.id === accountId);
+    if (!acc) return;
+    if (normalizeUsername(acc.username) === ADMIN_USERNAME) {
+      showToast("takahisa の管理者役割は解除できません");
+      return;
+    }
+    acc.isAdmin = false;
+    if (state.currentUser && state.currentUser.id === acc.id) {
+      state.currentUser.isAdmin = false;
+    }
+    publishAdminFlag(acc.id, false);
+    saveState();
+    renderAdminPanel();
+    renderComposerPermissions();
+    showToast(`${acc.displayName} の管理者役割を解除しました`);
+  }
+
+  function handleProfileImageSelect(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file || !state.currentUser) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      downscaleImage(String(reader.result || ""), 192, (small) => {
+        state.currentUser.avatarData = small;
+        syncUserToAccounts();
+        publishMyAccountSoon();
+        saveState();
+        renderAvatarPreview();
+        renderMessages();
+        showToast("アバター画像を設定しました");
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearProfileImage() {
+    if (!state.currentUser) return;
+    state.currentUser.avatarData = "";
+    state.currentUser.imageZoom = 100;
+    syncUserToAccounts();
+    publishMyAccountSoon();
+    saveState();
+    renderAvatarPreview();
+    renderMessages();
+    showToast("初期アイコンに戻しました");
+  }
+
+  function setInnerImageZoom(val) {
+    if (!state.currentUser) return;
+    state.currentUser.imageZoom = Number(val) || 100;
+    syncUserToAccounts();
+    publishMyAccountSoon();
+    saveState();
+    renderAvatarPreview();
+    renderMessages();
+  }
+
+  function renderAvatarPreview() {
+    const user = state.currentUser || { displayName: "ユーザー", avatarData: "", imageZoom: 100 };
+    const zoom = (user.imageZoom || 100) / 100;
+    const label = document.getElementById("image-zoom-label");
+    const slider = document.getElementById("image-zoom-range");
+    if (label) label.textContent = `${user.imageZoom || 100}%`;
+    if (slider) slider.value = String(user.imageZoom || 100);
+
+    const initial = (user.displayName || "U").slice(0, 1).toUpperCase();
+    const contentHtml = user.avatarData
+      ? `<img src="${user.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
+      : `<span>${escapeHtml(initial)}</span>`;
+
+    const frame = document.getElementById("profile-preview-frame");
+    if (frame) {
+      frame.innerHTML = contentHtml;
+      frame.className = "fixed-avatar-box" + frameClassOf(user);
+    }
+  }
+
+  function toggleContentSidebar(forceClose = false) {
+    state.contentSidebarOpen = forceClose ? false : !state.contentSidebarOpen;
+    applyContentSidebarState();
+    saveState();
+  }
+
+  function applyContentSidebarState() {
+    const el = document.getElementById("sidebar-content");
+    const btn = document.getElementById("toggle-content-btn");
+    el.classList.toggle("collapsed", !state.contentSidebarOpen);
+    btn.textContent = state.contentSidebarOpen ? "設定サイドバーを隠す" : "設定サイドバーを開く";
+  }
+
+  function selectNavSection(sec) {
+    state.activeNavSection = sec;
+    state.contentSidebarOpen = true;
+    applyContentSidebarState();
+
+    ["groups", "friends", "requests", "users", "marks", "points", "admin", "style", "pattern", "avatar", "account", "security"].forEach((k) => {
+      document.getElementById("nav-" + k).classList.toggle("active", k === sec);
+      document.getElementById("panel-" + k).style.display = k === sec ? "block" : "none";
+    });
+
+    if (sec === "marks") renderMarksList();
+    if (sec === "points") renderPointsPanel();
+
+    if (sec === "account" && state.currentUser) {
+      document.getElementById("edit-display-name").value = state.currentUser.displayName || "";
+      document.getElementById("edit-username").value = state.currentUser.username || "";
+      document.getElementById("edit-bio").value = state.currentUser.bio || "";
+    }
+
+    saveState();
+  }
+
+  function setTheme(theme) {
+    state.theme = theme;
+    applyStyleSettings();
+    saveState();
+    showToast(theme === "dark" ? "ダークモードにしました" : "ライトモードにしました");
+  }
+
+  function toggleThemeQuick() {
+    setTheme(state.theme === "dark" ? "light" : "dark");
+  }
+
+  function setFontSize(fontClass) {
+    state.fontSize = fontClass;
+    applyStyleSettings();
+    saveState();
+    showToast("文字サイズを変更しました");
+  }
+
+  function setPattern(pattern) {
+    state.pattern = pattern;
+    applyStyleSettings();
+    saveState();
+    showToast("背景の模様を変更しました");
+  }
+
+  function applyStyleSettings() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    document.body.setAttribute("data-theme", state.theme);
+
+    const area = document.getElementById("messages-area");
+    area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid", "bg-anim-aurora", "bg-anim-sunset", "bg-anim-stars", "bg-anim-kraken", "font-sm", "font-md", "font-lg");
+    area.classList.add(state.pattern, state.fontSize || "font-md");
+
+    const lightBtn = document.getElementById("theme-light");
+    const darkBtn = document.getElementById("theme-dark");
+    if (lightBtn && darkBtn) {
+      lightBtn.classList.toggle("active", state.theme === "light");
+      darkBtn.classList.toggle("active", state.theme === "dark");
+    }
+
+    ["font-sm", "font-md", "font-lg"].forEach((f) => {
+      const el = document.getElementById(f);
+      if (el) el.classList.toggle("active", (state.fontSize || "font-md") === f);
+    });
+
+    ["bg-plain", "bg-dots", "bg-stripes", "bg-grid"].forEach((pat) => {
+      const el = document.getElementById("pat-" + pat);
+      if (el) el.classList.toggle("active", state.pattern === pat);
+    });
+
+    applyGroupTheme();
+  }
+
+  /* ======================================================================
+     グループごとのテーマ
+     ====================================================================== */
+  const GROUP_ACCENTS = [
+    { label: "全体設定", value: "" },
+    { label: "青", value: "#1a73e8" },
+    { label: "緑", value: "#10b981" },
+    { label: "ピンク", value: "#ec4899" },
+    { label: "オレンジ", value: "#f97316" },
+    { label: "紫", value: "#8b5cf6" },
+    { label: "赤", value: "#ef4444" }
+  ];
+  const GROUP_PATTERNS = [
+    { label: "全体設定", value: "" },
+    { label: "無地", value: "bg-plain" },
+    { label: "水玉", value: "bg-dots" },
+    { label: "ストライプ", value: "bg-stripes" },
+    { label: "方眼", value: "bg-grid" }
+  ];
+  const GROUP_MODES = [
+    { label: "全体設定", value: "" },
+    { label: "ライト", value: "light" },
+    { label: "ダーク", value: "dark" }
+  ];
+
+  function hexToRgba(hex, alpha) {
+    const h = String(hex || "").replace("#", "");
+    if (h.length !== 6) return "";
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function activeGroup() {
+    if (!state.activeTarget || state.activeTarget.type !== "group") return null;
+    return state.groups.find((g) => g.id === state.activeTarget.id) || null;
+  }
+
+  function applyGroupTheme() {
+    const chat = document.querySelector(".chat-main");
+    const area = document.getElementById("messages-area");
+    if (!chat || !area) return;
+
+    chat.removeAttribute("data-theme");
+    ["--accent", "--accent-soft", "--msg-me-bg"].forEach((p) => chat.style.removeProperty(p));
+
+    const g = activeGroup();
+    const t = g && g.theme ? g.theme : null;
+    if (!t) {
+      applyAnimBg(null);
+      return;
+    }
+
+    if (t.mode === "light" || t.mode === "dark") chat.setAttribute("data-theme", t.mode);
+    if (t.accent) {
+      chat.style.setProperty("--accent", t.accent);
+      chat.style.setProperty("--msg-me-bg", t.accent);
+      const soft = hexToRgba(t.accent, 0.16);
+      if (soft) chat.style.setProperty("--accent-soft", soft);
+    }
+    if (t.pattern) {
+      area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid");
+      area.classList.add(t.pattern);
+    }
+    applyAnimBg(t);
+  }
+
+  function setGroupThemeField(field, value) {
+    const g = activeGroup();
+    if (!g) return;
+    g.theme = { ...(g.theme || {}), [field]: value };
+    if (!g.isDefault && !g.owner && state.currentUser) {
+      g.owner = state.currentUser.id;
+      g.members = [state.currentUser.id];
+    }
+    publishGroupTheme(g);
+    saveState();
+    applyGroupTheme();
+    renderGroupManager();
+    showToast(`「${g.name}」のテーマを変更しました`);
+  }
+
+  function makeThemeButton(label, active, onClick, extraStyle) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pattern-btn" + (active ? " active" : "");
+    b.textContent = label;
+    if (extraStyle) b.style.cssText = extraStyle;
+    b.onclick = onClick;
+    return b;
+  }
+
+  /* ======================================================================
+     グループ管理（作成・削除・メンバー）
+     ====================================================================== */
+  function groupVisible(g) {
+    if (g.isDefault) return true;
+    if (!g.owner && !Array.isArray(g.members)) return true;
+    const me = state.currentUser;
+    if (!me) return false;
+    if (isUserAdmin()) return true;
+    return g.owner === me.id || (g.members || []).indexOf(me.id) >= 0;
+  }
+
+  function canManageGroup(g) {
+    if (!g || g.isDefault || !state.currentUser) return false;
+    return isUserAdmin() || g.owner === state.currentUser.id || !g.owner;
+  }
+
+  function ensureActiveTargetValid() {
+    const t = state.activeTarget;
+    let ok = true;
+    if (t.type === "group") {
+      const g = state.groups.find((x) => x.id === t.id);
+      ok = Boolean(g && groupVisible(g));
+    } else if (t.type === "dm") {
+      ok = state.friends.some((f) => f.id === t.id);
+    } else if (t.type === "board") {
+      ok = state.boards.some((b) => b.id === t.id);
+    }
+    if (!ok) {
+      const first = state.groups.find((x) => groupVisible(x));
+      state.activeTarget = first ? { type: "group", id: first.id } : { type: "board", id: state.boards[0].id };
+      replyingTo = null;
+    }
+  }
+
+  function createNewGroup() {
+    const input = document.getElementById("new-group-name");
+    const name = input.value.trim();
+    if (!name) {
+      showToast("グループ名を入力してください");
+      return;
+    }
+    const me = state.currentUser;
+    const id = "group-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5);
+    const g = { id, name, owner: me ? me.id : "", members: me ? [me.id] : [] };
+    state.groups.push(g);
+    state.messages["group:" + id] = [];
+    state.activeTarget = { type: "group", id };
+    groupManageOpen = true;
+    replyingTo = null;
+    input.value = "";
+    if (me && !me.isGuest) publishGroup(g);
+    saveState();
+    renderAll();
+    showToast(`「${name}」を作成しました`);
+  }
+
+  function deleteSelectedGroup() {
+    const g = activeGroup();
+    if (!g) return;
+    if (g.isDefault) {
+      showToast("このグループは削除できません");
+      return;
+    }
+    if (!canManageGroup(g)) {
+      showToast("グループを削除できるのは作成した人と管理者だけです");
+      return;
+    }
+    if (!confirm(`グループ「${g.name}」を削除しますか？\nメッセージも全員から消え、元に戻せません。`)) return;
+
+    const id = g.id;
+    const thread = "group:" + id;
+    (state.messages[thread] || []).forEach((m) => {
+      if (m.synced) cloudClear(msgTopic(thread, m.id));
+    });
+    if (state.currentUser && !state.currentUser.isGuest) {
+      const rec = { id, deleted: true, ts: Date.now() };
+      cloud.groups[id] = rec;
+      cloudPut("groups/" + id, rec);
+      cloudClear("gthemes/" + id);
+      delete cloud.gthemes[id];
+    }
+    const name = g.name;
+    removeGroupLocal(id);
+    saveState();
+    ensureActiveTargetValid();
+    renderAll();
+    showToast(`「${name}」を削除しました`);
+  }
+
+  function addMemberToGroup() {
+    const g = activeGroup();
+    if (!g || g.isDefault) return;
+    if (!canManageGroup(g)) {
+      showToast("メンバーを追加できるのは作成した人と管理者だけです");
+      return;
+    }
+    const sel = document.getElementById("gm-friend-select");
+    const uid = sel.value;
+    if (!uid) {
+      showToast("追加できるフレンドがいません");
+      return;
+    }
+    if (!Array.isArray(g.members)) g.members = [];
+    if (g.members.indexOf(uid) >= 0) return;
+    if (!g.owner && state.currentUser) {
+      g.owner = state.currentUser.id;
+      if (g.members.indexOf(g.owner) < 0) g.members.push(g.owner);
+    }
+    g.members.push(uid);
+    publishGroup(g);
+    saveState();
+    renderGroupManager();
+    renderBoardsAndGroups();
+    showToast(`${userLabel(uid)} さんをグループに追加しました`);
+  }
+
+  function removeMemberFromGroup(uid) {
+    const g = activeGroup();
+    if (!g || g.isDefault || !canManageGroup(g)) return;
+    if (uid === g.owner) return;
+    g.members = (g.members || []).filter((x) => x !== uid);
+    publishGroup(g);
+    saveState();
+    renderGroupManager();
+    showToast(`${userLabel(uid)} さんをグループから外しました`);
+  }
+
+  function renderGroupManager() {
+    const box = document.getElementById("group-manage");
+    if (!box) return;
+    const g = activeGroup();
+    if (!g) {
+      box.style.display = "none";
+      return;
+    }
+    if (!groupManageOpen) {
+      box.style.display = "none";
+      return;
+    }
+    box.style.display = "block";
+    document.getElementById("gm-name").textContent = g.name;
+
+    const manage = canManageGroup(g);
+    const listEl = document.getElementById("gm-member-list");
+    const addRow = document.getElementById("gm-add-row");
+    const addNote = document.getElementById("gm-add-note");
+    const sel = document.getElementById("gm-friend-select");
+    listEl.innerHTML = "";
+
+    const open = g.isDefault || (!g.owner && !Array.isArray(g.members));
+    if (open) {
+      document.getElementById("gm-count").textContent = "全員";
+      const note = document.createElement("div");
+      note.style.cssText = "font-size:0.76rem; color:var(--text-sub);";
+      note.textContent = "このグループは全員が参加しています。";
+      listEl.appendChild(note);
+      addRow.style.display = "none";
+      addNote.textContent = "";
+    } else {
+      const ids = Array.from(new Set([g.owner, ...(g.members || [])].filter(Boolean)));
+      document.getElementById("gm-count").textContent = String(ids.length);
+      ids.forEach((uid) => {
+        const u = userById(uid);
+        const row = document.createElement("div");
+        row.className = "friend-card";
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "friend-name-text";
+        nameSpan.textContent = u ? `${u.displayName} (@${u.username})` : "（不明な利用者）";
+        row.appendChild(nameSpan);
+        const actions = document.createElement("div");
+        actions.className = "friend-actions";
+        if (uid === g.owner) {
+          const badge = document.createElement("span");
+          badge.className = "role-badge";
+          badge.textContent = "作成者";
+          actions.appendChild(badge);
+        } else if (manage) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-secondary btn-sm";
+          btn.textContent = "外す";
+          btn.onclick = () => removeMemberFromGroup(uid);
+          actions.appendChild(btn);
+        }
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+
+      const prevVal = sel.value;
+      sel.innerHTML = "";
+      const candidates = state.friends.filter((f) => !String(f.id).startsWith("f-") && ids.indexOf(f.id) < 0);
+      if (candidates.length === 0) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "追加できるフレンドなし";
+        sel.appendChild(opt);
+      } else {
+        candidates.forEach((f) => {
+          const opt = document.createElement("option");
+          opt.value = f.id;
+          opt.textContent = `${f.displayName} (@${f.username})`;
+          sel.appendChild(opt);
+        });
+        if (prevVal && candidates.some((f) => f.id === prevVal)) sel.value = prevVal;
+      }
+      addRow.style.display = manage ? "flex" : "none";
+      addNote.textContent = manage ? "フレンドの中から選んで追加できます。" : "メンバーの追加は作成した人と管理者のみです。";
+    }
+
+    const theme = g.theme || {};
+    const modeEl = document.getElementById("gm-theme-mode");
+    const accentEl = document.getElementById("gm-theme-accent");
+    const patEl = document.getElementById("gm-theme-pattern");
+    modeEl.innerHTML = "";
+    accentEl.innerHTML = "";
+    patEl.innerHTML = "";
+    GROUP_MODES.forEach((o) => {
+      modeEl.appendChild(makeThemeButton(o.label, (theme.mode || "") === o.value, () => setGroupThemeField("mode", o.value)));
+    });
+    GROUP_ACCENTS.forEach((o) => {
+      const style = o.value ? `border-left:6px solid ${o.value};` : "";
+      accentEl.appendChild(makeThemeButton(o.label, (theme.accent || "") === o.value, () => setGroupThemeField("accent", o.value), style));
+    });
+    GROUP_PATTERNS.forEach((o) => {
+      patEl.appendChild(makeThemeButton(o.label, (theme.pattern || "") === o.value, () => setGroupThemeField("pattern", o.value)));
+    });
+
+    const delBtn = document.getElementById("gm-delete-btn");
+    delBtn.style.display = !g.isDefault && manage ? "inline-flex" : "none";
+  }
+
+  /* ======================================================================
+     ボイス
+     ====================================================================== */
+  /* ---------- ボイス窓（広げる／左下に小さく収納） ---------- */
+  let voiceWinMode = "hidden";
+  let voiceMicGain = null;
+  let voiceMonitorGain = null;
+  let voiceMonitorOn = false;
+  let camStream = null;
+  let camFacing = "user";
+  let groupManageOpen = true;
+
+  function applyVoiceWindow() {
+    const p = document.getElementById("voice-panel");
+    p.classList.toggle("active", voiceWinMode !== "hidden");
+    p.classList.toggle("mini", voiceWinMode === "mini");
+    const sizeBtn = document.getElementById("voice-size-btn");
+    if (sizeBtn) sizeBtn.textContent = voiceWinMode === "mini" ? "広げる" : "小さく";
+  }
+
+  function toggleVoicePanel() {
+    if (voiceWinMode === "hidden" || voiceWinMode === "mini") voiceWinMode = "open";
+    else voiceWinMode = voiceJoined || camStream ? "mini" : "hidden";
+    applyVoiceWindow();
+  }
+
+  function toggleVoiceSize() {
+    voiceWinMode = voiceWinMode === "mini" ? "open" : "mini";
+    applyVoiceWindow();
+  }
+
+  function closeVoiceWindow() {
+    voiceWinMode = voiceJoined || camStream ? "mini" : "hidden";
+    applyVoiceWindow();
+  }
+
+  function voiceSettings() {
+    if (!state.voice) state.voice = { mic: 100, spk: 100 };
+    return state.voice;
+  }
+
+  function initVoiceUi() {
+    const v = voiceSettings();
+    document.getElementById("vol-mic").value = String(v.mic);
+    document.getElementById("vol-spk").value = String(v.spk);
+    document.getElementById("vol-mic-label").textContent = v.mic + "%";
+    document.getElementById("vol-spk-label").textContent = v.spk + "%";
+    applyVoiceWindow();
+  }
+
+  function applyVoiceVolumes() {
+    const v = voiceSettings();
+    if (voiceMicGain) voiceMicGain.gain.value = v.mic / 100;
+    if (voiceMonitorGain) voiceMonitorGain.gain.value = voiceMonitorOn ? v.spk / 100 : 0;
+  }
+
+  function setVoiceVolume(kind, val) {
+    const v = voiceSettings();
+    v[kind] = Number(val) || 0;
+    document.getElementById("vol-" + kind + "-label").textContent = v[kind] + "%";
+    applyVoiceVolumes();
+    saveStateSoon();
+  }
+
+  function toggleVoiceMonitor(on) {
+    voiceMonitorOn = Boolean(on);
+    applyVoiceVolumes();
+    if (on && !voiceJoined) showToast("通話に参加すると自分の声が聞こえます");
+  }
+
+  async function joinVoiceCall() {
+    if (voiceJoined) return;
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          voiceAudioCtx = new AudioCtx();
+          const src = voiceAudioCtx.createMediaStreamSource(voiceStream);
+          voiceMicGain = voiceAudioCtx.createGain();
+          voiceMonitorGain = voiceAudioCtx.createGain();
+          voiceAnalyser = voiceAudioCtx.createAnalyser();
+          voiceAnalyser.fftSize = 256;
+          src.connect(voiceMicGain);
+          voiceMicGain.connect(voiceAnalyser);
+          voiceMicGain.connect(voiceMonitorGain);
+          voiceMonitorGain.connect(voiceAudioCtx.destination);
+          applyVoiceVolumes();
+          startVoiceMeterLoop();
+        }
+      }
+      voiceJoined = true;
+      voiceMuted = false;
+      updateVoiceUi();
+      showToast("ボイス通話に参加しました");
+    } catch {
+      voiceJoined = true;
+      voiceMuted = false;
+      updateVoiceUi();
+      showToast("マイク許可なしのため聴取・待機モードで参加しました");
+    }
+  }
+
+  function startVoiceMeterLoop() {
+    if (!voiceAnalyser) return;
+    const data = new Uint8Array(voiceAnalyser.frequencyBinCount);
+    const fill = document.getElementById("voice-meter-fill");
+    const tick = () => {
+      if (!voiceJoined || !voiceAnalyser) return;
+      voiceAnalyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      const avg = Math.min(100, Math.round((sum / data.length / 128) * 100));
+      if (fill) fill.style.width = voiceMuted ? "0%" : `${avg}%`;
+      voiceMeterRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function toggleMuteVoice() {
+    if (!voiceJoined) return;
+    voiceMuted = !voiceMuted;
+    if (voiceStream) {
+      voiceStream.getAudioTracks().forEach((t) => {
+        t.enabled = !voiceMuted;
+      });
+    }
+    updateVoiceUi();
+    showToast(voiceMuted ? "マイクを切りました" : "マイクをオンにしました");
+  }
+
+  function leaveVoiceCall() {
+    voiceJoined = false;
+    voiceMuted = false;
+    if (voiceMeterRaf) cancelAnimationFrame(voiceMeterRaf);
+    if (voiceStream) {
+      voiceStream.getTracks().forEach((t) => t.stop());
+      voiceStream = null;
+    }
+    if (voiceAudioCtx) {
+      voiceAudioCtx.close().catch(() => {});
+      voiceAudioCtx = null;
+    }
+    voiceAnalyser = null;
+    voiceMicGain = null;
+    voiceMonitorGain = null;
+    stopCamera();
+    const fill = document.getElementById("voice-meter-fill");
+    if (fill) fill.style.width = "0%";
+    updateVoiceUi();
+  }
+
+  function updateVoiceUi() {
+    const label = document.getElementById("voice-status-label");
+    const joinBtn = document.getElementById("voice-join-btn");
+    const muteBtn = document.getElementById("voice-mute-btn");
+    const leaveBtn = document.getElementById("voice-leave-btn");
+    if (!voiceJoined) {
+      label.textContent = "ボイス通話：待機中";
+      joinBtn.disabled = false;
+      muteBtn.disabled = true;
+      leaveBtn.disabled = true;
+      muteBtn.textContent = "マイク切";
+    } else {
+      label.textContent = voiceMuted ? "通話中（マイク切）" : "通話中（マイク入）";
+      joinBtn.disabled = true;
+      muteBtn.disabled = false;
+      leaveBtn.disabled = false;
+      muteBtn.textContent = voiceMuted ? "マイク入" : "マイク切";
+    }
+    const camBtn = document.getElementById("cam-toggle-btn");
+    const flipBtn = document.getElementById("cam-flip-btn");
+    if (camBtn) camBtn.textContent = camStream ? "カメラ OFF" : "カメラ ON";
+    if (flipBtn) flipBtn.textContent = "前後切替（" + (camFacing === "user" ? "前" : "後") + "）";
+  }
+
+  /* ---------- カメラ（前後切替） ---------- */
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("この端末ではカメラを使えません");
+      return;
+    }
+    try {
+      if (camStream) camStream.getTracks().forEach((t) => t.stop());
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing } }, audio: false });
+      const vid = document.getElementById("voice-video");
+      vid.srcObject = camStream;
+      vid.style.display = "block";
+      vid.style.transform = camFacing === "user" ? "scaleX(-1)" : "none";
+      updateVoiceUi();
+    } catch {
+      camStream = null;
+      updateVoiceUi();
+      showToast("カメラを使えません（許可を確認してください）");
+    }
+  }
+
+  function stopCamera() {
+    if (camStream) camStream.getTracks().forEach((t) => t.stop());
+    camStream = null;
+    const vid = document.getElementById("voice-video");
+    if (vid) {
+      vid.srcObject = null;
+      vid.style.display = "none";
+    }
+    updateVoiceUi();
+  }
+
+  function toggleCamera() {
+    if (camStream) stopCamera();
+    else startCamera();
+  }
+
+  function flipCamera() {
+    camFacing = camFacing === "user" ? "environment" : "user";
+    if (camStream) startCamera();
+    else {
+      updateVoiceUi();
+      showToast("カメラをONにすると切り替わります");
+    }
+  }
+
+  /* ---------- 強調（固定の進化版） ---------- */
+  let lastSel = { mid: "", text: "", at: 0 };
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const txt = sel.toString().trim();
+    if (!txt) return;
+    let n = sel.anchorNode;
+    if (n && n.nodeType === 3) n = n.parentNode;
+    const b = n && n.closest ? n.closest(".msg-bubble") : null;
+    if (!b || !b.dataset.mid) return;
+    lastSel = { mid: b.dataset.mid, text: txt.slice(0, 300), at: Date.now() };
+  });
+
+  function formatBytes(n) {
+    if (n < 1024) return n + "B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + "KB";
+    return (n / 1024 / 1024).toFixed(1) + "MB";
+  }
+
+  function appendHighlightedText(parent, text, hl) {
+    const ranges = [];
+    (hl || []).forEach((h) => {
+      if (!h || !h.t) return;
+      const i = text.indexOf(h.t);
+      if (i >= 0) ranges.push({ s: i, e: i + h.t.length, c: h.c });
+    });
+    ranges.sort((a, b) => a.s - b.s);
+    let pos = 0;
+    ranges.forEach((r) => {
+      if (r.s < pos) return;
+      if (r.s > pos) parent.appendChild(document.createTextNode(text.slice(pos, r.s)));
+      const mk = document.createElement("mark");
+      mk.className = r.c === "r" ? "hl-r" : "hl-y";
+      mk.textContent = text.slice(r.s, r.e);
+      parent.appendChild(mk);
+      pos = r.e;
+    });
+    if (pos < text.length) parent.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function addHighlight(msgId, color) {
+    const key = getThreadKey();
+    const msg = (state.messages[key] || []).find((m) => m.id === msgId);
+    if (!msg) return;
+    const full = (msg.text || "").trim();
+    let t = lastSel.mid === msgId && Date.now() - lastSel.at < 20000 ? lastSel.text : "";
+    if (!t || (msg.text || "").indexOf(t) < 0) t = full;
+    if (!t) {
+      showToast("強調する文字がありません。文字を選んでから押してください");
+      return;
+    }
+    msg.hl = (msg.hl || []).filter((h) => h.t !== t);
+    msg.hl.push({ t, c: color });
+    lastSel = { mid: "", text: "", at: 0 };
+    publishMessage(key, msg);
+    saveState();
+    renderMessages();
+    renderMarksList();
+    showToast(color === "r" ? "注意として強調しました" : "強調しました");
+  }
+
+  function clearHighlight(msgId) {
+    const key = getThreadKey();
+    const msg = (state.messages[key] || []).find((m) => m.id === msgId);
+    if (!msg) return;
+    msg.hl = [];
+    publishMessage(key, msg);
+    saveState();
+    renderMessages();
+    renderMarksList();
+    showToast("強調を解除しました");
+  }
+
+  function scrollToMessage(id) {
+    const find = () => document.querySelector('.msg-row[data-mid="' + id + '"]');
+    let row = find();
+    if (!row) {
+      document.getElementById("message-search").value = "";
+      renderMessages();
+      row = find();
+    }
+    if (!row) return;
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    row.classList.add("msg-flash");
+    setTimeout(() => row.classList.remove("msg-flash"), 1700);
+  }
+
+  function renderMarksList() {
+    const el = document.getElementById("marks-list");
+    if (!el) return;
+    el.innerHTML = "";
+    const list = (state.messages[getThreadKey()] || []).filter((m) => m.hl && m.hl.length);
+    if (list.length === 0) {
+      el.innerHTML = '<div style="font-size:0.78rem; color:var(--text-sub);">このチャットに強調したメッセージはまだありません。</div>';
+      return;
+    }
+    list.forEach((m) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "friend-card";
+      card.style.cssText = "width:100%; display:block; text-align:left; color:inherit; cursor:pointer;";
+      const head = document.createElement("div");
+      head.style.cssText = "font-size:0.7rem; color:var(--text-sub); margin-bottom:3px;";
+      head.textContent = `${m.senderDisplayName || "ユーザー"}  ${m.time || ""}`;
+      card.appendChild(head);
+      m.hl.forEach((h) => {
+        const row = document.createElement("div");
+        row.style.marginBottom = "3px";
+        const mk = document.createElement("mark");
+        mk.className = h.c === "r" ? "hl-r" : "hl-y";
+        mk.textContent = h.t;
+        row.appendChild(mk);
+        card.appendChild(row);
+      });
+      card.onclick = () => scrollToMessage(m.id);
+      el.appendChild(card);
+    });
+  }
+
+  /* ---------- T-point（獲得・ショップ） ---------- */
+  const SHOP_ITEMS = {
+    frame: [
+      { id: "gold", name: "ゴールド", cost: 30 },
+      { id: "neon", name: "ネオンブルー", cost: 60 },
+      { id: "sakura", name: "さくら", cost: 80 },
+      { id: "rainbow", name: "レインボー（動く）", cost: 150 },
+      { id: "squid", name: "クラーケン（管理者限定）", cost: 0, admin: true }
+    ],
+    bg: [
+      { id: "aurora", name: "オーロラ（動く）", cost: 100 },
+      { id: "sunset", name: "夕焼け（動く）", cost: 120 },
+      { id: "stars", name: "流れ星（動く）", cost: 200 },
+      { id: "kraken", name: "深海クラーケン（管理者限定）", cost: 0, admin: true }
+    ]
+  };
+  const ANIM_BGS = ["aurora", "sunset", "stars", "kraken"];
+  let lastAwardAt = 0;
+  let publishLaterTimer = null;
+
+  function pointsOf(u) {
+    return u ? Math.max(0, (u.earned || 0) - (u.spent || 0)) : 0;
+  }
+
+  function frameClassOf(u) {
+    const f = u && u.equip && u.equip.frame;
+    if (!f) return "";
+    const it = SHOP_ITEMS.frame.find((x) => x.id === f);
+    if (it && it.admin && !isUserAdmin(u)) return "";
+    return " frame-" + f;
+  }
+
+  function publishMyAccountLater() {
+    clearTimeout(publishLaterTimer);
+    publishLaterTimer = setTimeout(publishMyAccount, 5000);
+  }
+
+  function awardPoint() {
+    const me = state.currentUser;
+    if (!me || me.isGuest) return;
+    const now = Date.now();
+    if (now - lastAwardAt < 3000) return;
+    lastAwardAt = now;
+    me.earned = (me.earned || 0) + 1;
+    syncUserToAccounts();
+    publishMyAccountLater();
+    renderBottomAccountSummary();
+    if (state.activeNavSection === "points") renderPointsPanel();
+  }
+
+  function applyAnimBg(t) {
+    const area = document.getElementById("messages-area");
+    if (!area) return;
+    ANIM_BGS.forEach((b) => area.classList.remove("bg-anim-" + b));
+    const me = state.currentUser;
+    let b = me && !me.isGuest && me.equip && me.equip.bg;
+    if (b === "kraken" && !isUserAdmin()) b = "";
+    if (b && !(t && t.pattern)) {
+      area.classList.remove("bg-plain", "bg-dots", "bg-stripes", "bg-grid");
+      area.classList.add("bg-anim-" + b);
+    }
+  }
+
+  function equipShopItem(kind, id) {
+    const me = state.currentUser;
+    if (!me || me.isGuest) return;
+    const wanted = (SHOP_ITEMS[kind] || []).find((x) => x.id === id);
+    if (wanted && wanted.admin && !isUserAdmin()) {
+      showToast("管理者だけが使えます");
+      return;
+    }
+    me.equip = { ...(me.equip || {}), [kind]: id };
+    syncUserToAccounts();
+    publishMyAccount();
+    saveState();
+    applyStyleSettings();
+    renderBottomAccountSummary();
+    renderMessages();
+    renderPointsPanel();
+  }
+
+  function buyShopItem(kind, id) {
+    const me = state.currentUser;
+    if (!me || me.isGuest) return;
+    const it = (SHOP_ITEMS[kind] || []).find((x) => x.id === id);
+    if (!it) return;
+    me.inv = me.inv || [];
+    const key = kind + ":" + id;
+    if (me.inv.indexOf(key) >= 0) return;
+    if (pointsOf(me) < it.cost) {
+      showToast("T-pointが足りません（あと" + (it.cost - pointsOf(me)) + "）");
+      return;
+    }
+    me.spent = (me.spent || 0) + it.cost;
+    me.inv.push(key);
+    equipShopItem(kind, id);
+    showToast(`「${it.name}」を手に入れました`);
+  }
+
+  function renderPointsPanel() {
+    const el = document.getElementById("points-body");
+    if (!el) return;
+    el.innerHTML = "";
+    const me = state.currentUser;
+    if (!me || me.isGuest) {
+      el.innerHTML = '<div style="font-size:0.78rem; color:var(--text-sub);">ゲストはT-pointを貯められません。登録するとメッセージを送るたびに+1貯まります。</div>';
+      return;
+    }
+    const box = document.createElement("div");
+    box.className = "section-box";
+    box.innerHTML = '<div style="font-size:0.74rem; color:var(--text-sub);">いまのT-point</div>' +
+      '<div class="points-big">' + pointsOf(me) + '</div>' +
+      '<div style="font-size:0.7rem; color:var(--text-sub); line-height:1.5; margin-top:4px;">メッセージを送るたびに+1（連続送信は3秒に1回まで）。貯めて、フレームや動く背景と交換できます。</div>';
+    el.appendChild(box);
+
+    [["frame", "アバターのフレーム（全員に見えます）"], ["bg", "動く背景（自分の画面）"]].forEach(([kind, title]) => {
+      const h = document.createElement("div");
+      h.className = "section-title";
+      h.textContent = title;
+      el.appendChild(h);
+
+      const equipped = (me.equip && me.equip[kind]) || "";
+      const owned = me.inv || [];
+
+      if (equipped) {
+        const off = document.createElement("div");
+        off.className = "friend-card";
+        const lab = document.createElement("span");
+        lab.textContent = "使用中をやめる";
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-secondary btn-sm";
+        b.textContent = "外す";
+        b.onclick = () => equipShopItem(kind, "");
+        off.appendChild(lab);
+        off.appendChild(b);
+        el.appendChild(off);
+      }
+
+      SHOP_ITEMS[kind].filter((x) => !x.admin || isUserAdmin()).forEach((it) => {
+        const row = document.createElement("div");
+        const isOwned = it.admin ? isUserAdmin() : owned.indexOf(kind + ":" + it.id) >= 0;
+        row.className = "friend-card" + (equipped === it.id ? " active-dm" : "");
+        const left = document.createElement("span");
+        left.style.cssText = "display:flex; align-items:center; gap:8px; min-width:0;";
+        const sw = document.createElement("span");
+        sw.className = kind === "frame" ? "shop-swatch frame-" + it.id : "shop-swatch-bg bg-anim-" + it.id;
+        const nm = document.createElement("span");
+        nm.className = "friend-name-text";
+        nm.textContent = it.name + (isOwned ? "" : `（${it.cost}pt）`);
+        left.appendChild(sw);
+        left.appendChild(nm);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        if (isOwned) {
+          if (equipped === it.id) {
+            btn.className = "btn btn-secondary btn-sm";
+            btn.textContent = "使用中";
+            btn.disabled = true;
+          } else {
+            btn.className = "btn btn-primary btn-sm";
+            btn.style.width = "auto";
+            btn.textContent = "使う";
+            btn.onclick = () => equipShopItem(kind, it.id);
+          }
+        } else {
+          btn.className = "btn btn-primary btn-sm";
+          btn.style.width = "auto";
+          btn.textContent = "交換";
+          btn.disabled = pointsOf(me) < it.cost;
+          btn.onclick = () => buyShopItem(kind, it.id);
+        }
+        row.appendChild(left);
+        row.appendChild(btn);
+        el.appendChild(row);
+      });
+    });
+  }
+
+  /* ---------- スパム対策 ---------- */
+  const spamState = { times: [], lastText: "", lastTextAt: 0, mutedUntil: 0, reqTimes: [] };
+
+  function checkMessageSpam(text) {
+    if (isUserAdmin()) return true;
+    const now = Date.now();
+    if (now < spamState.mutedUntil) {
+      showToast(`スパム対策のため、あと${Math.ceil((spamState.mutedUntil - now) / 1000)}秒は送信できません`);
+      return false;
+    }
+    if (text && text.length > 1000) {
+      showToast("1通は1000文字までです");
+      return false;
+    }
+    const last = spamState.times[spamState.times.length - 1];
+    if (last && now - last < 800) {
+      showToast("送信が速すぎます。少し待ってください");
+      return false;
+    }
+    if (text && text === spamState.lastText && now - spamState.lastTextAt < 20000) {
+      showToast("同じ内容を続けて送ることはできません");
+      return false;
+    }
+    spamState.times = spamState.times.filter((t) => now - t < 10000);
+    if (spamState.times.length >= 6) {
+      spamState.mutedUntil = now + 30000;
+      showToast("短時間に送りすぎです。30秒間送信できません");
+      return false;
+    }
+    spamState.times.push(now);
+    if (text) {
+      spamState.lastText = text;
+      spamState.lastTextAt = now;
+    }
+    return true;
+  }
+
+  /* ---------- 管理者：利用者の管理 ---------- */
+  function renderAdminUserManage() {
+    const el = document.getElementById("admin-user-manage");
+    if (!el) return;
+    el.innerHTML = "";
+    if (!isUserAdmin()) {
+      el.innerHTML = '<div style="font-size:0.78rem; color:var(--text-sub);">管理者だけが使えます。</div>';
+      return;
+    }
+    const me = myId();
+    allUsers().forEach((u) => {
+      const row = document.createElement("div");
+      row.className = "friend-card";
+      const nm = document.createElement("span");
+      nm.className = "friend-name-text";
+      nm.textContent = `${u.displayName} (@${u.username}) / ${pointsOf(u)}pt`;
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+      const pt = document.createElement("button");
+      pt.type = "button";
+      pt.className = "btn btn-secondary btn-sm";
+      pt.textContent = "pt変更";
+      pt.onclick = () => adminSetPoints(u.id);
+      actions.appendChild(pt);
+      if (u.id !== me && normalizeUsername(u.username) !== ADMIN_USERNAME) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-danger btn-sm";
+        del.textContent = "削除";
+        del.onclick = () => adminDeleteAccount(u.id);
+        actions.appendChild(del);
+      }
+      row.appendChild(nm);
+      row.appendChild(actions);
+      el.appendChild(row);
+    });
+  }
+
+  function adminSetPoints(uid) {
+    if (!isUserAdmin()) {
+      showToast("管理者だけが操作できます");
+      return;
+    }
+    const u = userById(uid);
+    if (!u) return;
+    const cur = pointsOf(u);
+    const input = prompt(`${u.displayName} さんの新しいT-pointを入力してください（現在 ${cur}）`, String(cur));
+    if (input === null) return;
+    const n = Math.floor(Number(input));
+    if (!Number.isFinite(n) || n < 0 || n > 1000000) {
+      showToast("0〜1000000の数字を入力してください");
+      return;
+    }
+    const delta = n - cur;
+    if (delta === 0) return;
+    let earned = u.earned || 0;
+    let spent = u.spent || 0;
+    if (delta > 0) earned += delta;
+    else spent += -delta;
+
+    if (uid === myId()) {
+      state.currentUser.earned = earned;
+      state.currentUser.spent = spent;
+      syncUserToAccounts();
+      publishMyAccount();
+      renderBottomAccountSummary();
+    } else {
+      const base = cloud.users[uid] || u;
+      const rec = {
+        id: uid,
+        displayName: base.displayName,
+        username: base.username,
+        bio: base.bio || "",
+        avatarData: base.avatarData || "",
+        imageZoom: base.imageZoom || 100,
+        passHash: base.passHash || "",
+        earned,
+        spent,
+        inv: base.inv || [],
+        equip: base.equip || {},
+        ts: Date.now()
+      };
+      cloud.users[uid] = rec;
+      cloudPut("users/" + uid, rec);
+      upsertAccount(rec);
+    }
+    saveState();
+    renderAdminUserManage();
+    renderPointsPanel();
+    showToast(`${u.displayName} さんのT-pointを ${n} にしました`);
+  }
+
+  function adminDeleteAccount(uid) {
+    if (!isUserAdmin()) {
+      showToast("管理者だけが操作できます");
+      return;
+    }
+    const u = userById(uid);
+    if (!u) return;
+    if (uid === myId() || normalizeUsername(u.username) === ADMIN_USERNAME) {
+      showToast("このアカウントは削除できません");
+      return;
+    }
+    if (!confirm(`${u.displayName} (@${u.username}) のアカウントを削除しますか？\nこの操作は元に戻せません。`)) return;
+
+    Object.keys(cloud.friends).forEach((key) => {
+      const fr = cloud.friends[key];
+      if (fr && !fr.deleted && (fr.a === uid || fr.b === uid)) {
+        const rec = { a: fr.a, b: fr.b, deleted: true, ts: Date.now() };
+        cloud.friends[key] = rec;
+        cloudPut("friends/" + key, rec);
+      }
+    });
+    releaseUsername(u.username, uid);
+    cloudPut("users/" + uid, { id: uid, deleted: true, ts: Date.now() });
+    publishAdminFlag(uid, false);
+    delete cloud.users[uid];
+    state.accounts = state.accounts.filter((a) => a.id !== uid);
+    state.groups.forEach((g) => {
+      if (Array.isArray(g.members) && g.members.indexOf(uid) >= 0 && g.owner !== uid) {
+        g.members = g.members.filter((x) => x !== uid);
+        publishGroup(g);
+      }
+    });
+    rebuildFriendsFromCloud();
+    saveState();
+    renderAll();
+    showToast(`${u.displayName} さんのアカウントを削除しました`);
+  }
+
+  function openGoogle() {
+    window.open("https://www.google.com/", "_blank", "noopener");
+  }
+
+  /* ======================================================================
+     フレンド・申請
+     ====================================================================== */
+  function relationWith(uid) {
+    const me = myId();
+    if (!me) return "none";
+    const fr = cloud.friends[pairKey(me, uid)];
+    if (fr && !fr.deleted) return "friend";
+    if (state.friends.some((f) => f.id === uid)) return "friend";
+    const incoming = cloud.reqs[me + "/" + uid];
+    if (incoming && incoming.status === "pending") return "incoming";
+    const sent = cloud.reqs[uid + "/" + me];
+    if (sent && sent.status === "pending") return "sent";
+    return "none";
+  }
+
+  function addFriend() {
+    const input = document.getElementById("new-friend-name");
+    const raw = input.value.trim();
+    if (!raw) {
+      showToast("名前を入力してください");
+      return;
+    }
+    if (!state.currentUser || state.currentUser.isGuest) {
+      showToast("ゲストはフレンド申請できません");
+      return;
+    }
+    const n = normalizeUsername(raw);
+    const users = allUsers();
+    const target =
+      users.find((u) => normalizeUsername(u.username) === n) ||
+      users.find((u) => u.displayName === raw) ||
+      users.find((u) => normalizeUsername(u.displayName) === n);
+    if (!target) {
+      showToast("その利用者は登録されていません");
+      return;
+    }
+    if (sendFriendRequest(target.id)) input.value = "";
+  }
+
+  function sendFriendRequest(targetId) {
+    const me = state.currentUser;
+    if (!me || me.isGuest) {
+      showToast("ゲストはフレンド申請できません");
+      return false;
+    }
+    if (targetId === me.id) {
+      showToast("自分には申請できません");
+      return false;
+    }
+    const rel = relationWith(targetId);
+    if (rel === "friend") {
+      showToast("すでにフレンドです");
+      return false;
+    }
+    if (rel === "sent") {
+      showToast("すでに申請を送っています");
+      return false;
+    }
+    if (rel === "incoming") {
+      acceptFriendRequest(targetId);
+      return true;
+    }
+    if (!isUserAdmin()) {
+      const nowT = Date.now();
+      spamState.reqTimes = spamState.reqTimes.filter((t) => nowT - t < 60000);
+      if (spamState.reqTimes.length >= 6) {
+        showToast("フレンド申請が多すぎます。1分ほど待ってください");
+        return false;
+      }
+      spamState.reqTimes.push(nowT);
+    }
+    const rec = { from: me.id, to: targetId, status: "pending", ts: Date.now() };
+    cloud.reqs[targetId + "/" + me.id] = rec;
+    cloudPut("reqs/" + targetId + "/" + me.id, rec);
+    renderFriends();
+    showToast(cloudConnected ? `${userLabel(targetId)} さんに申請を送りました` : "オフラインです。接続できたら申請が届きます");
+    return true;
+  }
+
+  function acceptFriendRequest(fromId) {
+    const me = myId();
+    if (!me) return;
+    publishFriendship(me, fromId, fromId);
+    cloudClear("reqs/" + me + "/" + fromId);
+    delete cloud.reqs[me + "/" + fromId];
+    rebuildFriendsFromCloud();
+    saveState();
+    renderFriends();
+    renderGroupManager();
+    showToast(`${userLabel(fromId)} さんとフレンドになりました`);
+  }
+
+  function rejectFriendRequest(fromId) {
+    const me = myId();
+    if (!me) return;
+    const key = me + "/" + fromId;
+    const old = cloud.reqs[key] || { from: fromId, to: me };
+    const rec = { ...old, status: "rejected", ts: Date.now() };
+    cloud.reqs[key] = rec;
+    cloudPut("reqs/" + key, rec);
+    renderFriends();
+    showToast("申請を見送りました");
+  }
+
+  function cancelFriendRequest(toId) {
+    const me = myId();
+    if (!me) return;
+    cloudClear("reqs/" + toId + "/" + me);
+    delete cloud.reqs[toId + "/" + me];
+    renderFriends();
+    showToast("申請を消しました");
+  }
+
+  function rebuildFriendsFromCloud() {
+    const me = myId();
+    if (!me || !cloudReady) return;
+    const legacy = state.friends.filter((f) => String(f.id).startsWith("f-"));
+    const out = [];
+    Object.keys(cloud.friends).forEach((k) => {
+      const fr = cloud.friends[k];
+      if (!fr || fr.deleted) return;
+      let other = null;
+      if (fr.a === me) other = fr.b;
+      else if (fr.b === me) other = fr.a;
+      if (!other) return;
+      const u = userById(other);
+      if (!u) return;
+      out.push({
+        id: other,
+        displayName: u.displayName,
+        username: u.username,
+        online: isOnline(other),
+        blocked: Boolean(state.blocked[other])
+      });
+    });
+    out.sort((a, b) => String(a.displayName).localeCompare(String(b.displayName), "ja"));
+    state.friends = [...out, ...legacy];
+    state.friendsOwner = me;
+  }
+
+  function toggleBlockFriend(friendId) {
+    const friend = state.friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    friend.blocked = !friend.blocked;
+    if (!String(friend.id).startsWith("f-")) state.blocked[friend.id] = friend.blocked;
+    saveState();
+    renderFriends();
+    renderComposerPermissions();
+    showToast(friend.blocked ? `${friend.displayName} をブロックしました` : `${friend.displayName} のブロックを解除しました`);
+  }
+
+  function dmThreadKeyFor(friendId) {
+    if (String(friendId).startsWith("f-") || !state.currentUser) return "dm:" + friendId;
+    return "dm:" + pairKey(state.currentUser.id, friendId);
+  }
+
+  function deleteFriend(friendId) {
+    const friend = state.friends.find((f) => f.id === friendId);
+    if (!friend) return;
+    if (!confirm(`${friend.displayName} をフレンドから削除しますか？`)) return;
+    const me = myId();
+    const thread = dmThreadKeyFor(friendId);
+    if (me && !String(friendId).startsWith("f-")) {
+      const key = pairKey(me, friendId);
+      const parts = key.split("~");
+      const rec = { a: parts[0], b: parts[1], deleted: true, ts: Date.now() };
+      cloud.friends[key] = rec;
+      cloudPut("friends/" + key, rec);
+      (state.messages[thread] || []).forEach((m) => {
+        if (m.synced) cloudClear(msgTopic(thread, m.id));
+      });
+    }
+    state.friends = state.friends.filter((f) => f.id !== friendId);
+    delete state.messages[thread];
+    if (state.activeTarget.type === "dm" && state.activeTarget.id === friendId) {
+      state.activeTarget = state.groups[0] ? { type: "group", id: state.groups[0].id } : { type: "board", id: "board-main" };
+    }
+    saveState();
+    renderAll();
+    showToast(`${friend.displayName} を削除しました`);
+  }
+
+  function selectTarget(type, id) {
+    if (type === "group" && state.activeTarget.type === "group" && state.activeTarget.id === id) {
+      groupManageOpen = !groupManageOpen;
+      renderGroupManager();
+      showToast(groupManageOpen ? "グループ設定を開きました" : "グループ設定を閉じました");
+      return;
+    }
+    groupManageOpen = true;
+    state.activeTarget = { type, id };
+    replyingTo = null;
+    document.getElementById("message-search").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function getActiveDmFriend() {
+    if (state.activeTarget.type !== "dm") return null;
+    if (state.activeTarget.id === "f-ai") {
+      return { id: "f-ai", displayName: "AI アシスタント", username: "ai", online: true, isAI: true, blocked: false };
+    }
+    return state.friends.find((f) => f.id === state.activeTarget.id) || null;
+  }
+
+  function getThreadKey() {
+    const t = state.activeTarget;
+    if (t.type === "dm") {
+      const f = getActiveDmFriend();
+      if (f) return dmThreadKeyFor(f.id);
+      return "dm:" + t.id;
+    }
+    return `${t.type}:${t.id}`;
+  }
+
+  function startReply(msgId) {
+    if (state.activeTarget.type === "board" && !isUserAdmin()) {
+      showToast("掲示板は管理者のみ書き込めます");
+      return;
+    }
+    const list = state.messages[getThreadKey()] || [];
+    const target = list.find((m) => m.id === msgId);
+    if (!target) return;
+    replyingTo = { senderDisplayName: target.senderDisplayName, text: target.text || target.media?.name || "" };
+    document.getElementById("reply-preview-text").textContent = `返信先: ${target.senderDisplayName} - ${replyingTo.text}`;
+    document.getElementById("reply-bar").classList.add("active");
+    document.getElementById("message-input").focus();
+  }
+
+  function cancelReply() {
+    replyingTo = null;
+    document.getElementById("reply-bar").classList.remove("active");
+  }
+
+  function isOwnMessage(msg) {
+    if (!state.currentUser) return false;
+    if (msg.senderId) return msg.senderId === state.currentUser.id;
+    if (msg.senderUsername && normalizeUsername(msg.senderUsername) === normalizeUsername(state.currentUser.username)) return true;
+    return Boolean(msg.isMe);
+  }
+
+  function openEditMessageModal(msgId) {
+    const list = state.messages[getThreadKey()] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg || !isOwnMessage(msg)) {
+      showToast("自分が送ったメッセージだけ編集できます");
+      return;
+    }
+    editingMsgId = msgId;
+    document.getElementById("edit-msg-input").value = msg.text || "";
+    document.getElementById("edit-msg-modal").classList.add("active");
+    document.getElementById("edit-msg-input").focus();
+  }
+
+  function closeEditMessageModal(e) {
+    if (e && e.target !== document.getElementById("edit-msg-modal")) return;
+    editingMsgId = null;
+    document.getElementById("edit-msg-modal").classList.remove("active");
+  }
+
+  function saveEditedMessage() {
+    if (!editingMsgId) return;
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === editingMsgId);
+    if (!msg || !isOwnMessage(msg)) return;
+
+    const newText = document.getElementById("edit-msg-input").value.trim();
+    if (!newText && !msg.media) {
+      showToast("メッセージ内容を入力してください");
+      return;
+    }
+
+    msg.text = newText;
+    msg.edited = true;
+    editingMsgId = null;
+    document.getElementById("edit-msg-modal").classList.remove("active");
+    publishMessage(key, msg);
+    saveState();
+    renderMessages();
+    showToast("メッセージを編集しました");
+  }
+
+  function deleteOwnMessage(msgId) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg || !isOwnMessage(msg)) {
+      showToast("自分が送ったメッセージだけ削除できます");
+      return;
+    }
+    if (!confirm("このメッセージを削除しますか？")) return;
+
+    if (msg.synced) cloudClear(msgTopic(key, msg.id));
+    state.messages[key] = list.filter((m) => m.id !== msgId);
+    saveState();
+    renderMessages();
+    showToast("メッセージを削除しました");
+  }
+
+  function toggleReaction(msgId, label) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg) return;
+    if (!msg.reactions) msg.reactions = {};
+    msg.reactions[label] = msg.reactions[label] ? 0 : 1;
+    if (!msg.reactions[label]) delete msg.reactions[label];
+    publishMessage(key, msg);
+    saveState();
+    renderMessages();
+  }
+
+  function pinMessage(msgId) {
+    const key = getThreadKey();
+    const list = state.messages[key] || [];
+    const msg = list.find((m) => m.id === msgId);
+    if (!msg) return;
+    state.pinned[key] = `${msg.senderDisplayName}: ${msg.text || msg.media?.name || "メディア"}`;
+    saveState();
+    renderPinnedBar();
+    showToast("メッセージを固定しました");
+  }
+
+  function unpinMessage() {
+    delete state.pinned[getThreadKey()];
+    saveState();
+    renderPinnedBar();
+    showToast("固定を解除しました");
+  }
+
+  function renderPinnedBar() {
+    const bar = document.getElementById("pinned-bar");
+    const textEl = document.getElementById("pinned-text");
+    const pinnedText = state.pinned[getThreadKey()];
+    if (pinnedText) {
+      textEl.textContent = `固定表示: ${pinnedText}`;
+      bar.classList.add("active");
+    } else {
+      bar.classList.remove("active");
+    }
+  }
+
+  function canWriteCurrentThread() {
+    if (state.activeTarget.type === "board") return isUserAdmin();
+    if (state.activeTarget.type === "dm") {
+      const f = getActiveDmFriend();
+      return !(f && f.blocked);
+    }
+    return true;
+  }
+
+  function triggerMediaPicker(inputId) {
+    if (!canWriteCurrentThread()) {
+      showToast(state.activeTarget.type === "board" ? "掲示板は管理者のみ書き込めます" : "ブロック中の相手には送信できません");
+      return;
+    }
+    document.getElementById(inputId).click();
+  }
+
+  function handleMediaFile(e, kind) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    if (kind === "file" && file.size > 3 * 1024 * 1024) {
+      showToast("ファイルは3MBまで送れます");
+      return;
+    }
+    if (!canWriteCurrentThread()) {
+      showToast("現在の場所では送信できません");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const caption = document.getElementById("message-input").value.trim();
+      if (!appendMessage({
+        text: caption,
+        media: { kind, name: file.name, size: file.size, url: String(reader.result || "") }
+      })) return;
+      document.getElementById("message-input").value = "";
+      const base = kind === "image" ? "画像を送信しました" : kind === "video" ? "動画を送信しました" : kind === "file" ? "ファイルを送信しました" : "音声を送信しました";
+      showToast(state.currentUser && !state.currentUser.isGuest ? base + "（この端末のみ表示）" : base);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function appendMessage({ text, media }) {
+    if (!checkMessageSpam(text)) return false;
+    const key = getThreadKey();
+    if (!state.messages[key]) state.messages[key] = [];
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const u = state.currentUser || { id: "GUEST", displayName: "ゲスト", username: "guest" };
+
+    const msg = {
+      id: "m-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(),
+      senderId: u.id,
+      senderDisplayName: u.displayName,
+      senderUsername: u.username,
+      time,
+      isMe: true,
+      edited: false,
+      reactions: {},
+      replyTo: replyingTo,
+      media: media || null,
+      text: text || ""
+    };
+    state.messages[key].push(msg);
+
+    cancelReply();
+    awardPoint();
+    // AIとのDMはこの端末内だけに保存し、外部通信には流さない。
+    if (!(state.activeTarget.type === "dm" && state.activeTarget.id === "f-ai")) {
+      publishMessage(key, msg);
+    }
+    saveState();
+    renderMessages();
+    if (state.activeTarget.type === "dm" && state.activeTarget.id === "f-ai") {
+      requestLocalAiReply(text || "");
+    }
+    return true;
+  }
+
+  // 外部サービスやAPIキーを使わない簡易応答。生成AIではなく端末内のルール応答です。
+  function requestLocalAiReply(userText) {
+    const threadKey = "dm:f-ai";
+    const question = String(userText || "").trim();
+    const lower = question.toLowerCase();
+    let answer = "なるほど。もう少し詳しく教えてくれる？内容を整理しながら一緒に考えるよ。";
+
+    if (/こんにちは|こんちは|おはよう|こんばんは|やあ|hello|hi/.test(lower)) {
+      answer = "こんにちは。今日はどんなことを話そうか？";
+    } else if (/ありがとう|サンキュー|thx/.test(lower)) {
+      answer = "どういたしまして。またいつでも話しかけてね。";
+    } else if (/名前/.test(question)) {
+      answer = "AIアシスタントだよ。フレンド一覧からいつでも話しかけてね。";
+    } else if (/疲れた|つかれた|しんどい|悲しい|かなしい|つらい/.test(question)) {
+      answer = "それは大変だったね。無理に元気を出さなくても大丈夫。何があったのか、話せる範囲で聞かせて。";
+    } else if (/どう思う|意見|アドバイス|相談/.test(question)) {
+      answer = "一緒に考えよう。今の状況と、どうなったら理想かを教えてくれると、具体的に整理できるよ。";
+    } else if (/html|javascript|コード|プログラム/.test(lower)) {
+      answer = "コードの相談だね。やりたいことと、うまく動かない部分をそのまま送ってくれたら、順番に確認するよ。";
+    } else if (question.includes("？") || question.includes("?")) {
+      answer = "質問ありがとう。今のAIは端末内の簡易応答なので、複雑な質問には正確に答えられないことがあるよ。";
+    }
+
+    window.setTimeout(() => {
+      if (!state.messages[threadKey]) state.messages[threadKey] = [];
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      state.messages[threadKey].push({
+        id: "ai-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        ts: Date.now(),
+        senderId: "f-ai",
+        senderDisplayName: "AI アシスタント",
+        senderUsername: "ai",
+        time,
+        isMe: false,
+        edited: false,
+        reactions: {},
+        replyTo: null,
+        media: null,
+        text: answer,
+        localOnly: true
+      });
+      saveState();
+      if (state.activeTarget.type === "dm" && state.activeTarget.id === "f-ai") renderMessages();
+    }, 450);
+  }
+
+  function sendMessage(e) {
+    e.preventDefault();
+    if (!canWriteCurrentThread()) {
+      showToast(state.activeTarget.type === "board" ? "掲示板は管理者のみ書き込めます" : "ブロック中の相手には送信できません");
+      return;
+    }
+    const input = document.getElementById("message-input");
+    const text = input.value.trim();
+    if (!text) return;
+    if (appendMessage({ text, media: null })) input.value = "";
+  }
+
+  function resolveUserProfile(senderId, senderUsername, fallbackDisplayName) {
+    if (senderId === "f-ai" || normalizeUsername(senderUsername) === "ai") {
+      return { id: "f-ai", displayName: "AI アシスタント", username: "ai", bio: "この端末内で動作する簡易AIアシスタントです。外部サービスには接続していません。", avatarData: "", imageZoom: 100, isAdmin: false, isGuest: false };
+    }
+    if (state.currentUser && (state.currentUser.id === senderId || normalizeUsername(state.currentUser.username) === normalizeUsername(senderUsername))) {
+      return state.currentUser;
+    }
+    const acc = state.accounts.find(
+      (a) => a.id === senderId || normalizeUsername(a.username) === normalizeUsername(senderUsername)
+    );
+    if (acc) return acc;
+    return {
+      id: senderId || "unknown",
+      displayName: fallbackDisplayName || "ユーザー",
+      username: senderUsername || "unknown",
+      bio: "",
+      avatarData: "",
+      imageZoom: 100,
+      isAdmin: normalizeUsername(senderUsername) === ADMIN_USERNAME,
+      isGuest: senderId === "GUEST"
+    };
+  }
+
+  function openProfileModal(senderId, senderUsername, fallbackDisplayName) {
+    const prof = resolveUserProfile(senderId, senderUsername, fallbackDisplayName);
+    const zoom = (prof.imageZoom || 100) / 100;
+    const initial = (prof.displayName || "U").slice(0, 1).toUpperCase();
+    document.getElementById("profile-modal-avatar").innerHTML = prof.avatarData
+      ? `<img src="${prof.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
+      : `<span>${escapeHtml(initial)}</span>`;
+
+    document.getElementById("profile-modal-avatar").className = "fixed-avatar-box" + frameClassOf(prof);
+    document.getElementById("pm-display-name").textContent = prof.displayName || "-";
+    document.getElementById("pm-username").textContent = prof.username || "-";
+    document.getElementById("pm-role").textContent = prof.isGuest ? "ゲスト" : (isUserAdmin(prof) ? "管理者" : "一般");
+    document.getElementById("pm-bio").textContent = prof.bio || "未設定";
+    document.getElementById("profile-modal").classList.add("active");
+  }
+
+  function closeProfileModal(e) {
+    if (e && e.target !== document.getElementById("profile-modal")) return;
+    document.getElementById("profile-modal").classList.remove("active");
+  }
+
+  function renderBottomAccountSummary() {
+    const summaryEl = document.getElementById("bottom-account-summary");
+    if (!state.currentUser) {
+      summaryEl.textContent = "未ログイン";
+      return;
+    }
+    const roleText = state.currentUser.isGuest ? "ゲスト" : (isUserAdmin() ? "管理者" : "一般");
+    summaryEl.textContent = `${state.currentUser.displayName} (@${state.currentUser.username}) / ${roleText}` +
+      (state.currentUser.isGuest ? "" : ` / T-point ${pointsOf(state.currentUser)}`);
+    renderAvatarPreview();
+  }
+
+  function renderAdminPanel() {
+    renderAdminUserManage();
+    const adminFlag = isUserAdmin();
+    const statusText = document.getElementById("mascot-status-text");
+    if (statusText) {
+      statusText.textContent = adminFlag
+        ? "あなたは管理者です。掲示板投稿や役割付与ができます。"
+        : "掲示板は管理者だけが書き込めるよ。";
+    }
+
+    const grantBox = document.getElementById("admin-grant-box");
+    const sel = document.getElementById("admin-candidate-select");
+    const prevVal = sel.value;
+    sel.innerHTML = "";
+    const candidates = state.accounts.filter((a) => !a.isAdmin && normalizeUsername(a.username) !== ADMIN_USERNAME);
+    if (candidates.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "追加できるメンバーなし";
+      sel.appendChild(opt);
+    } else {
+      candidates.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.displayName} (@${c.username})`;
+        sel.appendChild(opt);
+      });
+      if (prevVal && candidates.some((c) => c.id === prevVal)) sel.value = prevVal;
+    }
+    grantBox.style.opacity = adminFlag ? "1" : "0.65";
+
+    const list = document.getElementById("admin-member-list");
+    list.innerHTML = "";
+    const admins = state.accounts.filter((a) => a.isAdmin || normalizeUsername(a.username) === ADMIN_USERNAME);
+    admins.forEach((adm) => {
+      const row = document.createElement("div");
+      row.className = "friend-card";
+      const isPrimary = normalizeUsername(adm.username) === ADMIN_USERNAME;
+      const span = document.createElement("span");
+      span.textContent = `${adm.displayName} (@${adm.username})${isPrimary ? " [基本]" : ""}`;
+      row.appendChild(span);
+
+      if (adminFlag && !isPrimary) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-secondary btn-sm";
+        btn.textContent = "解除";
+        btn.onclick = () => revokeAdminRole(adm.id);
+        row.appendChild(btn);
+      }
+      list.appendChild(row);
+    });
+  }
+
+  function renderBoardsAndGroups() {
+    const boardList = document.getElementById("board-list");
+    boardList.innerHTML = "";
+    state.boards.forEach((b) => {
+      const div = document.createElement("div");
+      const active = state.activeTarget.type === "board" && state.activeTarget.id === b.id;
+      div.className = "channel-item" + (active ? " active" : "");
+      const span = document.createElement("span");
+      span.textContent = b.name;
+      const badge = document.createElement("span");
+      badge.className = "role-badge";
+      badge.textContent = "管理者投稿";
+      div.appendChild(span);
+      div.appendChild(badge);
+      div.onclick = () => selectTarget("board", b.id);
+      boardList.appendChild(div);
+    });
+
+    const groupList = document.getElementById("group-list");
+    groupList.innerHTML = "";
+    state.groups.filter((g) => groupVisible(g)).forEach((g) => {
+      const div = document.createElement("div");
+      const active = state.activeTarget.type === "group" && state.activeTarget.id === g.id;
+      div.className = "channel-item" + (active ? " active" : "");
+      div.textContent = g.name;
+      div.onclick = () => selectTarget("group", g.id);
+      groupList.appendChild(div);
+    });
+  }
+
+  function renderFriendRequests() {
+    const inEl = document.getElementById("friend-request-list");
+    const outEl = document.getElementById("sent-request-list");
+    if (!inEl || !outEl) return;
+    inEl.innerHTML = "";
+    outEl.innerHTML = "";
+    const me = myId();
+    const incoming = [];
+    const sent = [];
+    Object.keys(cloud.reqs).forEach((k) => {
+      const r = cloud.reqs[k];
+      if (!r || !me) return;
+      if (r.to === me && r.status === "pending") incoming.push(r);
+      if (r.from === me) sent.push(r);
+    });
+
+    const navReq = document.getElementById("nav-requests");
+    if (navReq) navReq.textContent = incoming.length ? `フレンド申請 (${incoming.length})` : "フレンド申請";
+    if (incoming.length === 0) {
+      inEl.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub);">届いている申請はありません。</div>`;
+    }
+    incoming.forEach((r) => {
+      const u = userById(r.from);
+      const card = document.createElement("div");
+      card.className = "friend-card";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "friend-name-text";
+      nameSpan.textContent = u ? `${u.displayName} (@${u.username})` : "利用者";
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+      const ok = document.createElement("button");
+      ok.type = "button";
+      ok.className = "btn btn-primary btn-sm";
+      ok.style.width = "auto";
+      ok.textContent = "承認";
+      ok.onclick = () => acceptFriendRequest(r.from);
+      const ng = document.createElement("button");
+      ng.type = "button";
+      ng.className = "btn btn-secondary btn-sm";
+      ng.textContent = "拒否";
+      ng.onclick = () => rejectFriendRequest(r.from);
+      actions.appendChild(ok);
+      actions.appendChild(ng);
+      card.appendChild(nameSpan);
+      card.appendChild(actions);
+      inEl.appendChild(card);
+    });
+
+    if (sent.length === 0) {
+      outEl.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub);">送った申請はありません。</div>`;
+    }
+    sent.forEach((r) => {
+      const u = userById(r.to);
+      const card = document.createElement("div");
+      card.className = "friend-card";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "friend-name-text";
+      nameSpan.textContent = (u ? `${u.displayName} (@${u.username})` : "利用者") + (r.status === "rejected" ? " [見送られました]" : " [申請中]");
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-secondary btn-sm";
+      btn.textContent = r.status === "rejected" ? "消す" : "取消";
+      btn.onclick = () => cancelFriendRequest(r.to);
+      actions.appendChild(btn);
+      card.appendChild(nameSpan);
+      card.appendChild(actions);
+      outEl.appendChild(card);
+    });
+  }
+
+  function renderUserDirectory() {
+    const el = document.getElementById("user-directory-list");
+    if (!el) return;
+    el.innerHTML = "";
+    const me = myId();
+    const users = allUsers().filter((u) => u.id !== me);
+    if (users.length === 0) {
+      el.innerHTML = `<div style="font-size:0.78rem; color:var(--text-sub);">ほかの利用者はまだいません。</div>`;
+      return;
+    }
+    users.forEach((u) => {
+      const card = document.createElement("div");
+      card.className = "friend-card";
+
+      const selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "friend-select-btn";
+      selectBtn.onclick = () => openProfileModal(u.id, u.username, u.displayName);
+      const dot = document.createElement("span");
+      dot.className = "status-dot" + (isOnline(u.id) ? "" : " offline");
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "friend-name-text";
+      nameSpan.textContent = `${u.displayName} (@${u.username})`;
+      selectBtn.appendChild(dot);
+      selectBtn.appendChild(nameSpan);
+
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+      const rel = relationWith(u.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm " + (rel === "none" || rel === "incoming" ? "btn-primary" : "btn-secondary");
+      btn.style.width = "auto";
+      if (rel === "friend") {
+        btn.textContent = "フレンド";
+        btn.disabled = true;
+      } else if (rel === "sent") {
+        btn.textContent = "申請中";
+        btn.disabled = true;
+      } else if (rel === "incoming") {
+        btn.textContent = "承認";
+        btn.onclick = () => acceptFriendRequest(u.id);
+      } else {
+        btn.textContent = "追加";
+        btn.onclick = () => sendFriendRequest(u.id);
+      }
+      actions.appendChild(btn);
+
+      card.appendChild(selectBtn);
+      card.appendChild(actions);
+      el.appendChild(card);
+    });
+  }
+
+  function renderFriends() {
+    renderFriendRequests();
+    renderUserDirectory();
+
+    const list = document.getElementById("friend-list");
+    list.innerHTML = "";
+
+    // AIは通常のフレンドとは別枠の固定フレンドとして表示する。
+    const aiCard = document.createElement("div");
+    aiCard.className = "friend-card" + (state.activeTarget.type === "dm" && state.activeTarget.id === "f-ai" ? " active-dm" : "");
+    const aiSelect = document.createElement("button");
+    aiSelect.type = "button";
+    aiSelect.className = "friend-select-btn";
+    aiSelect.onclick = () => selectTarget("dm", "f-ai");
+    const aiDot = document.createElement("span");
+    aiDot.className = "status-dot";
+    const aiName = document.createElement("span");
+    aiName.className = "friend-name-text";
+    aiName.textContent = "AI アシスタント";
+    aiSelect.appendChild(aiDot);
+    aiSelect.appendChild(aiName);
+    aiCard.appendChild(aiSelect);
+    list.appendChild(aiCard);
+
+    if (state.friends.length === 0) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:0.78rem; color:var(--text-sub);";
+      empty.textContent = "ほかのフレンドはまだいません。";
+      list.appendChild(empty);
+      return;
+    }
+    state.friends.forEach((f) => {
+      const card = document.createElement("div");
+      const isActiveDm = state.activeTarget.type === "dm" && state.activeTarget.id === f.id;
+      card.className = "friend-card" + (isActiveDm ? " active-dm" : "");
+
+      const selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "friend-select-btn";
+      selectBtn.onclick = () => selectTarget("dm", f.id);
+
+      const dot = document.createElement("span");
+      dot.className = "status-dot" + (f.blocked ? " blocked" : (!f.online ? " offline" : ""));
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "friend-name-text";
+      nameSpan.textContent = `${f.displayName} (@${f.username})${f.blocked ? " [ブロック]" : ""}`;
+
+      selectBtn.appendChild(dot);
+      selectBtn.appendChild(nameSpan);
+
+      const actions = document.createElement("div");
+      actions.className = "friend-actions";
+
+      const blockBtn = document.createElement("button");
+      blockBtn.type = "button";
+      blockBtn.className = "btn btn-secondary btn-sm";
+      blockBtn.textContent = f.blocked ? "解除" : "ブロック";
+      blockBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        toggleBlockFriend(f.id);
+      };
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "削除";
+      delBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        deleteFriend(f.id);
+      };
+
+      actions.appendChild(blockBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(selectBtn);
+      card.appendChild(actions);
+      list.appendChild(card);
+    });
+  }
+
+  function renderComposerPermissions() {
+    const titleEl = document.getElementById("current-chat-title");
+    const boardNotice = document.getElementById("board-notice");
+    const banner = document.getElementById("block-banner");
+    const unblockBtn = document.getElementById("banner-unblock-btn");
+    const input = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-message-btn");
+
+    banner.classList.remove("active");
+    boardNotice.classList.remove("active");
+
+    if (state.activeTarget.type === "board") {
+      const brd = state.boards.find((b) => b.id === state.activeTarget.id) || state.boards[0];
+      titleEl.textContent = `掲示板: ${brd ? brd.name : "お知らせ"}`;
+      const adminFlag = isUserAdmin();
+      boardNotice.classList.add("active");
+      boardNotice.textContent = adminFlag
+        ? "あなたは管理者です。掲示板に書き込めます。"
+        : "閲覧専用：掲示板は管理者（takahisa および役割付与メンバー）のみ書き込めます。";
+      input.disabled = !adminFlag;
+      sendBtn.disabled = !adminFlag;
+      input.placeholder = adminFlag ? "掲示板に投稿する..." : "管理者のみ書き込めます";
+      return;
+    }
+
+    if (state.activeTarget.type === "dm") {
+      const f = getActiveDmFriend();
+      if (f) {
+        titleEl.textContent = f.isAI ? "AIとのチャット" : (`DM: ${f.displayName}` + (f.blocked ? "（ブロック中）" : ""));
+        banner.classList.toggle("active", !!f.blocked);
+        unblockBtn.onclick = () => toggleBlockFriend(f.id);
+        input.disabled = !!f.blocked;
+        sendBtn.disabled = !!f.blocked;
+        input.placeholder = f.blocked ? "ブロック中のため送信できません" : `${f.displayName} にメッセージを送る...`;
+        return;
+      }
+    }
+
+    const grp = state.groups.find((g) => g.id === state.activeTarget.id) || state.groups[0];
+    titleEl.textContent = grp ? grp.name : "チャット";
+    input.disabled = false;
+    sendBtn.disabled = false;
+    input.placeholder = "メッセージを入力...";
+  }
+
+  function renderMessages() {
+    const area = document.getElementById("messages-area");
+    area.innerHTML = "";
+    const query = (document.getElementById("message-search").value || "").trim().toLowerCase();
+    let rawList = state.messages[getThreadKey()] || [];
+    if (state.activeTarget.type === "board") {
+      rawList = rawList.filter((m) => isAdminUsername(m.senderUsername));
+    }
+    const list = query
+      ? rawList.filter((m) => (m.text || "").toLowerCase().includes(query) || (m.senderDisplayName || "").toLowerCase().includes(query))
+      : rawList;
+
+    if (list.length === 0) {
+      area.innerHTML = `<div style="text-align:center; color:var(--text-sub); font-size:0.84rem; margin-top:24px;">${query ? "一致するメッセージはありません。" : "まだメッセージはありません。"}</div>`;
+      return;
+    }
+
+    const writable = canWriteCurrentThread();
+
+    list.forEach((m) => {
+      const prof = resolveUserProfile(m.senderId, m.senderUsername, m.senderDisplayName);
+      const zoom = (prof.imageZoom || 100) / 100;
+      const initial = (prof.displayName || "U").slice(0, 1).toUpperCase();
+      const ownMsg = isOwnMessage(m);
+
+      const row = document.createElement("div");
+      row.className = "msg-row " + (ownMsg ? "me" : "other");
+      row.dataset.mid = m.id;
+
+      const avatarBtn = document.createElement("button");
+      avatarBtn.type = "button";
+      avatarBtn.className = "chat-avatar-btn" + frameClassOf(prof);
+      avatarBtn.title = `${prof.displayName} のプロフィールを見る`;
+      avatarBtn.innerHTML = prof.avatarData
+        ? `<img src="${prof.avatarData}" alt="アバター" style="transform: scale(${zoom});">`
+        : `<span>${escapeHtml(initial)}</span>`;
+      avatarBtn.onclick = () => openProfileModal(m.senderId, m.senderUsername, m.senderDisplayName);
+      row.appendChild(avatarBtn);
+
+      const bodyCol = document.createElement("div");
+      bodyCol.className = "msg-body-col";
+
+      const sender = document.createElement("div");
+      sender.className = "msg-sender";
+      sender.textContent = `${prof.displayName} (@${prof.username})`;
+      bodyCol.appendChild(sender);
+
+      if (m.replyTo) {
+        const quote = document.createElement("div");
+        quote.className = "msg-quote";
+        quote.textContent = `返信先: ${m.replyTo.senderDisplayName} - ${m.replyTo.text}`;
+        bodyCol.appendChild(quote);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.dataset.mid = m.id;
+      if (frameClassOf(prof).indexOf("frame-squid") >= 0) bubble.classList.add("squid-bubble");
+      if (m.text) {
+        const textNode = document.createElement("div");
+        appendHighlightedText(textNode, m.text, m.hl);
+        bubble.appendChild(textNode);
+      }
+      if (m.media && m.media.url) {
+        if (m.media.kind === "image") {
+          const img = document.createElement("img");
+          img.src = m.media.url;
+          img.alt = m.media.name || "送信画像";
+          img.className = "msg-media-img";
+          bubble.appendChild(img);
+        } else if (m.media.kind === "video") {
+          const vid = document.createElement("video");
+          vid.src = m.media.url;
+          vid.controls = true;
+          vid.className = "msg-media-video";
+          bubble.appendChild(vid);
+        } else if (m.media.kind === "audio") {
+          const aud = document.createElement("audio");
+          aud.src = m.media.url;
+          aud.controls = true;
+          aud.className = "msg-media-audio";
+          bubble.appendChild(aud);
+        } else if (m.media.kind === "file") {
+          const link = document.createElement("a");
+          link.href = m.media.url;
+          link.download = m.media.name || "file";
+          link.className = "file-link";
+          link.textContent = "ファイル: " + (m.media.name || "file") + (m.media.size ? " (" + formatBytes(m.media.size) + ")" : "");
+          bubble.appendChild(link);
+        }
+      }
+      if (m.edited) {
+        const ed = document.createElement("div");
+        ed.className = "msg-edited-tag";
+        ed.textContent = "（編集済み）";
+        bubble.appendChild(ed);
+      }
+      bodyCol.appendChild(bubble);
+
+      const reactions = m.reactions || {};
+      const activeLabels = REACTION_LABELS.filter((lbl) => reactions[lbl]);
+      if (activeLabels.length > 0) {
+        const rRow = document.createElement("div");
+        rRow.className = "reaction-row";
+        activeLabels.forEach((lbl) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "reaction-chip active";
+          chip.textContent = `${lbl} ${reactions[lbl]}`;
+          chip.onclick = () => toggleReaction(m.id, lbl);
+          rRow.appendChild(chip);
+        });
+        bodyCol.appendChild(rRow);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta-line";
+
+      const time = document.createElement("span");
+      time.className = "msg-time";
+      time.textContent = m.time;
+      meta.appendChild(time);
+
+      if (writable) {
+        const repBtn = document.createElement("button");
+        repBtn.type = "button";
+        repBtn.className = "msg-tool-btn";
+        repBtn.textContent = "返信";
+        repBtn.onclick = () => startReply(m.id);
+        meta.appendChild(repBtn);
+      }
+
+      if (ownMsg) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "msg-tool-btn";
+        editBtn.textContent = "編集";
+        editBtn.onclick = () => openEditMessageModal(m.id);
+        meta.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "msg-tool-btn danger";
+        delBtn.textContent = "削除";
+        delBtn.onclick = () => deleteOwnMessage(m.id);
+        meta.appendChild(delBtn);
+      }
+
+      [["強調", "y"], ["注意", "r"]].forEach(([lbl, c]) => {
+        const hb = document.createElement("button");
+        hb.type = "button";
+        hb.className = "msg-tool-btn";
+        hb.textContent = lbl;
+        hb.onmousedown = (ev) => ev.preventDefault();
+        hb.onclick = () => addHighlight(m.id, c);
+        meta.appendChild(hb);
+      });
+      if (m.hl && m.hl.length) {
+        const clr = document.createElement("button");
+        clr.type = "button";
+        clr.className = "msg-tool-btn";
+        clr.textContent = "強調解除";
+        clr.onclick = () => clearHighlight(m.id);
+        meta.appendChild(clr);
+      }
+
+      const pinBtn = document.createElement("button");
+      pinBtn.type = "button";
+      pinBtn.className = "msg-tool-btn";
+      pinBtn.textContent = "固定";
+      pinBtn.onclick = () => pinMessage(m.id);
+      meta.appendChild(pinBtn);
+
+      REACTION_LABELS.forEach((lbl) => {
+        const eb = document.createElement("button");
+        eb.type = "button";
+        eb.className = "msg-tool-btn";
+        eb.textContent = lbl;
+        eb.onclick = () => toggleReaction(m.id, lbl);
+        meta.appendChild(eb);
+      });
+
+      bodyCol.appendChild(meta);
+      row.appendChild(bodyCol);
+      area.appendChild(row);
+    });
+
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function renderAll() {
+    ensureActiveTargetValid();
+    renderBottomAccountSummary();
+    renderBoardsAndGroups();
+    renderFriends();
+    renderAdminPanel();
+    renderGroupManager();
+    renderComposerPermissions();
+    renderPinnedBar();
+    applyGroupTheme();
+    renderMessages();
+    renderMarksList();
+    renderPointsPanel();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  applyAssets();
+  initVoiceUi();
+  updateVoiceUi();
+  updateCloudStatus();
+  connectCloud();
+  setTimeout(() => {
+    if (!cloudEverConnected) {
+      cloudFailed = true;
+      updateCloudStatus();
+    }
+  }, 15000);
+  setInterval(() => {
+    if (myId() && cloudConnected) publishPresence(true);
+  }, 30000);
+  window.addEventListener("beforeunload", () => {
+    try { publishPresence(false); } catch (e) {}
+  });
+  if (state.currentUser) {
+    enterApp();
+  }
+  // 通知の許可をお願いする
+async function requestNotifyPermission() {
+  if (!("Notification" in window)) return "unsupported";
+  return await Notification.requestPermission();
+}
+
+// 通知を送る
+function sendNotification(title, body) {
+  if (typeof showToast === "function") {
+    showToast(`${title}: ${body}`);
+  }
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification(title, { body });
+    } catch (e) {
+      // 通知が作れない環境でもトーストは出るよ
+    }
+  }
+}
+  const LOGIN_KEY = "tchat_saved_login_v1";
+
+// 保存したログイン情報を読み込む
+function loadSavedLogin() {
+  const raw = localStorage.getItem(LOGIN_KEY);
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    document.getElementById("login-display-name").value = saved.displayName || "";
+    document.getElementById("login-username").value = saved.username || "";
+  } catch (e) {
+    localStorage.removeItem(LOGIN_KEY);
+  }
+}
+
+// ログインするときに保存する（チェックが入っていたら保存）
+function saveLoginInfo(displayName, username, shouldSave) {
+  if (shouldSave) {
+    localStorage.setItem(LOGIN_KEY, JSON.stringify({ displayName, username }));
+  } else {
+    localStorage.removeItem(LOGIN_KEY);
+  }
+}
+</script>
+</body>
+</html>
